@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, ConflictException, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User, UserDocument } from '../users/schemas/user.schema';
@@ -13,14 +13,13 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
+  // ACC-01: Registration
   async register(registerDto: RegisterDto) {
     const { email, password, name } = registerDto;
     
-    // Check if email exists (ACC-01)
     const existingUser = await this.userModel.findOne({ email });
     if (existingUser) throw new ConflictException('Email already registered');
 
-    // Hash password (GEN-13)
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
@@ -30,13 +29,13 @@ export class AuthService {
     return { message: 'User registered successfully' };
   }
 
+  // ACC-04: Login
   async validateUser(email: string, pass: string): Promise<any> {
     const user = await this.userModel.findOne({ email });
     if (!user || !user.password) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
-    // Check suspension (ACC-04)
     if (user.isSuspended) throw new UnauthorizedException('Account suspended');
 
     const isMatch = await bcrypt.compare(pass, user.password);
@@ -52,14 +51,31 @@ export class AuthService {
         secret: process.env.JWT_SECRET || 'super-secret-key',
     });
 
-    // Set httpOnly cookie (ACC-19)
+    // ACC-19 & ACC-06: Set httpOnly cookie with 30 min expiry (1000ms * 60s * 30m)
     res.cookie('access_token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 1000 * 60 * 60 * 24, // 1 day
+      maxAge: 1000 * 60 * 30, 
     });
 
     return { message: 'Logged in successfully', user: { name: user.name, role: user.role } };
+  }
+
+  // ACC-08: Change Password
+  async changePassword(userId: string, currentPass: string, newPass: string) {
+    const user = await this.userModel.findById(userId);
+    if (!user || !user.password) throw new UnauthorizedException('User not found');
+
+    const isMatch = await bcrypt.compare(currentPass, user.password);
+    if (!isMatch) throw new BadRequestException('Incorrect current password');
+
+    // ptional: Add validation to ensure newPass meets the regex rules here
+
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPass, salt);
+    await user.save();
+
+    return { message: 'Password changed successfully' };
   }
 }
