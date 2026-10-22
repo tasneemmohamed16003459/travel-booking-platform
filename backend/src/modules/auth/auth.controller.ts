@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Res, UseGuards, Req } from '@nestjs/common';
+import { Controller, Post, Body, Res, UseGuards, Req, Patch } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -17,9 +17,24 @@ export class AuthController {
   }
 
   @Post('login')
-  @ApiOperation({ summary: 'Login and receive httpOnly cookie (ACC-04)' })
+  @ApiOperation({ summary: 'Login and receive httpOnly cookie (ACC-04, ACC-19)' })
   async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) res: any) {
     const user = await this.authService.validateUser(loginDto.email, loginDto.password);
     return this.authService.login(user, res);
+  }
+
+  @Post('logout')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOperation({ summary: 'Logout and clear cookie (ACC-06)' })
+  logout(@Res({ passthrough: true }) res: any) {
+    res.clearCookie('access_token');
+    return { message: 'Logged out successfully' };
+  }
+
+  @Patch('change-password')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiOperation({ summary: 'Change password (ACC-08)' })
+  async changePassword(@Req() req: any, @Body() body: any) {
+    return this.authService.changePassword(req.user.userId, body.currentPassword, body.newPassword);
   }
 }
