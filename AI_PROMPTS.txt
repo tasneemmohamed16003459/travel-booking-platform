@@ -1,0 +1,13 @@
+AI_PROMPTS.txt
+==============
+Format per entry:
+Date:
+Student:
+Tool:
+Related Requirement:
+Prompt:
+How used:
+
+---
+
+(Entries will be appended below as development progresses.)

@@ -81,6 +81,7 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+dist/
 .output
 
 # Gatsby files
@@ -147,3 +148,15 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# NestJS specific
+backend/dist/
+backend/node_modules/
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
