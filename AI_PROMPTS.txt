@@ -11,3 +11,39 @@ How used:
 ---
 
 (Entries will be appended below as development progresses.)
+
+Date: 22/10/2026
+Student: Tasneem 
+Tool: Deepseek
+Related Requirement: Setting Up
+Prompt: (attached project description), I need to work on the setup. First, I will create a private repo on github, clone it on vsc, add team members as collaborators, initialize the backend skeleton, so give me a guide with each step to follow so the initial structure is done. Then, I will create a develop branch and create a github project board.
+How used: I followed the step by step guide to complete the setup of the project.
+
+Date: 22/10/2026
+Student: Tasneem Ayman
+Tool: Deepseek
+Related Requirement: ACC-01, ACC-04, ACC-19, GEN-12
+Prompt: I need to implement the Auth module (ACC-01, ACC-04, ACC-19) and seed reference data (GEN-12). Provide the exact code for the User schema, Register and Login DTOs with class-validator, the AuthService (using bcrypt for passwords), the AuthController, the JWT Strategy (extracting from httpOnly cookies to satisfy ACC-19), and the UsersModule. Also, I got a TypeScript error with cookie-parser in main.ts, how do I fix it?
+How used: Used the provided code to create the Auth and Users modules. Integrated the JwtStrategy with cookie-parser to ensure tokens are stored securely in httpOnly cookies, protecting the endpoints for the rest of the team to use.
+
+Date: 22/10/2026
+Student: Tasneem Ayman
+Tool: Deepseek
+Related Requirement: GEN-12
+Prompt: I need to seed reference data (countries, cities, airports, and attractions) into MongoDB from a mock Excel file for the NestJS project. How do I write a standalone seeding script that connects to the database, clears old data, and inserts the mock data safely?
+How used: Created the `ReferenceModule` and Mongoose schemas. Wrote the `seed.ts` script and linked it to `npm run seed` in package.json. Executed the script to populate the database so the team can test flight, hotel, and itinerary searches with proper references.
+
+Date: 22/10/2026
+Student: Tasneem Ayman
+Tool: Deepseek
+Related Requirement: ACC-06, ACC-08, ACC-11
+Prompt: How do I implement a logout endpoint and change password functionality in my existing NestJS AuthService using bcrypt? Also, how do I handle the 30-minute session expiry requirement (ACC-06)? Finally, how should I guide my team to implement ownership checks (ACC-11) so users can't view each other's private bookings?
+How used: Added the changePassword logic to AuthService and the logout/change-password endpoints to AuthController. Configured the maxAge of the httpOnly cookie to 30 minutes for ACC-06. Used the guidance to review teammates' code to ensure they are validating req.user.userId against database records (ACC-11).
+
+Date: 28/10/2026
+Student: Tasneem Ayman
+Tool: Deepseek
+Related Requirement: GEN-09
+Prompt: How can I implement a reporting system in NestJS where a user can report a post/comment only once? 
+How used: Created a `Report` schema, `ReportsModule`, and a POST endpoint. Added a query in the service to check if a report by the same user for the same content already exists to satisfy the "at most once" rule.
+
