@@ -6,12 +6,13 @@ import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ReferenceModule } from './modules/reference/reference.module';
+import { ReportsModule } from './modules/reports/reports.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), 
     MongooseModule.forRoot(process.env.MONGODB_URI!), AuthModule, UsersModule, 
-    AuthModule, ReferenceModule,
+    AuthModule, ReferenceModule, ReportsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
