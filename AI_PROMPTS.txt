@@ -47,3 +47,10 @@ Related Requirement: GEN-09
 Prompt: How can I implement a reporting system in NestJS where a user can report a post/comment only once? 
 How used: Created a `Report` schema, `ReportsModule`, and a POST endpoint. Added a query in the service to check if a report by the same user for the same content already exists to satisfy the "at most once" rule.
 
+Date: 31/10/2026
+Student: Layla Hany
+Tool: Claude (Claude Code)
+Related Requirement: HTL-01, HTL-03, HTL-04, HTL-09, HTL-10, GEN-08
+Prompt: (attached project description and requirements sheet rows, including FLT-09 and GEN-08) Study the project description very well and make the hotel schemas only, covering HTL-01, HTL-03, HTL-04, HTL-09, HTL-10, following the MVC architecture with MongoDB and NestJS.
+How used: Generated the `Hotel` and `Room` Mongoose schemas and registered them in a new `HotelModule`. Availability ranges are embedded in the room, and cancellation tiers and check-in/check-out times are stored on the hotel. Reviewed the design decisions and ran validation checks against each requirement's rules.
+
