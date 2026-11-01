@@ -45,13 +45,13 @@ async function bootstrap() {
   ];
 
   const airports = [
-    { iata_code: 'CAI', name: 'Cairo International Airport', city_id: 'cairo', country_code: 'EG' },
-    { iata_code: 'DXB', name: 'Dubai International Airport', city_id: 'dubai', country_code: 'AE' },
-    { iata_code: 'LHR', name: 'Heathrow Airport', city_id: 'london', country_code: 'GB' },
-    { iata_code: 'JFK', name: 'John F. Kennedy International Airport', city_id: 'new_york', country_code: 'US' },
-    { iata_code: 'CDG', name: 'Charles de Gaulle Airport', city_id: 'paris', country_code: 'FR' },
-    { iata_code: 'HND', name: 'Haneda Airport', city_id: 'tokyo', country_code: 'JP' },
-    { iata_code: 'RUH', name: 'King Khalid International Airport', city_id: 'riyadh', country_code: 'SA' },
+    { iata_code: 'CAI', name: 'Cairo International Airport', city_id: 'cairo', country_code: 'EG', timezone: 'Africa/Cairo' },
+    { iata_code: 'DXB', name: 'Dubai International Airport', city_id: 'dubai', country_code: 'AE', timezone: 'Asia/Dubai' },
+    { iata_code: 'LHR', name: 'Heathrow Airport', city_id: 'london', country_code: 'GB', timezone: 'Europe/London' },
+    { iata_code: 'JFK', name: 'John F. Kennedy International Airport', city_id: 'new_york', country_code: 'US', timezone: 'America/New_York' },
+    { iata_code: 'CDG', name: 'Charles de Gaulle Airport', city_id: 'paris', country_code: 'FR', timezone: 'Europe/Paris' },
+    { iata_code: 'HND', name: 'Haneda Airport', city_id: 'tokyo', country_code: 'JP', timezone: 'Asia/Tokyo' },
+    { iata_code: 'RUH', name: 'King Khalid International Airport', city_id: 'riyadh', country_code: 'SA', timezone: 'Asia/Riyadh' },
   ];
 
   const attractions = [
