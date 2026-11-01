@@ -12,8 +12,8 @@ import { HotelModule } from './modules/hotel/hotel.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), 
-    MongooseModule.forRoot(process.env.MONGODB_URI!), AuthModule, UsersModule, 
-    AuthModule, ReferenceModule, ReportsModule, HotelModule,
+    MongooseModule.forRoot(process.env.MONGODB_URI!), 
+    AuthModule, UsersModule, ReferenceModule, ReportsModule, HotelModule,
   ],
   controllers: [AppController],
   providers: [AppService],
