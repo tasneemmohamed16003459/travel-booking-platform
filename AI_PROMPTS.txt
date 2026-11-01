@@ -47,3 +47,20 @@ Related Requirement: GEN-09
 Prompt: How can I implement a reporting system in NestJS where a user can report a post/comment only once? 
 How used: Created a `Report` schema, `ReportsModule`, and a POST endpoint. Added a query in the service to check if a report by the same user for the same content already exists to satisfy the "at most once" rule.
 
+
+
+================================================
+Date: 2026-11-01
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: ITN-01, ITN-05, ITN-10, ITN-14, ITN-16
+Prompt:
+Asked Claude to design MongoDB schemas and DTOs for Itinerary, Day,
+Activity, BudgetEntry and TransportCost based on the requirements
+sheet, and to guide me step by step through setting up the repo.
+How the output was used:
+Reviewed and used the generated schemas/DTOs. Chose embedded
+sub-documents inside Itinerary and derived day numbers/dates
+(not stored) so reorder/delete stay consistent. Placed the module
+in src/modules/itineraries to match the team's structure.
+================================================
