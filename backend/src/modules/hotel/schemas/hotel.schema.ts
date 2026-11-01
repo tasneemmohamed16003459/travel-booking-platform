@@ -92,6 +92,9 @@ export class Hotel {
 
 export const HotelSchema = SchemaFactory.createForClass(Hotel);
 
+// HTL-11: search always starts from a city
+HotelSchema.index({ cityId: 1 });
+
 // A moderator manages exactly one hotel; hotels without a moderator are not constrained
 HotelSchema.index(
   { moderatorId: 1 },

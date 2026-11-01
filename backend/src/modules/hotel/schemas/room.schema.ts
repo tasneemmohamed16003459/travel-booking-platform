@@ -30,7 +30,8 @@ function hasNoOverlaps(ranges: AvailabilityRange[]): boolean {
   return sorted.every((range, i) => i === 0 || range.startDate >= sorted[i - 1].endDate);
 }
 
-@Schema({ timestamps: true })
+// optimisticConcurrency: two moderators saving the same room get a 409 instead of one overwriting the other
+@Schema({ timestamps: true, optimisticConcurrency: true })
 export class Room {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Hotel', required: true })
   hotelId: Types.ObjectId;
@@ -75,6 +76,21 @@ export class Room {
     ],
   })
   availability: AvailabilityRange[];
+
+  // HTL-06: closed by the moderator, same start-inclusive, end-exclusive rule as availability
+  @Prop({
+    type: [AvailabilityRangeSchema],
+    default: [],
+    validate: [
+      { validator: endsAfterStart, message: 'endDate must be after startDate' },
+      { validator: hasNoOverlaps, message: 'Blocked ranges must not overlap' },
+    ],
+  })
+  blockedDates: AvailabilityRange[];
+
+  // HTL-06: deactivated rooms are excluded from search
+  @Prop({ default: true })
+  isActive: boolean;
 }
 
 export const RoomSchema = SchemaFactory.createForClass(Room);
