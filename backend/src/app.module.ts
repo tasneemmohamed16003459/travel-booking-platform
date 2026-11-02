@@ -7,13 +7,14 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ReferenceModule } from './modules/reference/reference.module';
 import { ReportsModule } from './modules/reports/reports.module';
+import { ItinerariesModule } from './modules/itineraries/itineraries.module';
 import { HotelModule } from './modules/hotel/hotel.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), 
     MongooseModule.forRoot(process.env.MONGODB_URI!), 
-    AuthModule, UsersModule, ReferenceModule, ReportsModule, HotelModule,
+    AuthModule, UsersModule, ReferenceModule, ReportsModule, HotelModule, ItinerariesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

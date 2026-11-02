@@ -61,3 +61,17 @@ Related Requirement: HTL-01, HTL-02, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL
 Prompt: (attached screenshots of the assigned GitHub issues for these requirements) First get the most recent version of the repo, then check if I did all these correctly. If not, correct them and commit/push.
 How used: The check found that only the Hotel and Room schemas existed. Generated the hotel and room controllers, services and DTOs for the listed requirements, a roles guard, a Mongoose error filter, the shared pagination helpers (GEN-05) and the airport local time helper with the airport timezone field and seed values (GEN-06). Added blocked dates and an active flag to Room, and minimal HotelBooking and Review schemas so the room rules, ratings and statuses can use real data. Tested with unit tests and with end-to-end checks against a temporary local MongoDB, not the shared Atlas database.
 
+Date: 1/11/2026
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: ITN-01, ITN-05, ITN-10, ITN-14, ITN-16
+Prompt:
+Asked Claude to design MongoDB schemas and DTOs for Itinerary, Day,
+Activity, BudgetEntry and TransportCost based on the requirements
+sheet, and to guide me step by step through setting up the repo.
+How the output was used:
+Reviewed and used the generated schemas/DTOs. Chose embedded
+sub-documents inside Itinerary and derived day numbers/dates
+(not stored) so reorder/delete stay consistent. Placed the module
+in src/modules/itineraries to match the team's structure.
+
