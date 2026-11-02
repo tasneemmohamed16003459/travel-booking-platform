@@ -15,6 +15,10 @@ export class Airport {
   city_id: string;
 
   @Prop({ required: true })
-  country_code: string; 
+  country_code: string;
+
+  // GEN-06: IANA name, used to show flight times in the airport's local time
+  @Prop({ required: true })
+  timezone: string;
 }
 export const AirportSchema = SchemaFactory.createForClass(Airport);
