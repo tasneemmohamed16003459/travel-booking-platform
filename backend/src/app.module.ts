@@ -9,12 +9,21 @@ import { ReferenceModule } from './modules/reference/reference.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { ItinerariesModule } from './modules/itineraries/itineraries.module';
 import { HotelModule } from './modules/hotel/hotel.module';
+import { BlogModule } from './modules/blog/blog.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), 
     MongooseModule.forRoot(process.env.MONGODB_URI!), 
-    AuthModule, UsersModule, ReferenceModule, ReportsModule, HotelModule, ItinerariesModule,
+    AuthModule,
+UsersModule,
+ReferenceModule,
+ReportsModule,
+HotelModule,
+ItinerariesModule,
+BlogModule,
+NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

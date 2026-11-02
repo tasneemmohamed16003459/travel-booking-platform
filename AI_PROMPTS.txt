@@ -75,3 +75,14 @@ sub-documents inside Itinerary and derived day numbers/dates
 (not stored) so reorder/delete stay consistent. Placed the module
 in src/modules/itineraries to match the team's structure.
 
+Date: 02/11/2026
+Student: Ahmed Salah
+Tool: ChatGPT
+Related Requirement: BLG-01, BLG-05, BLG-08, GEN-01
+
+Prompt:
+I am responsible for implementing the Post, Comment, and Notification schemas and DTOs for the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step, following the existing project architecture and coding conventions. Help me create the schemas, DTOs, register the modules, and verify that the implementation compiles successfully.
+
+How used:
+Used the guidance to create the Post, Comment, and Notification Mongoose schemas, along with CreatePostDto, UpdatePostDto, CreateCommentDto, and CreateNotificationDto. Created BlogModule and NotificationsModule to register the schemas using MongooseModule.forFeature(), then registered both modules in AppModule. Followed the existing project structure and verified the implementation using npm run build.
+
