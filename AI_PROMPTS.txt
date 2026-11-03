@@ -65,24 +65,27 @@ Date: 1/11/2026
 Student: Mohamed Amro
 Tool: Claude
 Related Requirement: ITN-01, ITN-05, ITN-10, ITN-14, ITN-16
-Prompt:
-Asked Claude to design MongoDB schemas and DTOs for Itinerary, Day,
-Activity, BudgetEntry and TransportCost based on the requirements
-sheet, and to guide me step by step through setting up the repo.
-How the output was used:
-Reviewed and used the generated schemas/DTOs. Chose embedded
-sub-documents inside Itinerary and derived day numbers/dates
-(not stored) so reorder/delete stay consistent. Placed the module
-in src/modules/itineraries to match the team's structure.
+Prompt: Asked Claude to design MongoDB schemas and DTOs for Itinerary, Day, Activity, BudgetEntry and TransportCost based on the requirements sheet, and to guide me step by step through setting up the repo.
+How the output was used: Reviewed and used the generated schemas/DTOs. Chose embedded sub-documents inside Itinerary and derived day numbers/dates (not stored) so reorder/delete stay consistent. Placed the module in src/modules/itineraries to match the team's structure.
 
 Date: 02/11/2026
 Student: Ahmed Salah
 Tool: ChatGPT
 Related Requirement: BLG-01, BLG-05, BLG-08, GEN-01
+Prompt: I am responsible for implementing the Post, Comment, and Notification schemas and DTOs for the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step, following the existing project architecture and coding conventions. Help me create the schemas, DTOs, register the modules, and verify that the implementation compiles successfully.
+How used: Used the guidance to create the Post, Comment, and Notification Mongoose schemas, along with CreatePostDto, UpdatePostDto, CreateCommentDto, and CreateNotificationDto. Created BlogModule and NotificationsModule to register the schemas using MongooseModule.forFeature(), then registered both modules in AppModule. Followed the existing project structure and verified the implementation using npm run build.
 
-Prompt:
-I am responsible for implementing the Post, Comment, and Notification schemas and DTOs for the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step, following the existing project architecture and coding conventions. Help me create the schemas, DTOs, register the modules, and verify that the implementation compiles successfully.
+Date: 03/11/2026
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-01, FLT-08, FLT-09
+Prompt: Build the Airline schema with embedded baggage policy and cancellation tiers, plus create/update/policy DTOs with class-validator and Swagger decorators.
+How used: Used the generated schema and DTOs as a base, reviewed them, and adapted them to the team's module structure.
 
-How used:
-Used the guidance to create the Post, Comment, and Notification Mongoose schemas, along with CreatePostDto, UpdatePostDto, CreateCommentDto, and CreateNotificationDto. Created BlogModule and NotificationsModule to register the schemas using MongooseModule.forFeature(), then registered both modules in AppModule. Followed the existing project structure and verified the implementation using npm run build.
+Date: 03/11/2026
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-03, FLT-04
+Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
+How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
