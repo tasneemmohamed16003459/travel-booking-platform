@@ -10,13 +10,15 @@ export class BaggagePolicy {
   @Prop({ default: 1 }) freeCheckedPieces: number;
   @Prop({ default: 23 }) freeCheckedMaxKg: number;
   @Prop({ default: 0 }) extraBagFee: number;
+  @Prop({ default: 2, min: 0 }) maxExtraBags: number;
   @Prop({ default: 0 }) overweightFeePerKg: number;
   @Prop({ default: 'USD' }) currency: string;
 }
 
 @Schema({ _id: false })
 export class CancellationTier {
-  @Prop({ required: true, min: 0 }) hoursBeforeDeparture: number;
+  // FLT-09: "cancel at least X days before departure"
+  @Prop({ required: true, min: 0 }) daysBeforeDeparture: number;
   @Prop({ required: true, min: 0, max: 100 }) refundPercent: number;
 }
 

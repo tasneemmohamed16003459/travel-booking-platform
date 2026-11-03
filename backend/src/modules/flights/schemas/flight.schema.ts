@@ -3,12 +3,11 @@ import { HydratedDocument, Types } from 'mongoose';
 
 export type FlightDocument = HydratedDocument<Flight>;
 
+// FLT-30: only these statuses are allowed
 export enum FlightStatus {
   SCHEDULED = 'scheduled',
-  DELAYED = 'delayed',
   CANCELLED = 'cancelled',
   DEPARTED = 'departed',
-  COMPLETED = 'completed',
 }
 
 @Schema({ timestamps: true })
