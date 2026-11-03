@@ -1,0 +1,18 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsDateString, IsEnum, IsOptional } from 'class-validator';
+import { FlightStatus } from '../schemas/flight.schema';
+
+export class UpdateFlightDto {
+  @ApiPropertyOptional({ example: '2026-12-20T09:00:00Z' })
+  @IsOptional() @IsDateString()
+  departureTime?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-20T21:30:00Z' })
+  @IsOptional() @IsDateString()
+  arrivalTime?: string;
+
+  @ApiPropertyOptional({ enum: [FlightStatus.SCHEDULED, FlightStatus.DELAYED] })
+  @IsOptional()
+  @IsEnum([FlightStatus.SCHEDULED, FlightStatus.DELAYED])
+  status?: FlightStatus;
+}
