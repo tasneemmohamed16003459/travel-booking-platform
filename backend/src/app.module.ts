@@ -11,6 +11,8 @@ import { ItinerariesModule } from './modules/itineraries/itineraries.module';
 import { HotelModule } from './modules/hotel/hotel.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AirlinesModule } from './modules/airlines/airlines.module';
+import { FlightsModule } from './modules/flights/flights.module';
 
 @Module({
   imports: [
@@ -24,6 +26,8 @@ HotelModule,
 ItinerariesModule,
 BlogModule,
 NotificationsModule,
+   AirlinesModule,
+   FlightsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
