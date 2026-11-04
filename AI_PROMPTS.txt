@@ -89,3 +89,13 @@ Related Requirement: FLT-03, FLT-04
 Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
 How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
+================================================
+Date: 2026-11-04
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-01, FLT-02, FLT-04, FLT-08, FLT-09, GEN-05
+Prompt:
+Build the airports read-only list with search and pagination, the airline moderator link, and the airline endpoints (create, get, edit own, assign moderator, baggage and cancellation policies) with ownership checks, following the team's hotel module as the pattern.
+How used:
+Used the generated modules, services and controllers as a base, reviewed them, and adapted them to the team's conventions (guards, roles, filters, pagination DTO). Fixed a mixed-up DTO file and a local DNS issue during setup.
+================================================
