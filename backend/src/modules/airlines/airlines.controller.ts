@@ -19,7 +19,7 @@ import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { UserRole } from '../users/schemas/user.schema';
 import { AirlinesService } from './airlines.service';
-import { AssignModeratorDto } from './dto/assign-moderator.dto';
+import { AssignAirlineModeratorDto } from './dto/assign-moderator.dto';
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { BaggagePolicyDto, CancellationPolicyDto } from './dto/policies.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
@@ -62,7 +62,7 @@ export class AirlinesController {
   @ApiOperation({ summary: 'Assign a moderator to an airline, admin only (FLT-01)' })
   assignModerator(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-    @Body() dto: AssignModeratorDto,
+    @Body() dto: AssignAirlineModeratorDto,
   ) {
     return this.airlinesService.assignModerator(id, dto);
   }

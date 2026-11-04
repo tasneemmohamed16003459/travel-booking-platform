@@ -7,7 +7,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { User, UserRole } from '../users/schemas/user.schema';
-import { AssignModeratorDto } from './dto/assign-moderator.dto';
+import { AssignAirlineModeratorDto } from './dto/assign-moderator.dto';
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { BaggagePolicyDto, CancellationPolicyDto } from './dto/policies.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
@@ -51,7 +51,7 @@ export class AirlinesService {
 
   // FLT-01: an admin assigns the moderator. The unique index on moderatorId
   // rejects a moderator who already manages another airline.
-  async assignModerator(id: Types.ObjectId, dto: AssignModeratorDto) {
+  async assignModerator(id: Types.ObjectId, dto: AssignAirlineModeratorDto) {
     const airline = await this.airlineModel.findById(id);
     if (!airline) throw new NotFoundException('Airline not found');
 
