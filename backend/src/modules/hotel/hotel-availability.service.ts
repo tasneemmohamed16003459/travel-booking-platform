@@ -31,6 +31,9 @@ export class HotelAvailabilityService {
         status: { $in: statuses },
         checkIn: { $lt: end },
         checkOut: { $gt: start },
+        // HTL-18: a hold whose time has run out no longer keeps the room,
+        // even before the clean-up job has marked it Expired
+        $nor: [{ status: HotelBookingStatus.PENDING_PAYMENT, holdExpiresAt: { $lte: new Date() } }],
       })
       .lean<Reservation[]>()
       .exec();

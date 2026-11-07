@@ -25,8 +25,7 @@ import { Room, RoomSchema } from './schemas/room.schema';
   ],
   controllers: [HotelController, RoomController],
   providers: [HotelService, RoomService, HotelAvailabilityService],
-  exports: [
-    MongooseModule,
-  ],
+  // HotelService and HotelAvailabilityService are used by the hotel booking module (HTL-15 to HTL-22)
+  exports: [MongooseModule, HotelService, HotelAvailabilityService],
 })
 export class HotelModule {}
