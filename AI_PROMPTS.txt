@@ -96,6 +96,6 @@ Tool: Claude
 Related Requirement: FLT-01, FLT-02, FLT-04, FLT-08, FLT-09, GEN-05
 Prompt:
 Build the airports read-only list with search and pagination, the airline moderator link, and the airline endpoints (create, get, edit own, assign moderator, baggage and cancellation policies) with ownership checks, following the team's hotel module as the pattern.
-How used:
-Used the generated modules, services and controllers as a base, reviewed them, and adapted them to the team's conventions (guards, roles, filters, pagination DTO). Fixed a mixed-up DTO file and a local DNS issue during setup.
+How the output was used:
+Used the generated modules, services and controllers as a base, reviewed them, and adapted them to the team's guards, roles, filters and pagination DTO. Renamed the assign-moderator DTO to avoid a Swagger name clash.
 ================================================
