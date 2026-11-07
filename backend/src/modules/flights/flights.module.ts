@@ -4,6 +4,9 @@ import { AirlinesModule } from '../airlines/airlines.module';
 import { ReferenceModule } from '../reference/reference.module';
 import { AirportsController } from './airports.controller';
 import { AirportsService } from './airports.service';
+import { FlightStatusService } from './flight-status.service';
+import { FlightsController } from './flights.controller';
+import { FlightsService } from './flights.service';
 import { CabinInventory, CabinInventorySchema } from './schemas/cabin-inventory.schema';
 import { Flight, FlightSchema } from './schemas/flight.schema';
 
@@ -16,8 +19,8 @@ import { Flight, FlightSchema } from './schemas/flight.schema';
     AirlinesModule,
     ReferenceModule,
   ],
-  controllers: [AirportsController],
-  providers: [AirportsService],
+  controllers: [AirportsController, FlightsController],
+  providers: [AirportsService, FlightsService, FlightStatusService],
   exports: [MongooseModule],
 })
 export class FlightsModule {}

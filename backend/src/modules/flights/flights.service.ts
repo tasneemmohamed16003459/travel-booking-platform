@@ -1,0 +1,223 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Types } from 'mongoose';
+import { toLocalTime } from '../../common/utils/timezone.util';
+import { Airline } from '../airlines/schemas/airline.schema';
+import { Airport, AirportDocument } from '../reference/schemas/airport.schema';
+import { CancelFlightDto } from './dto/cancel-flight.dto';
+import { CreateCabinDto } from './dto/create-cabin.dto';
+import { CreateFlightDto } from './dto/create-flight.dto';
+import { UpdateCabinDto } from './dto/update-cabin.dto';
+import { UpdateFlightDto } from './dto/update-flight.dto';
+import { CabinInventory } from './schemas/cabin-inventory.schema';
+import { Flight, FlightDocument, FlightStatus } from './schemas/flight.schema';
+import { localToUtc } from './utils/local-time.util';
+
+type AirportInfo = { iata_code: string; timezone: string };
+
+@Injectable()
+export class FlightsService {
+  constructor(
+    @InjectModel(Flight.name) private readonly flightModel: Model<Flight>,
+    @InjectModel(CabinInventory.name) private readonly cabinModel: Model<CabinInventory>,
+    @InjectModel(Airline.name) private readonly airlineModel: Model<Airline>,
+    @InjectModel(Airport.name) private readonly airportModel: Model<AirportDocument>,
+  ) {}
+
+  // FLT-03: the airline always comes from the logged-in moderator, never from the request body
+  async create(dto: CreateFlightDto, userId: string) {
+    const airline = await this.airlineModel
+      .findOne({ moderatorId: new Types.ObjectId(userId) })
+      .select('_id')
+      .lean();
+    if (!airline) throw new ForbiddenException('You are not assigned to an airline');
+
+    const originCode = dto.originIata.toUpperCase();
+    const destinationCode = dto.destinationIata.toUpperCase();
+    if (originCode === destinationCode) {
+      throw new BadRequestException('Origin and destination must be different airports');
+    }
+
+    const [origin, destination] = await Promise.all([
+      this.airportModel.findOne({ iata_code: originCode }).lean(),
+      this.airportModel.findOne({ iata_code: destinationCode }).lean(),
+    ]);
+    if (!origin) throw new NotFoundException(`Unknown airport: ${originCode}`);
+    if (!destination) throw new NotFoundException(`Unknown airport: ${destinationCode}`);
+
+    // Times are entered in each airport's local time and stored in UTC
+    const departureTime = this.parseLocal(dto.departureTime, origin.timezone, 'departureTime');
+    const arrivalTime = this.parseLocal(dto.arrivalTime, destination.timezone, 'arrivalTime');
+    this.checkSchedule(departureTime, arrivalTime);
+
+    const flight = await this.flightModel.create({
+      airline: airline._id,
+      flightNumber: dto.flightNumber,
+      origin: origin._id,
+      destination: destination._id,
+      departureTime,
+      arrivalTime,
+    });
+
+    return this.present(flight, origin, destination);
+  }
+
+  // FLT-05: edit the schedule of a scheduled flight of the moderator's own airline
+  async update(id: Types.ObjectId, dto: UpdateFlightDto, userId: string) {
+    const flight = await this.getOwnedFlight(id, userId);
+    if (flight.status !== FlightStatus.SCHEDULED) {
+      throw new BadRequestException('Only scheduled flights can be edited');
+    }
+
+    const [origin, destination] = await Promise.all([
+      this.airportModel.findById(flight.origin).lean(),
+      this.airportModel.findById(flight.destination).lean(),
+    ]);
+    if (!origin || !destination) throw new NotFoundException('Flight airport not found');
+
+    const departureTime = dto.departureTime
+      ? this.parseLocal(dto.departureTime, origin.timezone, 'departureTime')
+      : flight.departureTime;
+    const arrivalTime = dto.arrivalTime
+      ? this.parseLocal(dto.arrivalTime, destination.timezone, 'arrivalTime')
+      : flight.arrivalTime;
+    this.checkSchedule(departureTime, arrivalTime);
+
+    flight.departureTime = departureTime;
+    flight.arrivalTime = arrivalTime;
+    await flight.save();
+    // TODO(FLT-05): notify the passengers of confirmed bookings about the schedule change
+    // once flight bookings and notifications are connected.
+
+    return this.present(flight, origin, destination);
+  }
+
+  // FLT-06: cancel a scheduled flight. The check and the update are one atomic operation.
+  async cancel(id: Types.ObjectId, dto: CancelFlightDto, userId: string) {
+    const flight = await this.getOwnedFlight(id, userId);
+
+    const cancelled = await this.flightModel.findOneAndUpdate(
+      { _id: flight._id, status: FlightStatus.SCHEDULED, departureTime: { $gt: new Date() } },
+      {
+        $set: {
+          status: FlightStatus.CANCELLED,
+          cancellationReason: dto.reason,
+          cancelledAt: new Date(),
+        },
+      },
+      { new: true },
+    );
+    if (!cancelled) {
+      throw new BadRequestException('Only scheduled flights that have not departed can be cancelled');
+    }
+    // TODO(FLT-06, PAY-03): refund 100% of every confirmed booking of this flight and notify
+    // the passengers once flight bookings and payments exist.
+
+    return cancelled;
+  }
+
+  // FLT-04: add a cabin. availableSeats always starts equal to totalSeats.
+  async addCabin(flightId: Types.ObjectId, dto: CreateCabinDto, userId: string) {
+    const flight = await this.getOwnedFlight(flightId, userId);
+    if (flight.status !== FlightStatus.SCHEDULED) {
+      throw new BadRequestException('Cabins can only be added to scheduled flights');
+    }
+
+    return this.cabinModel.create({
+      flight: flight._id,
+      ...dto,
+      availableSeats: dto.totalSeats,
+    });
+  }
+
+  // FLT-04, FLT-05: edit prices and seat count. Seats that are already sold or held
+  // can never be taken away, and the check is atomic so concurrent holds stay safe.
+  async updateCabin(
+    flightId: Types.ObjectId,
+    cabinId: Types.ObjectId,
+    dto: UpdateCabinDto,
+    userId: string,
+  ) {
+    const flight = await this.getOwnedFlight(flightId, userId);
+    if (flight.status !== FlightStatus.SCHEDULED) {
+      throw new BadRequestException('Cabins can only be edited on scheduled flights');
+    }
+
+    const cabin = await this.cabinModel.findOne({ _id: cabinId, flight: flight._id });
+    if (!cabin) throw new NotFoundException('Cabin not found on this flight');
+
+    const { totalSeats, ...prices } = dto;
+    const changes = Object.fromEntries(Object.entries(prices).filter(([, value]) => value !== undefined));
+
+    const filter: Record<string, any> = { _id: cabin._id };
+    const update: Record<string, any> = {};
+
+    if (totalSeats !== undefined && totalSeats !== cabin.totalSeats) {
+      const delta = totalSeats - cabin.totalSeats;
+      changes.totalSeats = totalSeats;
+      update.$inc = { availableSeats: delta };
+      filter.totalSeats = cabin.totalSeats; // detects a concurrent change
+      filter.availableSeats = { $gte: -delta }; // availableSeats + delta must stay >= 0
+    }
+    if (Object.keys(changes).length === 0) return cabin;
+    update.$set = changes;
+
+    const updated = await this.cabinModel.findOneAndUpdate(filter, update, { new: true });
+    if (!updated) {
+      throw new ConflictException(
+        'Seats cannot go below the number already sold or held, or the cabin changed at the same time. Try again.',
+      );
+    }
+    return updated;
+  }
+
+  // The flight must exist and belong to the airline of the logged-in moderator
+  private async getOwnedFlight(flightId: Types.ObjectId, userId: string): Promise<FlightDocument> {
+    const airline = await this.airlineModel
+      .findOne({ moderatorId: new Types.ObjectId(userId) })
+      .select('_id')
+      .lean();
+    if (!airline) throw new ForbiddenException('You are not assigned to an airline');
+
+    const flight = await this.flightModel.findById(flightId);
+    if (!flight) throw new NotFoundException('Flight not found');
+    if (!flight.airline.equals(airline._id)) {
+      throw new ForbiddenException('You can only manage flights of your own airline');
+    }
+    return flight;
+  }
+
+  private checkSchedule(departureTime: Date, arrivalTime: Date) {
+    if (arrivalTime <= departureTime) {
+      throw new BadRequestException('Arrival must be after departure');
+    }
+    if (departureTime <= new Date()) {
+      throw new BadRequestException('Departure must be in the future');
+    }
+  }
+
+  // Rejects dates that don't exist (2026-02-30) or fall in a daylight-saving gap
+  private parseLocal(local: string, timeZone: string, field: string): Date {
+    const utc = localToUtc(local, timeZone);
+    if (Number.isNaN(utc.getTime()) || toLocalTime(utc, timeZone).slice(0, 16) !== local) {
+      throw new BadRequestException(`${field} is not a valid local time at that airport`);
+    }
+    return utc;
+  }
+
+  private present(flight: FlightDocument, origin: AirportInfo, destination: AirportInfo) {
+    return {
+      ...flight.toObject(),
+      originIata: origin.iata_code,
+      destinationIata: destination.iata_code,
+      departureLocal: toLocalTime(flight.departureTime, origin.timezone),
+      arrivalLocal: toLocalTime(flight.arrivalTime, destination.timezone),
+    };
+  }
+}
