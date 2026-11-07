@@ -9,10 +9,10 @@ export class BaggagePolicy {
   @Prop({ default: 7 }) carryOnMaxKg: number;
   @Prop({ default: 1 }) freeCheckedPieces: number;
   @Prop({ default: 23 }) freeCheckedMaxKg: number;
+  // Fees are in the single platform currency (PAY-04)
   @Prop({ default: 0 }) extraBagFee: number;
   @Prop({ default: 2, min: 0 }) maxExtraBags: number;
   @Prop({ default: 0 }) overweightFeePerKg: number;
-  @Prop({ default: 'USD' }) currency: string;
 }
 
 @Schema({ _id: false })

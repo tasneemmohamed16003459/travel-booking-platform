@@ -11,7 +11,7 @@ import { AssignAirlineModeratorDto } from './dto/assign-moderator.dto';
 import { CreateAirlineDto } from './dto/create-airline.dto';
 import { BaggagePolicyDto, CancellationPolicyDto } from './dto/policies.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
-import { Airline, AirlineDocument, BaggagePolicy } from './schemas/airline.schema';
+import { Airline, AirlineDocument } from './schemas/airline.schema';
 
 @Injectable()
 export class AirlinesService {
@@ -42,10 +42,13 @@ export class AirlinesService {
     return airline;
   }
 
-  // FLT-01: a moderator edits only their own airline
+  // FLT-01: a moderator edits only their own airline. Fields that were not sent are left alone.
   async update(id: Types.ObjectId, dto: UpdateAirlineDto, userId: string) {
     const airline = await this.getOwnedAirline(id, userId);
-    Object.assign(airline, dto);
+    Object.assign(
+      airline,
+      Object.fromEntries(Object.entries(dto).filter(([, value]) => value !== undefined)),
+    );
     return airline.save();
   }
 
@@ -65,10 +68,10 @@ export class AirlinesService {
     return airline.save();
   }
 
-  // FLT-04, FLT-08: replaces the whole baggage policy
+  // FLT-04, FLT-08: replaces the whole baggage policy. Fees are in the single platform currency (PAY-04).
   async updateBaggagePolicy(id: Types.ObjectId, dto: BaggagePolicyDto, userId: string) {
     const airline = await this.getOwnedAirline(id, userId);
-    airline.baggagePolicy = { currency: 'USD', ...dto } as BaggagePolicy;
+    airline.baggagePolicy = { ...dto };
     await airline.save();
     return airline.baggagePolicy;
   }
