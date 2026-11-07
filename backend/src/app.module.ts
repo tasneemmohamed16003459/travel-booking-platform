@@ -11,19 +11,21 @@ import { ItinerariesModule } from './modules/itineraries/itineraries.module';
 import { HotelModule } from './modules/hotel/hotel.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }), 
     MongooseModule.forRoot(process.env.MONGODB_URI!), 
     AuthModule,
-UsersModule,
-ReferenceModule,
-ReportsModule,
-HotelModule,
-ItinerariesModule,
-BlogModule,
-NotificationsModule,
+  UsersModule,
+  ReferenceModule,
+  ReportsModule,
+  HotelModule,
+  ItinerariesModule,
+  BlogModule,
+  NotificationsModule,
+  PaymentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
