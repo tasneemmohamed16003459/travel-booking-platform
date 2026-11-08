@@ -89,3 +89,10 @@ Related Requirement: FLT-03, FLT-04
 Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
 How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
+Date: 07/11/2026
+Student: Farah
+Tool: Claude Code
+Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
+Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
+How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
+

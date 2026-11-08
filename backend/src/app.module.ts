@@ -12,6 +12,7 @@ import { HotelModule } from './modules/hotel/hotel.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { HotelBookingsModule } from './modules/hotel-bookings/hotel-bookings.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { PaymentsModule } from './modules/payments/payments.module';
   BlogModule,
   NotificationsModule,
   PaymentsModule,
+  HotelBookingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
