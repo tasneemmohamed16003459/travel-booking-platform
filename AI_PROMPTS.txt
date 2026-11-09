@@ -114,3 +114,25 @@ admin module (nest g) with an AuditLog schema, an AuditLogService that other adm
 actions will call, and GET /api/admin/audit-logs protected by AuthGuard('jwt'),
 RolesGuard and @Roles(Admin), using the team's PaginationQueryDto. Tested it in
 Swagger: 401 when not logged in, 200 for admin, 403 for a registered user.
+
+
+
+Date: 2026-11-09
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-05, ACC-09
+
+Prompt:
+How to lock an account for 15 minutes after 5 consecutive failed logins and reset
+the counter on success (ACC-05), and how to build PATCH /api/users/me so a user can
+edit only their name, phone and preferred currency with full validation (ACC-09).
+
+How used:
+ACC-05: updated validateUser() in auth.service.ts to count failed attempts with an
+atomic $inc, set lockUntil after 5 failures, refuse login while locked (even with the
+correct password) and reset on success. Also moved the suspension check after the
+password check and blocked deactivated accounts.
+ACC-09: added UsersController (nest g), UpdateProfileDto with class-validator rules,
+and UsersService.updateProfile() which checks the currency against the seeded
+countries and uses the team's providedFields() helper. Tested in Swagger: valid edit
+200, bad currency/phone 400, and "role" in the body is ignored.
