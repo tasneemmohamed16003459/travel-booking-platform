@@ -13,6 +13,7 @@ import { BlogModule } from './modules/blog/blog.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { HotelBookingsModule } from './modules/hotel-bookings/hotel-bookings.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { HotelBookingsModule } from './modules/hotel-bookings/hotel-bookings.mod
   NotificationsModule,
   PaymentsModule,
   HotelBookingsModule,
+  AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],
