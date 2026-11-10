@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Patch, Post, Req, UseFilters, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Req, UseFilters, UseGuards } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
@@ -29,6 +29,15 @@ export class FlightsController {
   })
   create(@Body() dto: CreateFlightDto, @Req() req: any) {
     return this.flightsService.create(dto, req.user.userId);
+  }
+
+  @Get(':id')
+  @ApiParam({ name: 'id', type: String })
+  @ApiOperation({
+    summary: 'Flight details with airline, airports, local times and cabins, public (FLT-17)',
+  })
+  findOne(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
+    return this.flightsService.findOne(id);
   }
 
   @Patch(':id')

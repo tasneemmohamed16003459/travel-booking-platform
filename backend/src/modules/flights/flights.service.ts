@@ -30,6 +30,48 @@ export class FlightsService {
     @InjectModel(Airport.name) private readonly airportModel: Model<AirportDocument>,
   ) {}
 
+  // FLT-17: public flight details with airline, airports, local times and cabins
+  async findOne(id: Types.ObjectId) {
+    const flight = await this.flightModel.findById(id).lean();
+    if (!flight) throw new NotFoundException('Flight not found');
+
+    const [airline, origin, destination, cabins] = await Promise.all([
+      this.airlineModel
+        .findById(flight.airline)
+        .select('name iataCode logoUrl status baggagePolicy cancellationPolicy')
+        .lean(),
+      this.airportModel.findById(flight.origin).lean(),
+      this.airportModel.findById(flight.destination).lean(),
+      this.cabinModel.find({ flight: flight._id }).sort({ adultPrice: 1 }).lean(),
+    ]);
+
+    // Deactivated airlines are hidden from the public (ACC-15)
+    if (!airline || airline.status !== 'active') throw new NotFoundException('Flight not found');
+    if (!origin || !destination) throw new NotFoundException('Flight airport not found');
+
+    return {
+      ...flight,
+      airline,
+      origin: {
+        iataCode: origin.iata_code,
+        name: origin.name,
+        cityId: origin.city_id,
+        countryCode: origin.country_code,
+        timezone: origin.timezone,
+      },
+      destination: {
+        iataCode: destination.iata_code,
+        name: destination.name,
+        cityId: destination.city_id,
+        countryCode: destination.country_code,
+        timezone: destination.timezone,
+      },
+      departureLocal: toLocalTime(flight.departureTime, origin.timezone),
+      arrivalLocal: toLocalTime(flight.arrivalTime, destination.timezone),
+      cabins,
+    };
+  }
+
   // FLT-03: the airline always comes from the logged-in moderator, never from the request body
   async create(dto: CreateFlightDto, userId: string) {
     const airline = await this.airlineModel
@@ -111,7 +153,7 @@ export class FlightsService {
           cancelledAt: new Date(),
         },
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!cancelled) {
       throw new BadRequestException('Only scheduled flights that have not departed can be cancelled');
@@ -168,7 +210,7 @@ export class FlightsService {
     if (Object.keys(changes).length === 0) return cabin;
     update.$set = changes;
 
-    const updated = await this.cabinModel.findOneAndUpdate(filter, update, { new: true });
+    const updated = await this.cabinModel.findOneAndUpdate(filter, update, { returnDocument: 'after' });
     if (!updated) {
       throw new ConflictException(
         'Seats cannot go below the number already sold or held, or the cabin changed at the same time. Try again.',
