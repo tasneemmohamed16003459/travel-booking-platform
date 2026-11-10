@@ -1,7 +1,7 @@
 import { Body, Controller, Param, Patch, Post, Req, UseFilters, UseGuards } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
@@ -34,6 +34,7 @@ export class FlightsController {
   @Patch(':id')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Edit the schedule of an own, scheduled flight (FLT-05)' })
   update(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
@@ -46,6 +47,7 @@ export class FlightsController {
   @Post(':id/cancel')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Cancel an own, scheduled flight (FLT-06)' })
   cancel(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
@@ -58,6 +60,7 @@ export class FlightsController {
   @Post(':id/cabins')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Add a cabin with seats and prices to an own flight (FLT-04)' })
   addCabin(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
@@ -70,6 +73,8 @@ export class FlightsController {
   @Patch(':id/cabins/:cabinId')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
+  @ApiParam({ name: 'cabinId', type: String })
   @ApiOperation({ summary: 'Edit cabin prices and seat count of an own flight (FLT-04, FLT-05)' })
   updateCabin(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,

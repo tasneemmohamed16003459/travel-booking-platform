@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
@@ -39,6 +39,7 @@ export class AirlinesController {
   }
 
   @Get(':id')
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Airline details (FLT-01)' })
   findOne(@Param('id', ParseObjectIdPipe) id: Types.ObjectId) {
     return this.airlinesService.findOne(id);
@@ -47,6 +48,7 @@ export class AirlinesController {
   @Patch(':id')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: "Edit the moderator's own airline profile (FLT-01)" })
   update(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
@@ -59,6 +61,7 @@ export class AirlinesController {
   @Patch(':id/moderator')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.ADMIN)
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Assign a moderator to an airline, admin only (FLT-01)' })
   assignModerator(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
@@ -70,6 +73,7 @@ export class AirlinesController {
   @Put(':id/baggage-policy')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Set carry-on, checked and extra baggage rules (FLT-04, FLT-08)' })
   updateBaggagePolicy(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
@@ -82,6 +86,7 @@ export class AirlinesController {
   @Put(':id/cancellation-policy')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Set cancellation tiers in days before departure (FLT-09)' })
   updateCancellationPolicy(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
