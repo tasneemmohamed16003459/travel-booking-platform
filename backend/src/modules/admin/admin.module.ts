@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Airline, AirlineSchema } from '../airlines/schemas/airline.schema';
 import { HotelModule } from '../hotel/hotel.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { UsersModule } from '../users/users.module';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
@@ -17,6 +18,7 @@ import { AuditLog, AuditLogSchema } from './schemas/audit-log.schema';
     ]),
     UsersModule,
     HotelModule, // ACC-13, ACC-15: Hotel model
+    NotificationsModule, // ACC-15, ACC-16: in-app notices (GEN-01)
   ],
   controllers: [AdminController],
   providers: [AdminService, AuditLogService],

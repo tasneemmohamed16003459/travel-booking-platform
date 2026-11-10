@@ -1,4 +1,17 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, UseFilters, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseEnumPipe,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseFilters,
+  UseGuards,
+} from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
 import { Types } from 'mongoose';
@@ -8,7 +21,7 @@ import {
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
-    ApiParam,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -16,12 +29,14 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { UserRole } from '../users/schemas/user.schema';
+import { ProviderPathType } from './admin.constants';
 import { AdminService } from './admin.service';
 import { AuditLogService } from './audit-log.service';
 import { AccountQueryDto } from './dto/account-query.dto';
 import { AuditLogQueryDto } from './dto/audit-log-query.dto';
 import { CreateModeratorDto } from './dto/create-moderator.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { StatusChangeDto } from './dto/status-change.dto';
 
 // Every route in this controller: logged in (401 otherwise) AND role Admin (403 otherwise)
 @ApiTags('Admin')
@@ -45,7 +60,7 @@ export class AdminController {
     return this.adminService.createModerator(dto, req.user.userId);
   }
 
-    @Post('users/:id/reset-password')
+  @Post('users/:id/reset-password')
   @HttpCode(200)
   @ApiOperation({ summary: "Reset a user's or moderator's password to a temporary one (ACC-07a)" })
   @ApiParam({ name: 'id', type: String, description: 'The _id of the user or moderator' })
@@ -57,6 +72,65 @@ export class AdminController {
     @Req() req: any,
   ) {
     return this.adminService.resetPassword(id, dto, req.user.userId);
+  }
+
+  // ACC-15 (moderators), ACC-16 (registered users)
+  @Patch('accounts/:id/suspend')
+  @ApiOperation({ summary: 'Suspend a registered user or moderator; they can no longer log in (ACC-15, ACC-16)' })
+  @ApiParam({ name: 'id', type: String, description: 'The _id of the account' })
+  @ApiNotFoundResponse({ description: 'Account not found' })
+  @ApiBadRequestResponse({ description: 'Invalid id, or the account is an admin' })
+  @ApiConflictResponse({ description: 'Account is already suspended' })
+  suspendAccount(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: StatusChangeDto,
+    @Req() req: any,
+  ) {
+    return this.adminService.setAccountSuspended(id, true, dto, req.user.userId);
+  }
+
+  @Patch('accounts/:id/reactivate')
+  @ApiOperation({ summary: 'Reactivate a suspended user or moderator (ACC-15, ACC-16)' })
+  @ApiParam({ name: 'id', type: String, description: 'The _id of the account' })
+  @ApiNotFoundResponse({ description: 'Account not found' })
+  @ApiConflictResponse({ description: 'Account is not suspended' })
+  reactivateAccount(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: StatusChangeDto,
+    @Req() req: any,
+  ) {
+    return this.adminService.setAccountSuspended(id, false, dto, req.user.userId);
+  }
+
+  // ACC-15: hotels and airlines
+  @Patch('providers/:type/:id/deactivate')
+  @ApiOperation({ summary: 'Deactivate a hotel or airline: hidden from search, bookings stay valid (ACC-15)' })
+  @ApiParam({ name: 'type', enum: ProviderPathType })
+  @ApiParam({ name: 'id', type: String, description: 'The _id of the hotel or airline' })
+  @ApiNotFoundResponse({ description: 'Hotel or airline not found' })
+  @ApiConflictResponse({ description: 'Already deactivated' })
+  deactivateProvider(
+    @Param('type', new ParseEnumPipe(ProviderPathType)) type: ProviderPathType,
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: StatusChangeDto,
+    @Req() req: any,
+  ) {
+    return this.adminService.setProviderActive(type, id, false, dto, req.user.userId);
+  }
+
+  @Patch('providers/:type/:id/reactivate')
+  @ApiOperation({ summary: 'Reactivate a hotel or airline (ACC-15)' })
+  @ApiParam({ name: 'type', enum: ProviderPathType })
+  @ApiParam({ name: 'id', type: String, description: 'The _id of the hotel or airline' })
+  @ApiNotFoundResponse({ description: 'Hotel or airline not found' })
+  @ApiConflictResponse({ description: 'Already active' })
+  reactivateProvider(
+    @Param('type', new ParseEnumPipe(ProviderPathType)) type: ProviderPathType,
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: StatusChangeDto,
+    @Req() req: any,
+  ) {
+    return this.adminService.setProviderActive(type, id, true, dto, req.user.userId);
   }
 
   @Get('accounts')

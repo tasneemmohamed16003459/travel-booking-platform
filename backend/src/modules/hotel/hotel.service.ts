@@ -115,7 +115,8 @@ export class HotelService {
     const { start, end } = this.parseStay(query.checkIn, query.checkOut);
 
     const hotels = await this.hotelModel
-      .find({ cityId: query.cityId })
+          // ACC-15: deactivated hotels are hidden ($ne keeps hotels created before isActive existed)
+      .find({ cityId: query.cityId, isActive: { $ne: false } })
       .select('-moderatorId')
       .lean<HotelRecord[]>()
       .exec();
