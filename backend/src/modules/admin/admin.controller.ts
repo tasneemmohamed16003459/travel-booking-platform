@@ -7,6 +7,7 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { UserRole } from '../users/schemas/user.schema';
 import { AdminService } from './admin.service';
 import { AuditLogService } from './audit-log.service';
+import { AccountQueryDto } from './dto/account-query.dto';
 import { AuditLogQueryDto } from './dto/audit-log-query.dto';
 
 // Every route in this controller: logged in (401 otherwise) AND role Admin (403 otherwise)
@@ -22,7 +23,11 @@ export class AdminController {
     private readonly adminService: AdminService,
     private readonly auditLogService: AuditLogService,
   ) {}
-
+   @Get('accounts')
+  @ApiOperation({ summary: 'List all accounts, search by name or email, filter by role and status (ACC-14)' })
+  listAccounts(@Query() query: AccountQueryDto) {
+    return this.adminService.listAccounts(query);
+  }
   @Get('audit-logs')
   @ApiOperation({ summary: 'List admin actions, newest first, paginated (GEN-07)' })
   getAuditLogs(@Query() query: AuditLogQueryDto) {
