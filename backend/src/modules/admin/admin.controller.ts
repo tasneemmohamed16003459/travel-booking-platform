@@ -1,10 +1,14 @@
-import { Body, Controller, Get, Post, Query, Req, UseFilters, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, UseFilters, UseGuards } from '@nestjs/common';
+import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
+import { Types } from 'mongoose';
 import {
+  ApiBadRequestResponse,
   ApiConflictResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
+    ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -17,6 +21,7 @@ import { AuditLogService } from './audit-log.service';
 import { AccountQueryDto } from './dto/account-query.dto';
 import { AuditLogQueryDto } from './dto/audit-log-query.dto';
 import { CreateModeratorDto } from './dto/create-moderator.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 // Every route in this controller: logged in (401 otherwise) AND role Admin (403 otherwise)
 @ApiTags('Admin')
@@ -38,6 +43,20 @@ export class AdminController {
   @ApiConflictResponse({ description: 'Email already registered, or the provider already has a moderator' })
   createModerator(@Body() dto: CreateModeratorDto, @Req() req: any) {
     return this.adminService.createModerator(dto, req.user.userId);
+  }
+
+    @Post('users/:id/reset-password')
+  @HttpCode(200)
+  @ApiOperation({ summary: "Reset a user's or moderator's password to a temporary one (ACC-07a)" })
+  @ApiParam({ name: 'id', type: String, description: 'The _id of the user or moderator' })
+  @ApiNotFoundResponse({ description: 'User not found' })
+  @ApiBadRequestResponse({ description: 'Invalid id or password, or the account is an admin' })
+  resetPassword(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ResetPasswordDto,
+    @Req() req: any,
+  ) {
+    return this.adminService.resetPassword(id, dto, req.user.userId);
   }
 
   @Get('accounts')

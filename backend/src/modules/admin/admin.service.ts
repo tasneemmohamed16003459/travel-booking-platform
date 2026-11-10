@@ -1,5 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { Model, Types } from 'mongoose';
 import { skipFor, toPaginated } from '../../common/utils/pagination.util';
@@ -9,6 +8,7 @@ import { ProviderType, User, UserDocument, UserRole } from '../users/schemas/use
 import { AuditLogService } from './audit-log.service';
 import { AccountQueryDto, AccountStatus } from './dto/account-query.dto';
 import { CreateModeratorDto } from './dto/create-moderator.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { AuditAction } from './schemas/audit-log.schema';
 
 // Fields an admin never needs to see
@@ -135,4 +135,33 @@ export class AdminService {
 
     return { message: 'Moderator created successfully', moderator: toSafeUser(moderator) };
   }
+
+  // ACC-07a: admin-assisted password reset for a registered user or moderator.
+  // The user gets a temporary password and must choose a new one at next login.
+  async resetPassword(userId: Types.ObjectId, dto: ResetPasswordDto, adminId: string) {
+    const user = await this.userModel.findById(userId);
+    if (!user) throw new NotFoundException('User not found');
+    if (user.role === UserRole.ADMIN) {
+      throw new BadRequestException("An admin account's password cannot be reset here");
+    }
+
+    user.password = await bcrypt.hash(dto.temporaryPassword, 10);
+    user.mustChangePassword = true;
+    // A user who asked for a reset is often locked out (ACC-05), so the lock is cleared too
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
+    await user.save();
+
+    // GEN-07
+    await this.auditLogService.log({
+      adminId,
+      action: AuditAction.RESET_PASSWORD,
+      targetType: 'User',
+      targetId: user._id.toString(),
+      details: `Temporary password set for ${user.email}`,
+    });
+
+    return { message: 'Password reset. The user must change it at next login.', user: toSafeUser(user) };
+  }
+
 }
