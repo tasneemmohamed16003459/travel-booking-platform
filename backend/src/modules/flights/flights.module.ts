@@ -8,6 +8,7 @@ import { FlightStatusService } from './flight-status.service';
 import { FlightsController } from './flights.controller';
 import { FlightsService } from './flights.service';
 import { CabinInventory, CabinInventorySchema } from './schemas/cabin-inventory.schema';
+import { FlightBooking, FlightBookingSchema } from './schemas/flight-booking.schema';
 import { Flight, FlightSchema } from './schemas/flight.schema';
 
 @Module({
@@ -15,6 +16,7 @@ import { Flight, FlightSchema } from './schemas/flight.schema';
     MongooseModule.forFeature([
       { name: Flight.name, schema: FlightSchema },
       { name: CabinInventory.name, schema: CabinInventorySchema },
+      { name: FlightBooking.name, schema: FlightBookingSchema },
     ]),
     AirlinesModule,
     ReferenceModule,

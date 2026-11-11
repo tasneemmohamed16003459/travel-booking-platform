@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { toCsv } from '../../common/utils/csv.util';
 import { toLocalTime } from '../../common/utils/timezone.util';
 import { Airline } from '../airlines/schemas/airline.schema';
 import { Airport, AirportDocument } from '../reference/schemas/airport.schema';
@@ -16,6 +17,7 @@ import { CreateFlightDto } from './dto/create-flight.dto';
 import { UpdateCabinDto } from './dto/update-cabin.dto';
 import { UpdateFlightDto } from './dto/update-flight.dto';
 import { CabinInventory } from './schemas/cabin-inventory.schema';
+import { FlightBooking, FlightBookingStatus } from './schemas/flight-booking.schema';
 import { Flight, FlightDocument, FlightStatus } from './schemas/flight.schema';
 import { localToUtc } from './utils/local-time.util';
 
@@ -28,6 +30,7 @@ export class FlightsService {
     @InjectModel(CabinInventory.name) private readonly cabinModel: Model<CabinInventory>,
     @InjectModel(Airline.name) private readonly airlineModel: Model<Airline>,
     @InjectModel(Airport.name) private readonly airportModel: Model<AirportDocument>,
+    @InjectModel(FlightBooking.name) private readonly bookingModel: Model<FlightBooking>,
   ) {}
 
   // FLT-17: public flight details with airline, airports, local times and cabins
@@ -217,6 +220,67 @@ export class FlightsService {
       );
     }
     return updated;
+  }
+
+  // FLT-29: reads the confirmed bookings of a flight. The only place that depends on the
+  // flight booking schema, so a renamed field later is a one-line change here.
+  private findConfirmedBookings(flightId: Types.ObjectId) {
+    return this.bookingModel
+      .find({ flight: flightId, status: FlightBookingStatus.CONFIRMED })
+      .sort({ createdAt: 1 })
+      .lean();
+  }
+
+  // FLT-29: CSV manifest of the passengers on an own flight, one row per passenger
+  async exportPassengers(flightId: Types.ObjectId, userId: string) {
+    const flight = await this.getOwnedFlight(flightId, userId);
+    const bookings = await this.findConfirmedBookings(flight._id);
+
+    const rows = bookings.flatMap((booking) =>
+      booking.passengers.map((passenger) => [
+        booking.bookingReference,
+        passenger.name,
+        passenger.type,
+        passenger.dateOfBirth ? passenger.dateOfBirth.toISOString().slice(0, 10) : '',
+        passenger.passportNumber,
+        booking.cabinClass,
+        passenger.extraBags,
+        booking.status,
+      ]),
+    );
+
+    const csv = toCsv(
+      [
+        'Booking reference',
+        'Passenger name',
+        'Passenger type',
+        'Date of birth',
+        'Passport number',
+        'Cabin class',
+        'Extra bags',
+        'Booking status',
+      ],
+      rows,
+    );
+    return { csv, filename: `${flight.flightNumber}-passengers.csv` };
+  }
+
+  // FLT-29: paginated list of the bookings of an own flight, for the airline moderator
+  async listBookings(flightId: Types.ObjectId, userId: string, page: number, limit: number) {
+    const flight = await this.getOwnedFlight(flightId, userId);
+    const filter = { flight: flight._id };
+
+    const [data, total] = await Promise.all([
+      this.bookingModel
+        .find(filter)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.bookingModel.countDocuments(filter),
+    ]);
+
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
   // The flight must exist and belong to the airline of the logged-in moderator

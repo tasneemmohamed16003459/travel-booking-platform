@@ -1,12 +1,26 @@
-import { Body, Controller, Get, Param, Patch, Post, Req, UseFilters, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  Res,
+  UseFilters,
+  UseGuards,
+} from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { Types } from 'mongoose';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { UserRole } from '../users/schemas/user.schema';
+import { BookingListQueryDto } from './dto/booking-list-query.dto';
 import { CancelFlightDto } from './dto/cancel-flight.dto';
 import { CreateCabinDto } from './dto/create-cabin.dto';
 import { CreateFlightDto } from './dto/create-flight.dto';
@@ -29,6 +43,38 @@ export class FlightsController {
   })
   create(@Body() dto: CreateFlightDto, @Req() req: any) {
     return this.flightsService.create(dto, req.user.userId);
+  }
+
+  @Get(':id/passengers/export')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
+  @ApiProduces('text/csv')
+  @ApiOperation({
+    summary: 'Download the passenger list of an own flight as a CSV file (FLT-29)',
+  })
+  async exportPassengers(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Req() req: any,
+    @Res() res: Response,
+  ) {
+    const { csv, filename } = await this.flightsService.exportPassengers(id, req.user.userId);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.send(csv);
+  }
+
+  @Get(':id/bookings')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
+  @ApiOperation({ summary: 'Bookings of an own flight, paginated (FLT-29, GEN-05)' })
+  listBookings(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Query() query: BookingListQueryDto,
+    @Req() req: any,
+  ) {
+    return this.flightsService.listBookings(id, req.user.userId, query.page, query.limit);
   }
 
   @Get(':id')
