@@ -1,7 +1,15 @@
-import { Body, Controller, Patch, Req, UseFilters, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Patch, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { ApiBadRequestResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiForbiddenResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
+import { DeactivateAccountDto } from './dto/deactivate-account.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UsersService } from './users.service';
 
@@ -19,5 +27,21 @@ export class UsersController {
   @ApiBadRequestResponse({ description: 'A field failed validation; nothing was saved' })
   updateMe(@Req() req: any, @Body() dto: UpdateProfileDto) {
     return this.usersService.updateProfile(req.user.userId, dto);
+  }
+
+  @Delete('me')
+  @ApiOperation({ summary: 'Deactivate my account after confirming with my password (ACC-12)' })
+  @ApiBadRequestResponse({ description: 'Incorrect password' })
+  @ApiForbiddenResponse({ description: 'Only registered users can deactivate their own account' })
+  @ApiConflictResponse({ description: 'The user still has upcoming confirmed bookings' })
+  async deactivateMe(
+    @Req() req: any,
+    @Body() dto: DeactivateAccountDto,
+    @Res({ passthrough: true }) res: any,
+  ) {
+    const result = await this.usersService.deactivate(req.user.userId, dto);
+    // The account can no longer be used, so the session ends too
+    res.clearCookie('access_token');
+    return result;
   }
 }
