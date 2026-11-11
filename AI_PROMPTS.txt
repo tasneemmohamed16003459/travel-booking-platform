@@ -131,3 +131,15 @@ Build the public flight details endpoint with airline, airports, local times and
 How the output was used:
 Used the generated service method and controller route after reviewing them, and verified FLT-17 in Swagger and FLT-30 through the server log and the stored status.
 ================================================
+
+
+================================================
+Date: 2026-11-11
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-29, GEN-05
+Prompt:
+Build the passenger CSV export and the bookings list for a flight before the flight booking module exists, with a safe CSV builder (quoting, spreadsheet formula protection) and a placeholder booking schema read in one place.
+How the output was used:
+Used the generated CSV helper, service methods and routes after reviewing them, and verified them in Swagger with sample bookings inserted in Compass (confirmed vs cancelled, a name with a comma and a name starting with =).
+================================================
