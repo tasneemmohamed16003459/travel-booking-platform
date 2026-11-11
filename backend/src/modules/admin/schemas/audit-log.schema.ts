@@ -13,6 +13,7 @@ export enum AuditAction {
   REACTIVATE_PROVIDER = 'Reactivate Provider', // ACC-15
   DISMISS_REPORT = 'Dismiss Report', // GEN-10
   HIDE_CONTENT = 'Hide Content', // GEN-10
+    UNHIDE_CONTENT = 'Unhide Content', // GEN-10
   DELETE_CONTENT = 'Delete Content', // GEN-10
 }
 
