@@ -108,17 +108,15 @@ Related Requirement: FLT-03, FLT-04, FLT-05, FLT-06, FLT-30, PAY-04, GEN-02
 Prompt:
 Build create, edit and cancel flight endpoints, cabin endpoints with atomic seat changes, local-to-UTC time conversion, and an automatic departed status, with ownership checks and a single platform currency.
 How the output was used:
-Used the generated service and controller code acfter reviewing it, kept the team's guard and filter conventions, and used a timer instead of adding a scheduling dependency. Rules (UTC storage, atomic seat guard, ownership) were checked against the requirements.
+Used the generated service and controller code after reviewing it, kept the team's guard and filter conventions, and used a timer instead of adding a scheduling dependency. Rules (UTC storage, atomic seat guard, ownership) were checked against the requirements.
 ================================================
-=======
+
 Date: 07/11/2026
 Student: Farah
 Tool: Claude Code
 Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
-
->>>>>>> origin/develop
 
 ================================================
 Date: 2026-11-11
@@ -131,8 +129,6 @@ How the output was used:
 Used the generated service method and controller route after reviewing them, and verified FLT-17 in Swagger and FLT-30 through the server log and the stored status.
 ================================================
 
-
-
 ================================================
 Date: 2026-11-11
 Student: Salma Rostom
@@ -143,4 +139,3 @@ Build the passenger CSV export and the bookings list for a flight before the fli
 How the output was used:
 Used the generated CSV helper, service methods and routes after reviewing them, and verified them in Swagger with sample bookings inserted in Compass (confirmed vs cancelled, a name with a comma and a name starting with =).
 ================================================
-
