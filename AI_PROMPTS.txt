@@ -89,7 +89,6 @@ Related Requirement: FLT-03, FLT-04
 Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
 How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
-<<<<<<< HEAD
 ================================================
 Date: 2026-11-04
 Student: Salma Rostom
