@@ -112,10 +112,6 @@ How the output was used:
 Used the generated service and controller code after reviewing it, kept the team's guard and filter conventions, and used a timer instead of adding a scheduling dependency. Rules (UTC storage, atomic seat guard, ownership) were checked against the requirements.
 ================================================
 
-<<<<<<< HEAD
-=======
-
->>>>>>> feature/FLT-17-flight-details
 Date: 07/11/2026
 Student: Farah
 Tool: Claude Code
@@ -123,8 +119,6 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
-<<<<<<< HEAD
-=======
 
 ================================================
 Date: 2026-11-11
@@ -160,8 +154,6 @@ Verified each review comment against the server log and Swagger tests, fixed the
 ================================================
 
 
-
->>>>>>> feature/FLT-17-flight-details
 ================================================
 Date: 2026-11-11
 Student: Salma Rostom
