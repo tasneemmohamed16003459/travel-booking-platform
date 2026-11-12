@@ -74,7 +74,10 @@ export class AirlinesController {
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
   @ApiParam({ name: 'id', type: String })
-  @ApiOperation({ summary: 'Set carry-on, checked and extra baggage rules (FLT-04, FLT-08)' })
+  @ApiOperation({
+    summary:
+      'Replaces the entire baggage policy, all fields required: carry-on, checked and extra baggage rules (FLT-04, FLT-08)',
+  })
   updateBaggagePolicy(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Body() dto: BaggagePolicyDto,

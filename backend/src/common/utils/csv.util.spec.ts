@@ -21,4 +21,12 @@ describe('csv.util', () => {
   it('builds a file with a BOM, a header and CRLF line breaks', () => {
     expect(toCsv(['name', 'seat'], [['Ali', 1]])).toBe('\uFEFFname,seat\r\nAli,1\r\n');
   });
+
+  it('does not prefix text that merely starts with the letter t', () => {
+    expect(csvCell('Tom Smith')).toBe('Tom Smith');
+  });
+
+  it('prefixes values that start with a tab', () => {
+    expect(csvCell('\tcmd')).toBe("'\tcmd");
+  });
 });
