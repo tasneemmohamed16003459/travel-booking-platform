@@ -89,7 +89,6 @@ Related Requirement: FLT-03, FLT-04
 Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
 How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
-
 ================================================
 Date: 04/11/2026
 
@@ -108,7 +107,6 @@ Prompt: Build create, edit and cancel flight endpoints, cabin endpoints with ato
 How the output was used:
 Used the generated service and controller code after reviewing it, kept the team's guard and filter conventions, and used a timer instead of adding a scheduling dependency. Rules (UTC storage, atomic seat guard, ownership) were checked against the requirements.
 ================================================
-
 
 Date: 07/11/2026
 Student: Farah
@@ -150,4 +148,3 @@ Review the code review comments on PRs #114, #122 and #125, check each claim aga
 How the output was used:
 Verified each review comment against the server log and Swagger tests, fixed the valid ones, and answered the others with evidence.
 ================================================
-
