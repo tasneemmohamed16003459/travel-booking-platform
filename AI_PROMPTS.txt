@@ -89,29 +89,27 @@ Related Requirement: FLT-03, FLT-04
 Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
 How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
-<<<<<<< HEAD
+
 ================================================
-Date: 2026-11-04
+Date: 04/11/2026
+
 Student: Salma Rostom
 Tool: Claude
 Related Requirement: FLT-01, FLT-02, FLT-04, FLT-08, FLT-09, GEN-05
-Prompt:
-Build the airports read-only list with search and pagination, the airline moderator link, and the airline endpoints with ownership checks, following the team's hotel module as the pattern.
+Prompt: Build the airports read-only list with search and pagination, the airline moderator link, and the airline endpoints with ownership checks, following the team's hotel module as the pattern.
 How the output was used:
 Used the generated modules, services and controllers as a base, reviewed them, and adapted them to the team's guards, roles, filters and pagination DTO. Renamed the assign-moderator DTO to avoid a Swagger name clash.
-================================================
 
-================================================
-Date: 2026-11-07
+Date: 07/11/2026
 Student: Salma Rostom
 Tool: Claude
 Related Requirement: FLT-03, FLT-04, FLT-05, FLT-06, FLT-30, PAY-04, GEN-02
-Prompt:
-Build create, edit and cancel flight endpoints, cabin endpoints with atomic seat changes, local-to-UTC time conversion, and an automatic departed status, with ownership checks and a single platform currency.
+Prompt: Build create, edit and cancel flight endpoints, cabin endpoints with atomic seat changes, local-to-UTC time conversion, and an automatic departed status, with ownership checks and a single platform currency.
 How the output was used:
-Used the generated service and controller code acfter reviewing it, kept the team's guard and filter conventions, and used a timer instead of adding a scheduling dependency. Rules (UTC storage, atomic seat guard, ownership) were checked against the requirements.
+Used the generated service and controller code after reviewing it, kept the team's guard and filter conventions, and used a timer instead of adding a scheduling dependency. Rules (UTC storage, atomic seat guard, ownership) were checked against the requirements.
 ================================================
-=======
+
+
 Date: 07/11/2026
 Student: Farah
 Tool: Claude Code
@@ -119,7 +117,41 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
->>>>>>> origin/develop
+
+================================================
+Date: 2026-11-11
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-17, FLT-30
+Prompt:
+Build the public flight details endpoint with airline, airports, local times and cabins, and test the automatic departed status with test data in Compass.
+How the output was used:
+Used the generated service method and controller route after reviewing them, and verified FLT-17 in Swagger and FLT-30 through the server log and the stored status.
+================================================
+
+================================================
+Date: 2026-11-11
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-29, GEN-05
+Prompt:
+Build the passenger CSV export and the bookings list for a flight before the flight booking module exists, with a safe CSV builder (quoting, spreadsheet formula protection) and a placeholder booking schema read in one place.
+How the output was used:
+Used the generated CSV helper, service methods and routes after reviewing them, and verified them in Swagger with sample bookings inserted in Compass (confirmed vs cancelled, a name with a comma and a name starting with =).
+================================================
+
+================================================
+Date: 2026-11-12
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-03, FLT-04, GEN-02
+Prompt:
+Review the code review comments on PRs #114, #122 and #125, check each claim against the running code, and fix the valid ones (same-day duplicate flight number check, uppercase flight numbers, conflict markers in the log).
+How the output was used:
+Verified each review comment against the server log and Swagger tests, fixed the valid ones, and answered the others with evidence.
+================================================
+
+
 
 ================================================
 Date: 2026-11-11
