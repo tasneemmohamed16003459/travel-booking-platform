@@ -151,15 +151,3 @@ How the output was used:
 Verified each review comment against the server log and Swagger tests, fixed the valid ones, and answered the others with evidence.
 ================================================
 
-
-
-================================================
-Date: 2026-11-11
-Student: Salma Rostom
-Tool: Claude
-Related Requirement: FLT-17, FLT-30
-Prompt:
-Build the public flight details endpoint with airline, airports, local times and cabins, and test the automatic departed status with test data in Compass.
-How the output was used:
-Used the generated service method and controller route after reviewing them, and verified FLT-17 in Swagger and FLT-30 through the server log and the stored status.
-================================================
