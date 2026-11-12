@@ -56,9 +56,14 @@ export class FlightsService {
     const arrivalTime = this.parseLocal(dto.arrivalTime, destination.timezone, 'arrivalTime');
     this.checkSchedule(departureTime, arrivalTime);
 
+    const flightNumber = dto.flightNumber.toUpperCase();
+    if (await this.flightNumberTaken(airline._id, flightNumber, departureTime)) {
+      throw new ConflictException('Flight number already exists for that airline on that date');
+    }
+
     const flight = await this.flightModel.create({
       airline: airline._id,
-      flightNumber: dto.flightNumber,
+      flightNumber,
       origin: origin._id,
       destination: destination._id,
       departureTime,
@@ -89,6 +94,13 @@ export class FlightsService {
       : flight.arrivalTime;
     this.checkSchedule(departureTime, arrivalTime);
 
+    if (
+      dto.departureTime &&
+      (await this.flightNumberTaken(flight.airline, flight.flightNumber, departureTime, flight._id))
+    ) {
+      throw new ConflictException('Flight number already exists for that airline on that date');
+    }
+
     flight.departureTime = departureTime;
     flight.arrivalTime = arrivalTime;
     await flight.save();
@@ -111,7 +123,7 @@ export class FlightsService {
           cancelledAt: new Date(),
         },
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!cancelled) {
       throw new BadRequestException('Only scheduled flights that have not departed can be cancelled');
@@ -168,7 +180,7 @@ export class FlightsService {
     if (Object.keys(changes).length === 0) return cabin;
     update.$set = changes;
 
-    const updated = await this.cabinModel.findOneAndUpdate(filter, update, { new: true });
+    const updated = await this.cabinModel.findOneAndUpdate(filter, update, { returnDocument: 'after' });
     if (!updated) {
       throw new ConflictException(
         'Seats cannot go below the number already sold or held, or the cabin changed at the same time. Try again.',
@@ -191,6 +203,27 @@ export class FlightsService {
       throw new ForbiddenException('You can only manage flights of your own airline');
     }
     return flight;
+  }
+
+  // FLT-03: the same airline cannot reuse a flight number on the same (UTC) departure day
+  private async flightNumberTaken(
+    airlineId: Types.ObjectId,
+    flightNumber: string,
+    departureTime: Date,
+    excludeId?: Types.ObjectId,
+  ) {
+    const dayStart = new Date(departureTime);
+    dayStart.setUTCHours(0, 0, 0, 0);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
+
+    const filter: Record<string, any> = {
+      airline: airlineId,
+      flightNumber,
+      departureTime: { $gte: dayStart, $lt: dayEnd },
+    };
+    if (excludeId) filter._id = { $ne: excludeId };
+    return !!(await this.flightModel.exists(filter));
   }
 
   private checkSchedule(departureTime: Date, arrivalTime: Date) {
