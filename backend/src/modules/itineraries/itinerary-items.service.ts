@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { providedFields } from '../../common/utils/provided-fields.util';
-import { ActivityImageStorage, UploadedImageFile } from './activity-image.storage';
+import { UploadFolder } from '../../common/uploads/image-upload.constants';
+import { ImageUploadService, UploadedImageFile } from '../../common/uploads/image-upload.service';
 import { CreateActivityDto } from './dto/create-activity.dto';
 import { CreateBudgetEntryDto } from './dto/create-budget-entry.dto';
 import { CreateTransportCostDto } from './dto/create-transport-cost.dto';
@@ -21,7 +22,7 @@ export class ItineraryItemsService {
   constructor(
     private readonly itineraries: ItinerariesService,
     private readonly referenceData: ReferenceDataService,
-    private readonly images: ActivityImageStorage,
+    private readonly images: ImageUploadService,
   ) {}
 
   // ---------- ITN-10: activities ----------
@@ -67,14 +68,9 @@ export class ItineraryItemsService {
 
   async addImages(activityId: Types.ObjectId, files: UploadedImageFile[], userId: string) {
     const { itinerary, activity } = await this.findActivity(activityId, userId);
-    this.images.validate(files);
-    if (activity.images.length + files.length > ACTIVITY_MAX_IMAGES) {
-      throw new BadRequestException(
-        `An activity can have at most ${ACTIVITY_MAX_IMAGES} images (it has ${activity.images.length})`,
-      );
-    }
-
-    const saved = await Promise.all(files.map((file) => this.images.save(file)));
+    // GEN-08 shared rules: JPG/PNG by content, max 5 MB each, max 5 per activity
+    this.images.validate(files, activity.images.length, ACTIVITY_MAX_IMAGES);
+    const saved = await this.images.saveAll(UploadFolder.ITINERARIES, files);
     saved.forEach((image) => activity.images.push(image));
     try {
       await itinerary.save();

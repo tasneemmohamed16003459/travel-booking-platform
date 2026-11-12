@@ -1,19 +1,16 @@
-import { Controller, Get, NotFoundException, Param, Query, Res, UseFilters } from '@nestjs/common';
+import { Controller, Get, Param, Query, UseFilters } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
-import { existsSync } from 'fs';
 import { Types } from 'mongoose';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
-import { ActivityImageStorage } from './activity-image.storage';
 import { BudgetSummaryQueryDto } from './dto/budget-summary-query.dto';
 import { SearchPublicItinerariesDto } from './dto/search-public-itineraries.dto';
 import { ItinerariesService } from './itineraries.service';
 import { ItineraryBudgetService } from './itinerary-budget.service';
 
 // No login needed: guests can search and read public itineraries (ITN-20, ITN-21).
-// Registered BEFORE ItinerariesController in the module, so "public" and "images"
-// are matched here and never read as an itinerary id.
+// Registered BEFORE ItinerariesController in the module, so "public" is matched here
+// and never read as an itinerary id.
 @ApiTags('Itineraries (public)')
 @UseFilters(MongooseExceptionFilter)
 @Controller('api/itineraries')
@@ -21,7 +18,6 @@ export class PublicItinerariesController {
   constructor(
     private readonly itineraries: ItinerariesService,
     private readonly budget: ItineraryBudgetService,
-    private readonly images: ActivityImageStorage,
   ) {}
 
   @Get('public/search')
@@ -48,14 +44,5 @@ export class PublicItinerariesController {
       budgetSummary = { error: (error as Error).message };
     }
     return { ...view, author, budgetSummary };
-  }
-
-  @Get('images/:filename')
-  @ApiOperation({ summary: 'Serve an uploaded activity image by URL (ITN-12, GEN-08)' })
-  image(@Param('filename') filename: string, @Res() res: Response) {
-    const path = this.images.pathFor(filename);
-    if (!path || !existsSync(path)) throw new NotFoundException('Image not found');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    return res.sendFile(path);
   }
 }

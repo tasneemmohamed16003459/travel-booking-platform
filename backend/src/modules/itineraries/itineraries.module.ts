@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { UploadsModule } from '../../common/uploads/uploads.module';
 import { CabinInventory, CabinInventorySchema } from '../flights/schemas/cabin-inventory.schema';
 import { Flight, FlightSchema } from '../flights/schemas/flight.schema';
 import { HotelModule } from '../hotel/hotel.module';
 import { ReferenceModule } from '../reference/reference.module';
 import { UsersModule } from '../users/users.module';
-import { ActivityImageStorage } from './activity-image.storage';
 import { ExchangeRatesService } from './exchange-rates.service';
 import { ItinerariesController } from './itineraries.controller';
 import { ItinerariesService } from './itineraries.service';
@@ -34,8 +34,9 @@ import { Itinerary, ItinerarySchema } from './schemas/itinerary.schema';
     ReferenceModule, // countries, cities, airports (GEN-12)
     UsersModule, // author names (ITN-21) and preferred currency (ITN-18)
     HotelModule, // HotelService.search, reused by ITN-25
+    UploadsModule, // GEN-08 shared image upload (activity images, ITN-12)
   ],
-  // PublicItinerariesController MUST stay first: it owns /public/... and /images/...
+  // PublicItinerariesController MUST stay first: it owns /public/...
   controllers: [
     PublicItinerariesController,
     ItinerariesController,
@@ -50,7 +51,6 @@ import { Itinerary, ItinerarySchema } from './schemas/itinerary.schema';
     ItineraryTravelService,
     ExchangeRatesService,
     ReferenceDataService,
-    ActivityImageStorage,
   ],
   exports: [MongooseModule, ItinerariesService], // e.g. the blog's author page (BLG-12)
 })

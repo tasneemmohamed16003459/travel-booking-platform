@@ -67,9 +67,10 @@ export class ItineraryTravelService {
 
   // ITN-26: flights from a chosen origin airport to ANY airport in the city of Day 1.
   // Outbound defaults to the start date, return to the last day's date.
-  // NOTE: FLT-11/FLT-12 (Valen) were not merged when this was written, so this runs a
-  // minimal route + date + seats search directly. Once FlightsService.search exists,
-  // swap the body of findFlights() for a call to it.
+  // TODO: replace findFlights() with Valen's flight search service when FLT-11 lands.
+  // Until then it runs a minimal route + date search directly, and only returns flights
+  // that have a cabin with availableSeats >= passengers (in the requested cabin class,
+  // if one is given), so every result is actually bookable.
   async flights(id: Types.ObjectId, query: ItineraryFlightsQueryDto, userId: string) {
     const itinerary = await this.itineraries.findOwnedOrFail(id, userId);
     if (!itinerary.days.length) throw new BadRequestException('Add at least one day before searching flights');

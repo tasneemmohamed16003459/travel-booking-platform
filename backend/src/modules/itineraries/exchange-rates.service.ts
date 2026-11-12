@@ -1,7 +1,7 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { FX_API_URL, FX_BASE_CURRENCY } from './itinerary.constants';
+import { DEFAULT_FX_API_URL, DEFAULT_FX_BASE_CURRENCY } from './itinerary.constants';
 import { ReferenceDataService } from './reference-data.service';
 import { ExchangeRate } from './schemas/exchange-rate.schema';
 
@@ -16,6 +16,10 @@ export interface RateTable {
 // ITN-18: FXRatesAPI integration. Rates are fetched at most once per day (UTC), cached in
 // MongoDB, and the cache is used whenever the API is unavailable. The API key (optional for
 // FXRatesAPI's free tier) is read from .env and never sent to the frontend.
+// Configurable in .env; read on each call because ConfigModule loads .env after imports
+const fxBase = () => (process.env.FX_BASE_CURRENCY || DEFAULT_FX_BASE_CURRENCY).trim().toUpperCase();
+const fxUrl = () => (process.env.FX_API_URL || DEFAULT_FX_API_URL).trim();
+
 @Injectable()
 export class ExchangeRatesService {
   private readonly logger = new Logger(ExchangeRatesService.name);
@@ -27,7 +31,7 @@ export class ExchangeRatesService {
   ) {}
 
   async getRates(): Promise<RateTable> {
-    const cached = await this.rateModel.findOne({ base: FX_BASE_CURRENCY }).lean();
+    const cached = await this.rateModel.findOne({ base: fxBase() }).lean();
     if (cached && this.isToday(cached.fetchedAt)) return this.toTable(cached, false);
 
     this.refreshing ??= this.refresh(cached).finally(() => (this.refreshing = null));
@@ -52,9 +56,10 @@ export class ExchangeRatesService {
       const fresh = await this.fetchFromApi();
       const saved = await this.rateModel
         .findOneAndUpdate(
-          { base: FX_BASE_CURRENCY },
-          { base: FX_BASE_CURRENCY, ...fresh, fetchedAt: new Date() },
-             { upsert: true, returnDocument: 'after', lean: true },        )
+          { base: fxBase() },
+          { base: fxBase(), ...fresh, fetchedAt: new Date() },
+          { upsert: true, returnDocument: 'after', lean: true },
+        )
         .exec();
       return this.toTable(saved, false);
     } catch (error) {
@@ -69,8 +74,8 @@ export class ExchangeRatesService {
 
   private async fetchFromApi(): Promise<{ rates: Record<string, number>; rateDate: Date }> {
     const currencies = await this.referenceData.supportedCurrencies();
-    const url = new URL(FX_API_URL);
-    url.searchParams.set('base', FX_BASE_CURRENCY);
+    const url = new URL(fxUrl());
+    url.searchParams.set('base', fxBase());
     url.searchParams.set('currencies', currencies.join(','));
     const apiKey = process.env.FX_RATES_API_KEY?.trim();
     if (apiKey && !apiKey.startsWith('your_')) url.searchParams.set('api_key', apiKey);

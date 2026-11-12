@@ -5,7 +5,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { skipFor, toPaginated } from '../../common/utils/pagination.util';
 import { providedFields } from '../../common/utils/provided-fields.util';
 import { User } from '../users/schemas/user.schema';
-import { ActivityImageStorage } from './activity-image.storage';
+import { ImageUploadService } from '../../common/uploads/image-upload.service';
 import { CreateDayDto } from './dto/create-day.dto';
 import { CreateItineraryDto } from './dto/create-itinerary.dto';
 import { ReorderDaysDto } from './dto/reorder-days.dto';
@@ -32,7 +32,7 @@ export class ItinerariesService {
     @InjectModel(Itinerary.name) private readonly itineraryModel: Model<Itinerary>,
     @InjectModel(User.name) private readonly userModel: Model<User>,
     private readonly referenceData: ReferenceDataService,
-    private readonly images: ActivityImageStorage,
+    private readonly images: ImageUploadService,
   ) {}
 
   // ---------- ownership (used by every private endpoint) ----------
@@ -263,6 +263,23 @@ export class ItinerariesService {
     const itinerary = await this.itineraryModel.findOne({ _id: id, ...PUBLIC_FILTER });
     if (!itinerary) throw new NotFoundException('Public itinerary not found');
     return itinerary;
+  }
+
+  // BLG-12 (author page): public, non-hidden itineraries of one author. Exported so the
+  // blog module uses the SAME visibility rules instead of re-writing the query.
+  async listPublicByAuthor(authorId: Types.ObjectId | string, query: PaginationQueryDto) {
+    const filter = { ...PUBLIC_FILTER, owner: new Types.ObjectId(String(authorId)) };
+    const [items, total] = await Promise.all([
+      this.itineraryModel.aggregate([
+        { $match: filter },
+        { $sort: { updatedAt: -1 } },
+        { $skip: skipFor(query) },
+        { $limit: query.limit },
+        { $project: { title: 1, countries: 1, startDate: 1, updatedAt: 1, dayCount: { $size: '$days' } } },
+      ]),
+      this.itineraryModel.countDocuments(filter),
+    ]);
+    return toPaginated(items, total, query);
   }
 
   async authorOf(itinerary: ItineraryDocument) {

@@ -1,20 +1,20 @@
 import {
-  Body, Controller, Delete, Param, Patch, Post, Req, UploadedFiles, UseFilters, UseGuards, UseInterceptors,
+  Body, Controller, Delete, Param, Patch, Post, Req, UploadedFiles, UseFilters, UseGuards,
 } from '@nestjs/common';
 import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
-import { FilesInterceptor } from '@nestjs/platform-express';
-import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { UserRole } from '../users/schemas/user.schema';
-import type { UploadedImageFile } from './activity-image.storage';
+import { ImageUpload } from '../../common/uploads/image-upload.decorator';
+import type { UploadedImageFile } from '../../common/uploads/image-upload.service';
 import { UpdateActivityDto } from './dto/update-activity.dto';
 import { UpdateBudgetEntryDto } from './dto/update-budget-entry.dto';
 import { UpdateTransportCostDto } from './dto/update-transport-cost.dto';
-import { ACTIVITY_MAX_IMAGES, MAX_IMAGE_BYTES } from './itinerary.constants';
+import { ACTIVITY_MAX_IMAGES } from './itinerary.constants';
 import { ItineraryItemsService } from './itinerary-items.service';
 
 // The project description gives activities, budget entries and transport costs their own
@@ -43,16 +43,7 @@ export class ActivitiesController {
 
   @Post(':id/images')
   @ApiOperation({ summary: 'Upload JPG/PNG images, max 5 MB each and 5 per activity (ITN-12, GEN-08)' })
-  @ApiConsumes('multipart/form-data')
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: { images: { type: 'array', items: { type: 'string', format: 'binary' } } },
-      required: ['images'],
-    },
-  })
-  // multer rejects files over 5 MB (413) or more than 5 files (400) before our code runs
-  @UseInterceptors(FilesInterceptor('images', ACTIVITY_MAX_IMAGES, { limits: { fileSize: MAX_IMAGE_BYTES } }))
+  @ImageUpload('images', ACTIVITY_MAX_IMAGES) // GEN-08 shared upload handling
   addImages(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @UploadedFiles() files: UploadedImageFile[],

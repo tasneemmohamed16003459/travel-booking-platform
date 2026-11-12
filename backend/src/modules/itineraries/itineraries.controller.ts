@@ -162,7 +162,12 @@ export class ItinerariesController {
   }
 
   @Get(':id/flights')
-  @ApiOperation({ summary: 'Flights to the city of Day 1, dates defaulting from the itinerary (ITN-26)' })
+  @ApiOperation({
+    summary: 'Flights to the city of Day 1, dates defaulting from the itinerary (ITN-26)',
+    description:
+      'Only bookable flights are returned: at least `passengers` free seats in the chosen cabin. ' +
+      'Interim implementation until the FLT-11 search service is merged; the response format will stay the same.',
+  })
   flights(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Query() query: ItineraryFlightsQueryDto, @Req() req: any) {
     return this.travel.flights(id, query, req.user.userId);
   }

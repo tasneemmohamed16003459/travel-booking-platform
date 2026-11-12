@@ -114,3 +114,18 @@ are validated by content (JPG/PNG magic bytes), size and count. While
 testing, found and fixed Swagger UI rejecting plain ObjectId route
 params (main.ts). Verified live FX conversion (EUR -> EGP) in Swagger.
 ================================================
+
+================================================
+Date: 2026-11-12
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: GEN-08, ITN-12, ITN-18, ITN-21, ITN-26, GEN-10
+Prompt:
+Shared the team leader's PR review and asked Claude to address it and to
+implement GEN-08 (image upload validation) as a shared module.
+How the output was used:
+Moved image validation/storage into common/uploads (shared by posts,
+activities, hotels, airline logos), made FX URL/base configurable, added
+listPublicByAuthor for the author page, documented ITN-26 as interim, and
+verified hidden-itinerary and clone-image behaviour in Swagger.
+================================================
