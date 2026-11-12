@@ -96,3 +96,21 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
+================================================
+Date: 2026-11-12
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, ITN-20, ITN-21, ITN-25, ITN-26
+Prompt:
+Shared the backend source and updated project description; asked Claude
+to implement the Phase 2 itinerary endpoints using the team's existing
+guards, pagination, error filter and hotel search, and to guide me
+through testing them in Swagger.
+How the output was used:
+Reviewed and integrated the controllers/services. Day numbers, dates,
+city groups and budget totals are derived on read; FX rates are cached
+daily in MongoDB with fallback to the last cached rates; activity images
+are validated by content (JPG/PNG magic bytes), size and count. While
+testing, found and fixed Swagger UI rejecting plain ObjectId route
+params (main.ts). Verified live FX conversion (EUR -> EGP) in Swagger.
+================================================

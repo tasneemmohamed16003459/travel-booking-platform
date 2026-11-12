@@ -19,6 +19,11 @@ async function bootstrap() {
     .setVersion('1.0')
     .build();
   const document = SwaggerModule.createDocument(app, config);
+       // Route ids use ParseObjectIdPipe, so Swagger documents them as an "ObjectId" object and
+     // Swagger UI then refuses plain ids ("must be valid JSON"). Describe them as strings instead.
+     if (document.components?.schemas?.ObjectId) {
+       document.components.schemas.ObjectId = { type: 'string', example: '665f1c2a9b1e8a0012345678' };
+     }
   SwaggerModule.setup('api', app, document);
 
   await app.listen(3000);

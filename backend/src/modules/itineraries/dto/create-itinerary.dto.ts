@@ -3,13 +3,13 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
-  IsDateString,
   IsISO31661Alpha2,
   IsNotEmpty,
   IsString,
   MaxLength,
 } from 'class-validator';
 import { ITINERARY_TITLE_MAX } from '../itinerary.constants';
+import { IsDateOnly } from '../../../common/decorators/is-date-only.decorator';
 
 // ITN-01: body of POST /api/itineraries
 // The owner is NOT in the body — it comes from the logged-in user (JWT cookie).
@@ -29,6 +29,6 @@ export class CreateItineraryDto {
   countries: string[];
 
   @ApiProperty({ example: '2026-12-20', description: 'Date of Day 1 (YYYY-MM-DD)' })
-  @IsDateString()
+  @IsDateOnly() // team decorator: YYYY-MM-DD only, so the date never shifts with timezones
   startDate: string;
 }
