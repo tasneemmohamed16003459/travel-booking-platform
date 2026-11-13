@@ -21,11 +21,12 @@ export class CabinInventory {
   @Prop({ required: true, min: 1 })
   totalSeats: number;
 
-  // Valen's holds decrement this atomically with findOneAndUpdate + $gte.
-  // Set to totalSeats on creation; never accept it from the client.
+  // Seat holds and bookings decrement this atomically (findOneAndUpdate with $gte).
+  // Set to totalSeats on creation; never accepted from the client.
   @Prop({ required: true, min: 0 })
   availableSeats: number;
 
+  // Prices are in the single platform currency (PAY-04)
   @Prop({ required: true, min: 0 })
   adultPrice: number;
 
@@ -34,9 +35,6 @@ export class CabinInventory {
 
   @Prop({ min: 0 })
   infantPrice?: number;
-
-  @Prop({ default: 'USD' })
-  currency: string;
 }
 
 export const CabinInventorySchema = SchemaFactory.createForClass(CabinInventory);
