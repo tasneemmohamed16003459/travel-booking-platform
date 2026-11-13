@@ -171,6 +171,15 @@ every open report on that item, deleting a post also deletes its comments, and e
 (create, list, dismiss, already-resolved 409, missing content 404, invalid type 400).
 
 Date: 11/11/2026
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-12, ACC-17, ACC-10
+Prompt: How to build account deactivation (blocked by upcoming confirmed bookings, hide the user's posts and public itineraries, show "Deleted user") and a read-only admin list of all flight and hotel bookings, when the flight booking module does not exist yet.
+How used: Followed the same registry pattern as the payments module: added a BookingDirectory module where each booking type registers a BookingSource. Hotel reservations are
+registered now; FLIGHTS.md explains how flight bookings plug in later. Built GET /api/admin/bookings (ACC-17) with type/status/date filters and pagination, and
+DELETE /api/users/me (ACC-12) which needs the password, refuses while confirmed bookings are upcoming, soft-deletes the account, hides posts and public
+
+Date: 11/11/2026
 Student: Salma Rostom
 Tool: Claude
 Related Requirement: FLT-29, GEN-05
@@ -190,5 +199,4 @@ Tool: ChatGPT
 Related Requirement: BLG-01, BLG-02, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG-08, BLG-09, BLG-10, BLG-11, BLG-12, GEN-08  
 Prompt: I am responsible for implementing the Blog module in the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step through implementing the required blog functionality, following the official project description, requirements sheet, and existing project architecture. Help me implement post management, comments, likes, tags, filtering, sorting, image uploads, author profiles, and the required API endpoints. Explain the code and help me test the functionality and resolve errors.
 How used: Used ChatGPT's guidance to implement and improve the Blog module, including post creation, browsing, editing and deletion, comment management, likes, tag filtering, interaction-based sorting, post excerpts, image uploading and removal, and author profiles. Added the required controllers, DTOs, schemas, and service methods, ensuring the endpoints appear under the same Blog Swagger tag. Tested the implemented functionality and verified successful compilation using npm run build.
-
 

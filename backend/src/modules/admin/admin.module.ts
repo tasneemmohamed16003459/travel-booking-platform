@@ -2,11 +2,13 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Airline, AirlineSchema } from '../airlines/schemas/airline.schema';
 import { BlogModule } from '../blog/blog.module';
+import { BookingDirectoryModule } from '../booking-directory/booking-directory.module';
 import { HotelModule } from '../hotel/hotel.module';
 import { ItinerariesModule } from '../itineraries/itineraries.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ReportsModule } from '../reports/reports.module';
 import { UsersModule } from '../users/users.module';
+import { AdminBookingsController } from './admin-bookings.controller';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { AuditLogService } from './audit-log.service';
@@ -27,8 +29,9 @@ import { AuditLog, AuditLogSchema } from './schemas/audit-log.schema';
     ReportsModule, // GEN-10: Report model
     BlogModule, // GEN-10: Post and Comment models
     ItinerariesModule, // GEN-10: Itinerary model (Review comes from HotelModule)
+    BookingDirectoryModule, // ACC-17: flight and hotel bookings
   ],
-  controllers: [AdminController, ModerationController],
+  controllers: [AdminController, ModerationController, AdminBookingsController],
   providers: [AdminService, AuditLogService, ModerationService],
   exports: [AuditLogService],
 })
