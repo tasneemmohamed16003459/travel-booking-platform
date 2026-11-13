@@ -11,23 +11,29 @@ import { ItinerariesModule } from './modules/itineraries/itineraries.module';
 import { HotelModule } from './modules/hotel/hotel.module';
 import { BlogModule } from './modules/blog/blog.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AirlinesModule } from './modules/airlines/airlines.module';
+import { FlightsModule } from './modules/flights/flights.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { HotelBookingsModule } from './modules/hotel-bookings/hotel-bookings.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }), 
-    MongooseModule.forRoot(process.env.MONGODB_URI!), 
+    ConfigModule.forRoot({ isGlobal: true }),
+    MongooseModule.forRoot(process.env.MONGODB_URI!),
     AuthModule,
-  UsersModule,
-  ReferenceModule,
-  ReportsModule,
-  HotelModule,
-  ItinerariesModule,
-  BlogModule,
-  NotificationsModule,
-  PaymentsModule,
-  HotelBookingsModule,
+    UsersModule,
+    ReferenceModule,
+    ReportsModule,
+    HotelModule,
+    ItinerariesModule,
+    BlogModule,
+    NotificationsModule,
+    AirlinesModule,
+    FlightsModule,
+    PaymentsModule,
+    HotelBookingsModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [AppService],

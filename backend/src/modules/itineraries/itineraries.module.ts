@@ -3,9 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { UploadsModule } from '../../common/uploads/uploads.module';
 import { CabinInventory, CabinInventorySchema } from '../flights/schemas/cabin-inventory.schema';
 import { Flight, FlightSchema } from '../flights/schemas/flight.schema';
-import { HotelModule } from '../hotel/hotel.module';
 import { ReferenceModule } from '../reference/reference.module';
-import { UsersModule } from '../users/users.module';
+import { User, UserSchema } from '../users/schemas/user.schema';
 import { ExchangeRatesService } from './exchange-rates.service';
 import { ItinerariesController } from './itineraries.controller';
 import { ItinerariesService } from './itineraries.service';
@@ -30,10 +29,11 @@ import { Itinerary, ItinerarySchema } from './schemas/itinerary.schema';
       // Read-only use for ITN-26 until the flights module exports a search service
       { name: Flight.name, schema: FlightSchema },
       { name: CabinInventory.name, schema: CabinInventorySchema },
+      // Author names (ITN-21) + preferred currency (ITN-18). Registered directly instead of
+      // importing UsersModule: UsersModule -> BlogModule -> ItinerariesModule would be a cycle.
+      { name: User.name, schema: UserSchema },
     ]),
     ReferenceModule, // countries, cities, airports (GEN-12)
-    UsersModule, // author names (ITN-21) and preferred currency (ITN-18)
-    HotelModule, // HotelService.search, reused by ITN-25
     UploadsModule, // GEN-08 shared image upload (activity images, ITN-12)
   ],
   // PublicItinerariesController MUST stay first: it owns /public/...

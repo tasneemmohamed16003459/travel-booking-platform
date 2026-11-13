@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { paginateArray } from '../../common/utils/pagination.util';
+import { platformCurrency } from '../payments/payments.constants';
 import { toLocalTime } from '../../common/utils/timezone.util';
 import { CabinInventory } from '../flights/schemas/cabin-inventory.schema';
 import { Flight, FlightStatus } from '../flights/schemas/flight.schema';
@@ -20,11 +22,20 @@ import { buildCityGroups, dayDate, toDateOnly } from './itinerary-view.util';
 export class ItineraryTravelService {
   constructor(
     private readonly itineraries: ItinerariesService,
-    private readonly hotelService: HotelService,
+     private readonly moduleRef: ModuleRef,
     @InjectModel(Airport.name) private readonly airportModel: Model<Airport>,
     @InjectModel(Flight.name) private readonly flightModel: Model<Flight>,
     @InjectModel(CabinInventory.name) private readonly cabinModel: Model<CabinInventory>,
   ) {}
+
+  
+  // HotelService (Layla's HotelModule) is looked up when first needed instead of importing
+  // HotelModule: that import would close the cycle UsersModule -> BlogModule ->
+  // ItinerariesModule -> HotelModule -> UsersModule and crash Nest at startup.
+  // strict: false = "find it in whichever module registered it" (HotelModule, via AppModule).
+  private get hotelService(): HotelService {
+    return this.moduleRef.get(HotelService, { strict: false });
+  }
 
   // ITN-25: hotels for one city group. check-in = the group's first day,
   // check-out = the day AFTER its last day. Reuses Layla's HotelService.search (HTL-11).
@@ -146,7 +157,8 @@ export class ItineraryTravelService {
           cabinClass: cabin.cabinClass,
           availableSeats: cabin.availableSeats,
           adultPrice: cabin.adultPrice,
-          currency: cabin.currency,
+          // Cabins no longer store a currency; prices are in the platform currency (PAY-04)
+          currency: platformCurrency(),
         })),
       }];
     });

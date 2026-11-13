@@ -86,7 +86,8 @@ export class HotelService {
     const [ratings, reviews] = await Promise.all([
       this.getRatings([hotelId]),
       this.reviewModel
-        .find({ hotelId })
+               // GEN-10: reviews hidden by an admin are not shown publicly
+        .find({ hotelId, isHidden: { $ne: true } })
         .sort({ createdAt: -1 })
         .skip(skipFor(query))
         .limit(query.limit)
@@ -115,7 +116,8 @@ export class HotelService {
     const { start, end } = this.parseStay(query.checkIn, query.checkOut);
 
     const hotels = await this.hotelModel
-      .find({ cityId: query.cityId })
+          // ACC-15: deactivated hotels are hidden ($ne keeps hotels created before isActive existed)
+      .find({ cityId: query.cityId, isActive: { $ne: false } })
       .select('-moderatorId')
       .lean<HotelRecord[]>()
       .exec();
@@ -190,7 +192,8 @@ export class HotelService {
       averageRating: number;
       reviewCount: number;
     }>([
-      { $match: { hotelId: { $in: hotelIds } } },
+         // GEN-10: hidden reviews do not count towards the public rating
+      { $match: { hotelId: { $in: hotelIds }, isHidden: { $ne: true } } },
       {
         $group: {
           _id: '$hotelId',

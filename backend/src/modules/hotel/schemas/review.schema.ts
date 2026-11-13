@@ -26,6 +26,10 @@ export class Review {
 
   @Prop({ trim: true })
   comment?: string;
+  
+  // GEN-10: hidden by an admin = visible only to the author and admins
+  @Prop({ default: false })
+  isHidden: boolean;
 }
 
 export const ReviewSchema = SchemaFactory.createForClass(Review);
