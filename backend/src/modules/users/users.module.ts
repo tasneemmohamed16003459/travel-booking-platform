@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { BlogModule } from '../blog/blog.module';
 import { BookingDirectoryModule } from '../booking-directory/booking-directory.module';
@@ -12,7 +12,7 @@ import { UsersService } from './users.service';
   imports: [
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     ReferenceModule, // ACC-09: to check preferredCurrency against the seeded countries
-    BlogModule, // ACC-12: hide the user's posts
+    forwardRef(() => BlogModule), // ACC-12: hide the user's posts (Blog also imports Users)
     ItinerariesModule, // ACC-12: hide the user's public itineraries
     BookingDirectoryModule, // ACC-12: upcoming confirmed bookings block deactivation
   ],

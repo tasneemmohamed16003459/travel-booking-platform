@@ -111,6 +111,39 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
+================================================
+Date: 2026-11-12
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, ITN-20, ITN-21, ITN-25, ITN-26
+Prompt:
+Shared the backend source and updated project description; asked Claude
+to implement the Phase 2 itinerary endpoints using the team's existing
+guards, pagination, error filter and hotel search, and to guide me
+through testing them in Swagger.
+How the output was used:
+Reviewed and integrated the controllers/services. Day numbers, dates,
+city groups and budget totals are derived on read; FX rates are cached
+daily in MongoDB with fallback to the last cached rates; activity images
+are validated by content (JPG/PNG magic bytes), size and count. While
+testing, found and fixed Swagger UI rejecting plain ObjectId route
+params (main.ts). Verified live FX conversion (EUR -> EGP) in Swagger.
+================================================
+
+================================================
+Date: 2026-11-12
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: GEN-08, ITN-12, ITN-18, ITN-21, ITN-26, GEN-10
+Prompt:
+Shared the team leader's PR review and asked Claude to address it and to
+implement GEN-08 (image upload validation) as a shared module.
+How the output was used:
+Moved image validation/storage into common/uploads (shared by posts,
+activities, hotels, airline logos), made FX URL/base configurable, added
+listPublicByAuthor for the author page, documented ITN-26 as interim, and
+verified hidden-itinerary and clone-image behaviour in Swagger.
+================================================
 Date: 09/11/2026
 Student: Malak Mohamed
 Tool: Claude
@@ -200,3 +233,18 @@ Related Requirement: BLG-01, BLG-02, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG
 Prompt: I am responsible for implementing the Blog module in the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step through implementing the required blog functionality, following the official project description, requirements sheet, and existing project architecture. Help me implement post management, comments, likes, tags, filtering, sorting, image uploads, author profiles, and the required API endpoints. Explain the code and help me test the functionality and resolve errors.
 How used: Used ChatGPT's guidance to implement and improve the Blog module, including post creation, browsing, editing and deletion, comment management, likes, tag filtering, interaction-based sorting, post excerpts, image uploading and removal, and author profiles. Added the required controllers, DTOs, schemas, and service methods, ensuring the endpoints appear under the same Blog Swagger tag. Tested the implemented functionality and verified successful compilation using npm run build.
 
+
+================================================
+Date: 2026-11-13
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: ITN-25, ITN-26, ACC-12, BLG-12
+Prompt:
+Merged latest develop into my branch; asked Claude to diagnose the
+compile error and the NestJS startup crashes that followed.
+How the output was used:
+Cabins no longer store a currency, so ITN-26 now reports the platform
+currency. Fixed circular module imports: ItinerariesModule registers the
+User model directly and looks up HotelService via ModuleRef; UsersModule
+and BlogModule now use forwardRef() for each other. App boots again.
+================================================
