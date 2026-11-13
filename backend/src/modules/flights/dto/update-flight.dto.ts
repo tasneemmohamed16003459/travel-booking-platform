@@ -1,19 +1,24 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsEnum, IsOptional } from 'class-validator';
-import { FlightStatus } from '../schemas/flight.schema';
+import { IsOptional, Matches } from 'class-validator';
 
+const LOCAL_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+// FLT-05: only the schedule can be edited. The status changes through
+// POST /flights/:id/cancel or automatically (FLT-30).
 export class UpdateFlightDto {
-  @ApiPropertyOptional({ example: '2026-12-20T09:00:00Z' })
-  @IsOptional() @IsDateString()
+  @ApiPropertyOptional({
+    example: '2026-12-20T09:00',
+    description: 'New departure time, in the LOCAL time of the departure airport',
+  })
+  @IsOptional()
+  @Matches(LOCAL_DATE_TIME, { message: 'departureTime must look like 2026-12-20T09:00' })
   departureTime?: string;
 
-  @ApiPropertyOptional({ example: '2026-12-20T21:30:00Z' })
-  @IsOptional() @IsDateString()
-  arrivalTime?: string;
-
-  // 'cancelled' is set only through POST /flights/:id/cancel
-  @ApiPropertyOptional({ enum: [FlightStatus.SCHEDULED, FlightStatus.DEPARTED] })
+  @ApiPropertyOptional({
+    example: '2026-12-20T13:30',
+    description: 'New arrival time, in the LOCAL time of the arrival airport',
+  })
   @IsOptional()
-  @IsEnum([FlightStatus.SCHEDULED, FlightStatus.DEPARTED])
-  status?: FlightStatus;
+  @Matches(LOCAL_DATE_TIME, { message: 'arrivalTime must look like 2026-12-20T13:30' })
+  arrivalTime?: string;
 }
