@@ -27,12 +27,6 @@ export class CreatePostDto {
   tags?: string[];
 
   @IsOptional()
-  @IsArray()
-  @ArrayMaxSize(5)
-  @IsString({ each: true })
-  images?: string[];
-
-  @IsOptional()
   @IsEnum(PostStatus)
   status?: PostStatus;
 }

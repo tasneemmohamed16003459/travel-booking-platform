@@ -89,3 +89,10 @@ Related Requirement: FLT-03, FLT-04
 Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
 How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
+Date: 13/11/2026  
+Student: Ahmed Salah  
+Tool: ChatGPT  
+Related Requirement: BLG-01, BLG-02, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG-08, BLG-09, BLG-10, BLG-11, BLG-12, GEN-08  
+Prompt: I am responsible for implementing the Blog module in the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step through implementing the required blog functionality, following the official project description, requirements sheet, and existing project architecture. Help me implement post management, comments, likes, tags, filtering, sorting, image uploads, author profiles, and the required API endpoints. Explain the code and help me test the functionality and resolve errors.
+
+How used: Used ChatGPT's guidance to implement and improve the Blog module, including post creation, browsing, editing and deletion, comment management, likes, tag filtering, interaction-based sorting, post excerpts, image uploading and removal, and author profiles. Added the required controllers, DTOs, schemas, and service methods, ensuring the endpoints appear under the same Blog Swagger tag. Tested the implemented functionality and verified successful compilation using npm run build.
