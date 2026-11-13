@@ -111,6 +111,16 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
+Date: 2026-11-09
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: GEN-07, ACC-05, ACC-07a, ACC-09, ACC-12, ACC-13
+Prompt: Studied the project description, the requirements sheet and the team's backend code, then asked for a step-by-step plan for the admin part. Asked which fields the User
+schema needs for lockout, suspension, deactivation, moderators and profile editing, and how to build an admin audit log with a paginated, admin-only endpoint.
+How used: Added the new User schema fields (kept the existing isSuspended field). Created the admin module (nest g) with an AuditLog schema, an AuditLogService that other admin
+actions will call, and GET /api/admin/audit-logs protected by AuthGuard('jwt'), RolesGuard and @Roles(Admin), using the team's PaginationQueryDto. Tested it in
+Swagger: 401 when not logged in, 200 for admin, 403 for a registered user.
+
 Date: 2026-11-11
 Student: Salma Rostom
 Tool: Claude
