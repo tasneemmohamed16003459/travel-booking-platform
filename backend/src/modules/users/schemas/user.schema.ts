@@ -26,6 +26,9 @@ export class User {
 
   @Prop({ default: false })
   isSuspended: boolean;
+
+  createdAt: Date;
+updatedAt: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
