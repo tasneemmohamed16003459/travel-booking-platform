@@ -2,6 +2,7 @@ import { Controller, Post, Body, Res, UseGuards, Req, Patch, Get } from '@nestjs
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -34,7 +35,7 @@ export class AuthController {
   @Patch('change-password')
   @UseGuards(AuthGuard('jwt'))
   @ApiOperation({ summary: 'Change password (ACC-08)' })
-  async changePassword(@Req() req: any, @Body() body: any) {
+    async changePassword(@Req() req: any, @Body() body: ChangePasswordDto)  {
     return this.authService.changePassword(req.user.userId, body.currentPassword, body.newPassword);
   }
 

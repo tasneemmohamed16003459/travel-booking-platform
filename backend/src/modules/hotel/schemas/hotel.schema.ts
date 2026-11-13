@@ -78,6 +78,10 @@ export class Hotel {
   @Prop({ default: '12:00', match: [TIME_24H_REGEX, 'checkOutTime must be in HH:mm format'] })
   checkOutTime: string;
 
+  // ACC-15: an admin can deactivate a hotel. It is then hidden from search,
+  // but its confirmed bookings stay valid.
+  @Prop({ default: true })
+  isActive: boolean;
   // HTL-10
   @Prop({
     type: [HotelCancellationTierSchema],
@@ -87,6 +91,7 @@ export class Hotel {
       message: 'Each cancellation tier must have a unique daysBeforeCheckIn',
     },
   })
+   
   cancellationPolicy: HotelCancellationTier[];
 }
 

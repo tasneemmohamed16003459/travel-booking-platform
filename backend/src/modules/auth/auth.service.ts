@@ -97,8 +97,11 @@ export class AuthService {
       sameSite: 'strict',
       maxAge: 1000 * 60 * 30, 
     });
-
-    return { message: 'Logged in successfully', user: { name: user.name, role: user.role } };
+    // ACC-13, ACC-07a: tells the frontend to send the user to the change-password page
+    return {
+      message: 'Logged in successfully',
+      user: { name: user.name, role: user.role, mustChangePassword: !!user.mustChangePassword },
+    };
   }
 
   // ACC-08: Change Password
@@ -109,10 +112,12 @@ export class AuthService {
     const isMatch = await bcrypt.compare(currentPass, user.password);
     if (!isMatch) throw new BadRequestException('Incorrect current password');
 
-    // ptional: Add validation to ensure newPass meets the regex rules here
+        // newPass is validated by ChangePasswordDto (ACC-01 password rules)
 
-    const salt = await bcrypt.genSalt(10);
+       const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPass, salt);
+    // ACC-13, ACC-07a: the temporary password has now been replaced
+    user.mustChangePassword = false;
     await user.save();
 
     return { message: 'Password changed successfully' };

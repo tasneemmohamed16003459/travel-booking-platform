@@ -138,6 +138,20 @@ and UsersService.updateProfile() which checks the currency against the seeded
 countries and uses the team's providedFields() helper. Tested in Swagger: valid edit
 200, bad currency/phone 400, and "role" in the body is ignored.
 
+Date: 10/11/12026
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-14, ACC-13, ACC-07a, ACC-15, ACC-16
+Prompt: How to build the admin account-management endpoints: a paginated account list with
+search and role/status filters (ACC-14), creating hotel/airline moderators linked to
+one provider with a temporary password (ACC-13), admin password reset (ACC-07a),
+suspending/reactivating users and moderators (ACC-16, ACC-15), and deactivating
+hotels/airlines so they are hidden from search (ACC-15).
+How used: Implemented all endpoints in the admin module with class-validator DTOs and the team's RolesGuard, PaginationQueryDto and MongooseExceptionFilter. The search text is
+regex-escaped. Moderator creation also sets Hotel.moderatorId so the hotel module's ownership checks work. Login returns mustChangePassword and change-password clears it.
+JwtStrategy now checks the account status on every request so a suspension ends the session immediately. Every action writes an audit log entry (GEN-07) and suspensions
+send an in-app notification (GEN-01). Tested each endpoint in Swagger (200/400/401/ 403/404/409 cases).
+
 Date: 11/11/2026
 Student: Salma Rostom
 Tool: Claude
