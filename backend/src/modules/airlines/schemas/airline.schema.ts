@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 
 export type AirlineDocument = HydratedDocument<Airline>;
 
@@ -9,10 +9,10 @@ export class BaggagePolicy {
   @Prop({ default: 7 }) carryOnMaxKg: number;
   @Prop({ default: 1 }) freeCheckedPieces: number;
   @Prop({ default: 23 }) freeCheckedMaxKg: number;
+  // Fees are in the single platform currency (PAY-04)
   @Prop({ default: 0 }) extraBagFee: number;
   @Prop({ default: 2, min: 0 }) maxExtraBags: number;
   @Prop({ default: 0 }) overweightFeePerKg: number;
-  @Prop({ default: 'USD' }) currency: string;
 }
 
 @Schema({ _id: false })
@@ -39,9 +39,20 @@ export class Airline {
   @Prop() contactPhone?: string;
   @Prop() country?: string;
   @Prop({ enum: ['active', 'inactive'], default: 'active' }) status: string;
+
+  // Optional because an admin creates the airline before a moderator is assigned
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User' })
+  moderatorId?: Types.ObjectId;
+
   @Prop({ type: BaggagePolicy, default: () => ({}) }) baggagePolicy: BaggagePolicy;
   @Prop({ type: CancellationPolicy, default: () => ({ tiers: [] }) })
   cancellationPolicy: CancellationPolicy;
 }
 
 export const AirlineSchema = SchemaFactory.createForClass(Airline);
+
+// A moderator manages exactly one airline; airlines without a moderator are not constrained
+AirlineSchema.index(
+  { moderatorId: 1 },
+  { unique: true, partialFilterExpression: { moderatorId: { $type: 'objectId' } } },
+);

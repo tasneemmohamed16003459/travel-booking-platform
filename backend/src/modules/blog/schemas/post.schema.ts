@@ -8,6 +8,14 @@ export enum PostStatus {
   PUBLISHED = 'Published',
 }
 
+@Schema()
+export class PostImage {
+  @Prop({ required: true })
+  url: string;
+}
+
+export const PostImageSchema = SchemaFactory.createForClass(PostImage);
+
 @Schema({ timestamps: true })
 export class Post {
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
@@ -19,7 +27,7 @@ export class Post {
   @Prop({ required: true })
   body: string;
 
-  @Prop({
+    @Prop({
     type: [String],
     default: [],
     validate: {
@@ -30,8 +38,21 @@ export class Post {
   })
   tags: string[];
 
-  @Prop({ type: [String], default: [], validate: (images: string[]) => images.length <= 5 })
-  images: string[];
+  @Prop({ type: Types.ObjectId, ref: 'Itinerary', default: null })
+  itinerary?: Types.ObjectId | null;
+
+  @Prop({
+  type: [PostImageSchema],
+  default: [],
+  validate: {
+    validator: (images: PostImage[]) => images.length <= 5,
+    message: 'A post can have at most 5 images.',
+  },
+})
+images: PostImage[];
+
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'User' }], default: [] })
+  likes: Types.ObjectId[];
 
   @Prop({ enum: PostStatus, default: PostStatus.DRAFT })
   status: PostStatus;

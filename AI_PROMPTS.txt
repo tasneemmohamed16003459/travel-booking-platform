@@ -61,7 +61,7 @@ Related Requirement: HTL-01, HTL-02, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL
 Prompt: (attached screenshots of the assigned GitHub issues for these requirements) First get the most recent version of the repo, then check if I did all these correctly. If not, correct them and commit/push.
 How used: The check found that only the Hotel and Room schemas existed. Generated the hotel and room controllers, services and DTOs for the listed requirements, a roles guard, a Mongoose error filter, the shared pagination helpers (GEN-05) and the airport local time helper with the airport timezone field and seed values (GEN-06). Added blocked dates and an active flag to Room, and minimal HotelBooking and Review schemas so the room rules, ratings and statuses can use real data. Tested with unit tests and with end-to-end checks against a temporary local MongoDB, not the shared Atlas database.
 
-Date: 1/11/2026
+Date: 01/11/2026
 Student: Mohamed Amro
 Tool: Claude
 Related Requirement: ITN-01, ITN-05, ITN-10, ITN-14, ITN-16
@@ -89,6 +89,21 @@ Related Requirement: FLT-03, FLT-04
 Prompt: Build the Flight and CabinInventory schemas and the flight/cabin DTOs, using the team's Airport schema and storing times in UTC.
 How used: Used the schemas and DTOs, with airports referenced by ObjectId and sent as IATA codes in the DTOs. CabinInventory is a separate collection so seat holds can be atomic.
 
+Date: 04/11/2026
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-01, FLT-02, FLT-04, FLT-08, FLT-09, GEN-05
+Prompt: Build the airports read-only list with search and pagination, the airline moderator link, and the airline endpoints with ownership checks, following the team's hotel module as the pattern.
+How the output was used:
+Used the generated modules, services and controllers as a base, reviewed them, and adapted them to the team's guards, roles, filters and pagination DTO. Renamed the assign-moderator DTO to avoid a Swagger name clash.
+
+Date: 07/11/2026
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-03, FLT-04, FLT-05, FLT-06, FLT-30, PAY-04, GEN-02
+Prompt: Build create, edit and cancel flight endpoints, cabin endpoints with atomic seat changes, local-to-UTC time conversion, and an automatic departed status, with ownership checks and a single platform currency.
+How the output was used: Used the generated service and controller code after reviewing it, kept the team's guard and filter conventions, and used a timer instead of adding a scheduling dependency. Rules (UTC storage, atomic seat guard, ownership) were checked against the requirements.
+
 Date: 07/11/2026
 Student: Farah
 Tool: Claude Code
@@ -96,37 +111,23 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
-
-Date: 2026-11-09
+Date: 09/11/2026
 Student: Malak Mohamed
 Tool: Claude
 Related Requirement: GEN-07, ACC-05, ACC-07a, ACC-09, ACC-12, ACC-13
-
-Prompt:
-Studied the project description, the requirements sheet and the team's backend code,
-then asked for a step-by-step plan for the admin part. Asked which fields the User
-schema needs for lockout, suspension, deactivation, moderators and profile editing,
-and how to build an admin audit log with a paginated, admin-only endpoint.
-
-How used:
-Added the new User schema fields (kept the existing isSuspended field). Created the
-admin module (nest g) with an AuditLog schema, an AuditLogService that other admin
-actions will call, and GET /api/admin/audit-logs protected by AuthGuard('jwt'),
-RolesGuard and @Roles(Admin), using the team's PaginationQueryDto. Tested it in
+Prompt: Studied the project description, the requirements sheet and the team's backend code, then asked for a step-by-step plan for the admin part. Asked which fields the User
+schema needs for lockout, suspension, deactivation, moderators and profile editing, and how to build an admin audit log with a paginated, admin-only endpoint.
+How used: Added the new User schema fields (kept the existing isSuspended field). Created the admin module (nest g) with an AuditLog schema, an AuditLogService that other admin
+actions will call, and GET /api/admin/audit-logs protected by AuthGuard('jwt'), RolesGuard and @Roles(Admin), using the team's PaginationQueryDto. Tested it in
 Swagger: 401 when not logged in, 200 for admin, 403 for a registered user.
 
-
-
-Date: 2026-11-09
+Date: 09/11/2026
 Student: Malak Mohamed
 Tool: Claude
 Related Requirement: ACC-05, ACC-09
-
-Prompt:
-How to lock an account for 15 minutes after 5 consecutive failed logins and reset
+Prompt: How to lock an account for 15 minutes after 5 consecutive failed logins and reset
 the counter on success (ACC-05), and how to build PATCH /api/users/me so a user can
 edit only their name, phone and preferred currency with full validation (ACC-09).
-
 How used:
 ACC-05: updated validateUser() in auth.service.ts to count failed attempts with an
 atomic $inc, set lockUntil after 5 failures, refuse login while locked (even with the
@@ -137,45 +138,57 @@ and UsersService.updateProfile() which checks the currency against the seeded
 countries and uses the team's providedFields() helper. Tested in Swagger: valid edit
 200, bad currency/phone 400, and "role" in the body is ignored.
 
-
-Date: 2026-11-10
+Date: 10/11/12026
 Student: Malak Mohamed
 Tool: Claude
 Related Requirement: ACC-14, ACC-13, ACC-07a, ACC-15, ACC-16
-
-Prompt:
-How to build the admin account-management endpoints: a paginated account list with
+Prompt: How to build the admin account-management endpoints: a paginated account list with
 search and role/status filters (ACC-14), creating hotel/airline moderators linked to
 one provider with a temporary password (ACC-13), admin password reset (ACC-07a),
 suspending/reactivating users and moderators (ACC-16, ACC-15), and deactivating
 hotels/airlines so they are hidden from search (ACC-15).
+How used: Implemented all endpoints in the admin module with class-validator DTOs and the team's RolesGuard, PaginationQueryDto and MongooseExceptionFilter. The search text is
+regex-escaped. Moderator creation also sets Hotel.moderatorId so the hotel module's ownership checks work. Login returns mustChangePassword and change-password clears it.
+JwtStrategy now checks the account status on every request so a suspension ends the session immediately. Every action writes an audit log entry (GEN-07) and suspensions
+send an in-app notification (GEN-01). Tested each endpoint in Swagger (200/400/401/ 403/404/409 cases).
 
-How used:
-Implemented all endpoints in the admin module with class-validator DTOs and the
-team's RolesGuard, PaginationQueryDto and MongooseExceptionFilter. The search text is
-regex-escaped. Moderator creation also sets Hotel.moderatorId so the hotel module's
-ownership checks work. Login returns mustChangePassword and change-password clears it.
-JwtStrategy now checks the account status on every request so a suspension ends the
-session immediately. Every action writes an audit log entry (GEN-07) and suspensions
-send an in-app notification (GEN-01). Tested each endpoint in Swagger (200/400/401/
-403/404/409 cases).
+Date: 11/11/2026
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-17, FLT-30
+Prompt: Build the public flight details endpoint with airline, airports, local times and cabins, and test the automatic departed status with test data in Compass.
+How the output was used: Used the generated service method and controller route after reviewing them, and verified FLT-17 in Swagger and FLT-30 through the server log and the stored status.
 
-Date: 2026-11-11
+Date: 11/11/2026
 Student: Malak Mohamed
 Tool: Claude
 Related Requirement: GEN-10
-
-Prompt:
-How to let admins handle reported content: list open reports with a preview of the
-reported item, resolve a report by dismissing it, hiding the content or deleting it,
-and hide/unhide/delete posts, comments, reviews and itineraries directly, so that
-hidden content is visible only to its author and admins.
-
-How used:
-Added a ModerationService and ModerationController to the admin module. Extended the
-Report schema with status/resolution/resolvedBy/resolvedAt/adminNote and limited
-contentType to Post/Comment/Review/Itinerary. Added isHidden to Post, Comment and
-Review; the hotel page and rating now skip hidden reviews. Hiding or deleting closes
-every open report on that item, deleting a post also deletes its comments, and every
-action is written to the audit log (GEN-07). Tested the report flow in Swagger
+Prompt: How to let admins handle reported content: list open reports with a preview of the reported item, resolve a report by dismissing it, hiding the content or deleting it,
+and hide/unhide/delete posts, comments, reviews and itineraries directly, so that hidden content is visible only to its author and admins.
+How used: Added a ModerationService and ModerationController to the admin module. Extended the Report schema with status/resolution/resolvedBy/resolvedAt/adminNote and limited
+contentType to Post/Comment/Review/Itinerary. Added isHidden to Post, Comment and Review; the hotel page and rating now skip hidden reviews. Hiding or deleting closes
+every open report on that item, deleting a post also deletes its comments, and every action is written to the audit log (GEN-07). Tested the report flow in Swagger
 (create, list, dismiss, already-resolved 409, missing content 404, invalid type 400).
+
+Date: 11/11/2026
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-29, GEN-05
+Prompt: Build the passenger CSV export and the bookings list for a flight before the flight booking module exists, with a safe CSV builder (quoting, spreadsheet formula protection) and a placeholder booking schema read in one place.
+How the output was used: Used the generated CSV helper, service methods and routes after reviewing them, and verified them in Swagger with sample bookings inserted in Compass (confirmed vs cancelled, a name with a comma and a name starting with =).
+
+Date: 12/11/2026
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-03, FLT-04, GEN-02
+Prompt: Review the code review comments on PRs #114, #122 and #125, check each claim against the running code, and fix the valid ones (same-day duplicate flight number check, uppercase flight numbers, conflict markers in the log).
+How the output was used: Verified each review comment against the server log and Swagger tests, fixed the valid ones, and answered the others with evidence.
+
+Date: 13/11/2026  
+Student: Ahmed Salah  
+Tool: ChatGPT  
+Related Requirement: BLG-01, BLG-02, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG-08, BLG-09, BLG-10, BLG-11, BLG-12, GEN-08  
+Prompt: I am responsible for implementing the Blog module in the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step through implementing the required blog functionality, following the official project description, requirements sheet, and existing project architecture. Help me implement post management, comments, likes, tags, filtering, sorting, image uploads, author profiles, and the required API endpoints. Explain the code and help me test the functionality and resolve errors.
+How used: Used ChatGPT's guidance to implement and improve the Blog module, including post creation, browsing, editing and deletion, comment management, likes, tag filtering, interaction-based sorting, post excerpts, image uploading and removal, and author profiles. Added the required controllers, DTOs, schemas, and service methods, ensuring the endpoints appear under the same Blog Swagger tag. Tested the implemented functionality and verified successful compilation using npm run build.
+
+
