@@ -56,6 +56,11 @@ images: PostImage[];
 
   @Prop({ enum: PostStatus, default: PostStatus.DRAFT })
   status: PostStatus;
+
+  
+  // GEN-10: hidden by an admin = visible only to the author and admins
+  @Prop({ default: false })
+  isHidden: boolean;
 }
 
 export const PostSchema = SchemaFactory.createForClass(Post);

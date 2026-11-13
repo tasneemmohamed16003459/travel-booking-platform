@@ -17,6 +17,10 @@ export class Comment {
     maxlength: 500,
   })
   body: string;
+  
+  // GEN-10: hidden by an admin = visible only to the author and admins
+  @Prop({ default: false })
+  isHidden: boolean;
 }
 
 export const CommentSchema = SchemaFactory.createForClass(Comment);

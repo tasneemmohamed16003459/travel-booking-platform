@@ -160,6 +160,17 @@ Prompt: Build the public flight details endpoint with airline, airports, local t
 How the output was used: Used the generated service method and controller route after reviewing them, and verified FLT-17 in Swagger and FLT-30 through the server log and the stored status.
 
 Date: 11/11/2026
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: GEN-10
+Prompt: How to let admins handle reported content: list open reports with a preview of the reported item, resolve a report by dismissing it, hiding the content or deleting it,
+and hide/unhide/delete posts, comments, reviews and itineraries directly, so that hidden content is visible only to its author and admins.
+How used: Added a ModerationService and ModerationController to the admin module. Extended the Report schema with status/resolution/resolvedBy/resolvedAt/adminNote and limited
+contentType to Post/Comment/Review/Itinerary. Added isHidden to Post, Comment and Review; the hotel page and rating now skip hidden reviews. Hiding or deleting closes
+every open report on that item, deleting a post also deletes its comments, and every action is written to the audit log (GEN-07). Tested the report flow in Swagger
+(create, list, dismiss, already-resolved 409, missing content 404, invalid type 400).
+
+Date: 11/11/2026
 Student: Salma Rostom
 Tool: Claude
 Related Requirement: FLT-29, GEN-05
