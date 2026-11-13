@@ -61,7 +61,7 @@ Related Requirement: HTL-01, HTL-02, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL
 Prompt: (attached screenshots of the assigned GitHub issues for these requirements) First get the most recent version of the repo, then check if I did all these correctly. If not, correct them and commit/push.
 How used: The check found that only the Hotel and Room schemas existed. Generated the hotel and room controllers, services and DTOs for the listed requirements, a roles guard, a Mongoose error filter, the shared pagination helpers (GEN-05) and the airport local time helper with the airport timezone field and seed values (GEN-06). Added blocked dates and an active flag to Room, and minimal HotelBooking and Review schemas so the room rules, ratings and statuses can use real data. Tested with unit tests and with end-to-end checks against a temporary local MongoDB, not the shared Atlas database.
 
-Date: 1/11/2026
+Date: 01/11/2026
 Student: Mohamed Amro
 Tool: Claude
 Related Requirement: ITN-01, ITN-05, ITN-10, ITN-14, ITN-16
@@ -111,7 +111,7 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
-Date: 2026-11-09
+Date: 09/11/2026
 Student: Malak Mohamed
 Tool: Claude
 Related Requirement: GEN-07, ACC-05, ACC-07a, ACC-09, ACC-12, ACC-13
@@ -121,21 +121,38 @@ How used: Added the new User schema fields (kept the existing isSuspended field)
 actions will call, and GET /api/admin/audit-logs protected by AuthGuard('jwt'), RolesGuard and @Roles(Admin), using the team's PaginationQueryDto. Tested it in
 Swagger: 401 when not logged in, 200 for admin, 403 for a registered user.
 
-Date: 2026-11-11
+Date: 09/11/2026
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-05, ACC-09
+Prompt: How to lock an account for 15 minutes after 5 consecutive failed logins and reset
+the counter on success (ACC-05), and how to build PATCH /api/users/me so a user can
+edit only their name, phone and preferred currency with full validation (ACC-09).
+How used:
+ACC-05: updated validateUser() in auth.service.ts to count failed attempts with an
+atomic $inc, set lockUntil after 5 failures, refuse login while locked (even with the
+correct password) and reset on success. Also moved the suspension check after the
+password check and blocked deactivated accounts.
+ACC-09: added UsersController (nest g), UpdateProfileDto with class-validator rules,
+and UsersService.updateProfile() which checks the currency against the seeded
+countries and uses the team's providedFields() helper. Tested in Swagger: valid edit
+200, bad currency/phone 400, and "role" in the body is ignored.
+
+Date: 11/11/2026
 Student: Salma Rostom
 Tool: Claude
 Related Requirement: FLT-17, FLT-30
 Prompt: Build the public flight details endpoint with airline, airports, local times and cabins, and test the automatic departed status with test data in Compass.
 How the output was used: Used the generated service method and controller route after reviewing them, and verified FLT-17 in Swagger and FLT-30 through the server log and the stored status.
 
-Date: 2026-11-11
+Date: 11/11/2026
 Student: Salma Rostom
 Tool: Claude
 Related Requirement: FLT-29, GEN-05
 Prompt: Build the passenger CSV export and the bookings list for a flight before the flight booking module exists, with a safe CSV builder (quoting, spreadsheet formula protection) and a placeholder booking schema read in one place.
 How the output was used: Used the generated CSV helper, service methods and routes after reviewing them, and verified them in Swagger with sample bookings inserted in Compass (confirmed vs cancelled, a name with a comma and a name starting with =).
 
-Date: 2026-11-12
+Date: 12/11/2026
 Student: Salma Rostom
 Tool: Claude
 Related Requirement: FLT-03, FLT-04, GEN-02
