@@ -66,6 +66,8 @@ export class User {
 
   @Prop({ type: MongooseSchema.Types.ObjectId })
   providerId?: Types.ObjectId;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
