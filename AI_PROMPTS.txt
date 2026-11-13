@@ -233,3 +233,18 @@ Related Requirement: BLG-01, BLG-02, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG
 Prompt: I am responsible for implementing the Blog module in the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step through implementing the required blog functionality, following the official project description, requirements sheet, and existing project architecture. Help me implement post management, comments, likes, tags, filtering, sorting, image uploads, author profiles, and the required API endpoints. Explain the code and help me test the functionality and resolve errors.
 How used: Used ChatGPT's guidance to implement and improve the Blog module, including post creation, browsing, editing and deletion, comment management, likes, tag filtering, interaction-based sorting, post excerpts, image uploading and removal, and author profiles. Added the required controllers, DTOs, schemas, and service methods, ensuring the endpoints appear under the same Blog Swagger tag. Tested the implemented functionality and verified successful compilation using npm run build.
 
+
+================================================
+Date: 2026-11-13
+Student: Mohamed Amro
+Tool: Claude
+Related Requirement: ITN-25, ITN-26, ACC-12, BLG-12
+Prompt:
+Merged latest develop into my branch; asked Claude to diagnose the
+compile error and the NestJS startup crashes that followed.
+How the output was used:
+Cabins no longer store a currency, so ITN-26 now reports the platform
+currency. Fixed circular module imports: ItinerariesModule registers the
+User model directly and looks up HotelService via ModuleRef; UsersModule
+and BlogModule now use forwardRef() for each other. App boots again.
+================================================
