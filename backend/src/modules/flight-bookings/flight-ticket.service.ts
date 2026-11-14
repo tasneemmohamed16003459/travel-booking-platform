@@ -5,6 +5,7 @@ import { Types } from 'mongoose';
 import { toLocalTime } from '../../common/utils/timezone.util';
 import { FlightBookingStatus } from '../flights/schemas/flight-booking.schema';
 import { FlightBookingsService } from './flight-bookings.service';
+import { pdfTextRuns } from './pdf-text.util';
 
 @Injectable()
 export class FlightTicketService {
@@ -39,10 +40,18 @@ export class FlightTicketService {
     });
     doc.font(join(__dirname, 'assets', 'DejaVuSans.ttf'));
     const line = (text: string, size = 10, color = '#213247') => {
-      doc
-        .fontSize(size)
-        .fillColor(color)
-        .text(text, { width: 499, lineGap: 4 });
+      doc.fontSize(size).fillColor(color);
+      const runs = pdfTextRuns(text);
+      for (const [index, run] of runs.entries()) {
+        doc.text(run.text, {
+          width: 499,
+          lineGap: 4,
+          continued: index < runs.length - 1,
+          // A supplied features array bypasses per-word font caching, so the
+          // entire Arabic run is shaped in its correct reading order.
+          ...(run.rtl ? { features: [] } : {}),
+        });
+      }
     };
     for (const [index, segment] of booking.segments.entries()) {
       if (index) doc.addPage();

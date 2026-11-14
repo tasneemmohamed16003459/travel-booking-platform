@@ -162,11 +162,12 @@ cd backend
 npm run build
 npx tsc --noEmit
 npm run test:flights
-npm test -- --runInBand src/modules/flight-bookings/flight-booking.util.spec.ts src/modules/payments/payments.service.spec.ts src/common/utils/csv.util.spec.ts
+npm test -- --runInBand src/modules/flight-bookings/flight-booking.util.spec.ts src/modules/flight-bookings/pdf-text.util.spec.ts src/modules/payments/payments.service.spec.ts src/common/utils/csv.util.spec.ts
 ```
 
-`test:flights` launches and removes its own local MongoDB replica set using
-`mongodb-memory-server`. It never uses `backend/.env` or the shared Atlas URI.
+`test:flights` loads the complete AppModule and launches/removes its own local
+MongoDB replica set using `mongodb-memory-server`. It overrides `MONGODB_URI`
+before loading the app, so the shared Atlas database is never used for testing.
 The first run downloads MongoDB unless `MONGOMS_SYSTEM_BINARY` points to an
 installed `mongod`. Stripe network calls are mocked; HTTP routes, JWT/cookie
 authentication, policy acceptance, webhook signature validation and actual
@@ -177,11 +178,14 @@ races, late-payment refunds, failed-payment retry, snapshotted refund tiers,
 provider cancellation, ownership/role failures, return-flight CSV, PDF download,
 admin listings and completion. Unit checks cover DST, fare rounding, birthday
 boundaries and inclusive refund thresholds. A two-page round-trip PDF was
-rendered and visually inspected.
+rendered and visually inspected. Expanded verification also covers a four-page,
+12-passenger ticket, Arabic word order, actual login/account controls, private
+itinerary search, concurrent callbacks/cancellations and failed refunds. See the
+[complete test report](../qa/valen-phase3-test-report.md) for results and commands.
 
 Before this change, the full unit suite already had four failing generated
 tests in AuthController, AuthService, UsersService and ReportsController because
 their test modules omit required providers. Those unrelated tests are unchanged.
-The full lint command also reports two existing `no-floating-promises` errors in
-`src/main.ts` and `src/seed.ts`; neither file is changed by this work.
+The full lint command still reports the existing `no-floating-promises` error in
+`src/seed.ts`. The touched Swagger bootstrap now uses an explicit `void` call.
 Real Stripe test-network verification remains dependent on valid test credentials.
