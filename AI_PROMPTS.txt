@@ -12,6 +12,13 @@ How used:
 
 (Entries will be appended below as development progresses.)
 
+Date: 2026-11-14
+Student: Valen Rofail
+Tool: ChatGPT (Codex)
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, FLT-29
+Prompt: Implement all of Valen's Phase 3 flight work. Read both official Google Sheets and the supplied project description, include the additional CSV passenger export and PDF e-ticket routes, inspect dependencies and hidden requirements, follow the team's branch/Swagger/validation/authorization workflow, and ask about unavailable or unclear sources. Credentials from the setup instructions are deliberately omitted from this log.
+How used: Inspected both complete workbooks and the latest develop code; replaced the flight-booking placeholder; implemented public search, passenger and baggage validation, booking summaries, transactional round-trip holds, expiry, shared PaymentsModule integration, policy acceptance, booking views, cancellation/refunds, e-ticket PDF generation and return-segment-aware moderator CSV/listing. Connected booking directory/account checks, schedule/provider cancellation notifications and itinerary search reuse. Added durable recovery for interrupted payment callbacks/refunds and failed Stripe cleanup. Added real MongoDB replica-set integration tests with mocked Stripe networking, unit boundary tests and API documentation; rendered the e-ticket for visual review. Existing unrelated unit-test/lint failures and missing real Stripe test credentials are documented.
+
 Date: 22/10/2026
 Student: Tasneem 
 Tool: Deepseek

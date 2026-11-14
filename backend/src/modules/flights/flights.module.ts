@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AirlinesModule } from '../airlines/airlines.module';
 import { ReferenceModule } from '../reference/reference.module';
+import { FlightBookingsModule } from '../flight-bookings/flight-bookings.module';
+import { FlightSearchService } from './flight-search.service';
 import { AirportsController } from './airports.controller';
 import { AirportsService } from './airports.service';
 import { FlightStatusService } from './flight-status.service';
@@ -20,9 +22,10 @@ import { Flight, FlightSchema } from './schemas/flight.schema';
     ]),
     AirlinesModule,
     ReferenceModule,
+    FlightBookingsModule,
   ],
   controllers: [AirportsController, FlightsController],
-  providers: [AirportsService, FlightsService, FlightStatusService],
-  exports: [MongooseModule],
+  providers: [AirportsService, FlightsService, FlightSearchService, FlightStatusService],
+  exports: [MongooseModule, FlightSearchService],
 })
 export class FlightsModule {}

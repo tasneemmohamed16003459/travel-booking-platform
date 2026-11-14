@@ -26,6 +26,11 @@ export class CabinInventory {
   @Prop({ required: true, min: 0 })
   availableSeats: number;
 
+  @Prop({ default: 0, min: 0 }) heldSeats: number;
+  @Prop({ default: 0, min: 0 }) bookedSeats: number;
+  @Prop({ min: 0 }) freeCheckedPieces?: number;
+  @Prop({ min: 0 }) freeCheckedMaxKg?: number;
+
   // Prices are in the single platform currency (PAY-04)
   @Prop({ required: true, min: 0 })
   adultPrice: number;

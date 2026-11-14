@@ -20,6 +20,9 @@ import { CabinInventory } from './schemas/cabin-inventory.schema';
 import { FlightBooking, FlightBookingStatus } from './schemas/flight-booking.schema';
 import { Flight, FlightDocument, FlightStatus } from './schemas/flight.schema';
 import { localToUtc } from './utils/local-time.util';
+import { FlightBookingsService } from '../flight-bookings/flight-bookings.service';
+import { partyFare } from '../flight-bookings/flight-booking.util';
+import { platformCurrency } from '../payments/payments.constants';
 
 type AirportInfo = { iata_code: string; timezone: string };
 
@@ -31,10 +34,12 @@ export class FlightsService {
     @InjectModel(Airline.name) private readonly airlineModel: Model<Airline>,
     @InjectModel(Airport.name) private readonly airportModel: Model<AirportDocument>,
     @InjectModel(FlightBooking.name) private readonly bookingModel: Model<FlightBooking>,
+    private readonly bookings: FlightBookingsService,
   ) {}
 
   // FLT-17: public flight details with airline, airports, local times and cabins
   async findOne(id: Types.ObjectId) {
+    await this.bookings.releaseExpiredHolds();
     const flight = await this.flightModel.findById(id).lean();
     if (!flight) throw new NotFoundException('Flight not found');
 
@@ -71,7 +76,11 @@ export class FlightsService {
       },
       departureLocal: toLocalTime(flight.departureTime, origin.timezone),
       arrivalLocal: toLocalTime(flight.arrivalTime, destination.timezone),
-      cabins,
+      durationMinutes: (flight.arrivalTime.getTime() - flight.departureTime.getTime()) / 60_000,
+      currency: platformCurrency(),
+      cabins: cabins.map((cabin) => ({ ...cabin, ...partyFare(cabin.adultPrice, 1, 0, 0),
+        baggageAllowance: { bags: cabin.freeCheckedPieces ?? airline.baggagePolicy.freeCheckedPieces, maxWeightKg: cabin.freeCheckedMaxKg ?? airline.baggagePolicy.freeCheckedMaxKg },
+      })),
     };
   }
 
@@ -146,13 +155,14 @@ export class FlightsService {
       throw new ConflictException('Flight number already exists for that airline on that date');
     }
 
-    flight.departureTime = departureTime;
-    flight.arrivalTime = arrivalTime;
-    await flight.save();
-    // TODO(FLT-05): notify the passengers of confirmed bookings about the schedule change
-    // once flight bookings and notifications are connected.
-
-    return this.present(flight, origin, destination);
+    const changed = departureTime.getTime() !== flight.departureTime.getTime() || arrivalTime.getTime() !== flight.arrivalTime.getTime();
+    const updated = await this.flightModel.findOneAndUpdate(
+      { _id: id, status: FlightStatus.SCHEDULED, departureTime: { $gt: new Date() } },
+      { $set: { departureTime, arrivalTime }, $inc: { __v: 1 } }, { new: true },
+    );
+    if (!updated) throw new ConflictException('Flight is no longer editable');
+    if (changed) await this.bookings.notifyScheduleChange(id, departureTime, arrivalTime);
+    return this.present(updated, origin, destination);
   }
 
   // FLT-06: cancel a scheduled flight. The check and the update are one atomic operation.
@@ -173,8 +183,7 @@ export class FlightsService {
     if (!cancelled) {
       throw new BadRequestException('Only scheduled flights that have not departed can be cancelled');
     }
-    // TODO(FLT-06, PAY-03): refund 100% of every confirmed booking of this flight and notify
-    // the passengers once flight bookings and payments exist.
+    await this.bookings.cancelForFlight(id, dto.reason);
 
     return cancelled;
   }
@@ -234,11 +243,10 @@ export class FlightsService {
     return updated;
   }
 
-  // FLT-29: reads the confirmed bookings of a flight. The only place that depends on the
-  // flight booking schema, so a renamed field later is a one-line change here.
+  // Include either segment of a round trip in the corresponding flight manifest.
   private findConfirmedBookings(flightId: Types.ObjectId) {
     return this.bookingModel
-      .find({ flight: flightId, status: FlightBookingStatus.CONFIRMED })
+      .find({ 'segments.flight': flightId, status: { $in: [FlightBookingStatus.CONFIRMED, FlightBookingStatus.COMPLETED] } })
       .sort({ createdAt: 1 })
       .lean();
   }
@@ -255,7 +263,7 @@ export class FlightsService {
         passenger.type,
         passenger.dateOfBirth ? passenger.dateOfBirth.toISOString().slice(0, 10) : '',
         passenger.passportNumber,
-        booking.cabinClass,
+        booking.segments.find((segment) => segment.flight.equals(flightId))!.cabinClass,
         passenger.extraBags,
         booking.status,
       ]),
@@ -280,7 +288,7 @@ export class FlightsService {
   // FLT-29: paginated list of the bookings of an own flight, for the airline moderator
   async listBookings(flightId: Types.ObjectId, userId: string, page: number, limit: number) {
     const flight = await this.getOwnedFlight(flightId, userId);
-    const filter = { flight: flight._id };
+    const filter = { 'segments.flight': flight._id, status: { $in: [FlightBookingStatus.CONFIRMED, FlightBookingStatus.COMPLETED, FlightBookingStatus.CANCELLED] } };
 
     const [data, total] = await Promise.all([
       this.bookingModel
@@ -292,7 +300,8 @@ export class FlightsService {
       this.bookingModel.countDocuments(filter),
     ]);
 
-    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+    const cabins = await this.cabinModel.find({ flight: flight._id }).select('cabinClass totalSeats availableSeats heldSeats bookedSeats').lean();
+    return { data: data.map((booking) => ({ ...booking, cabinClass: booking.segments.find((segment) => segment.flight.equals(flightId))!.cabinClass })), total, page, limit, totalPages: Math.ceil(total / limit), cabins };
   }
 
   // The flight must exist and belong to the airline of the logged-in moderator

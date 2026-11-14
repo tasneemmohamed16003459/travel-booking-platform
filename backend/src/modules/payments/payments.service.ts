@@ -74,11 +74,11 @@ export class PaymentsService {
     const booking = await this.getOwnedPayableBooking(provider, dto.bookingId, userId);
     this.assertReadyForPayment(booking);
 
-    // Reuse a payment that is already in progress or failed, so a booking never gets two charges
+    // Reuse a pending, failed or verified payment whose booking callback needs recovery.
     const open = await this.paymentModel.findOne({
       bookingType: dto.bookingType,
       bookingId: new Types.ObjectId(dto.bookingId),
-      status: { $in: OPEN_PAYMENT_STATUSES },
+      status: { $in: [...OPEN_PAYMENT_STATUSES, PaymentStatus.SUCCEEDED] },
     });
     const payment = open ?? (await this.createPayment(dto.bookingType, booking));
 
@@ -209,6 +209,7 @@ export class PaymentsService {
 
   // Called when a hold expires or is cancelled before it was paid. Stops any charge in progress.
   async cancelOpenPayments(bookingType: BookingType, bookingId: string) {
+    let allSettled = true;
     const open = await this.paymentModel.find({
       bookingType,
       bookingId: new Types.ObjectId(bookingId),
@@ -226,10 +227,12 @@ export class PaymentsService {
           const intent = await this.stripeService.stripe.paymentIntents.retrieve(payment.stripePaymentIntentId);
           await this.syncFromIntent(paymentId, intent);
         } catch (error) {
+          allSettled = false;
           this.logger.error(`Could not cancel payment ${payment.id}: ${(error as Error).message}`);
         }
       }
     }
+    return allSettled;
   }
 
   private async getOwnedPayableBooking(provider: BookingPaymentProvider, bookingId: string, userId: string) {
@@ -382,12 +385,18 @@ export class PaymentsService {
   }
 
   private async markSucceeded(paymentId: Types.ObjectId) {
-    // Only one caller (the webhook or the direct confirm) wins this update, so the booking is confirmed once
-    const claimed = await this.paymentModel.findOneAndUpdate(
+    // Recording Stripe success and confirming inventory are separate durable steps.
+    // If a callback is interrupted, another webhook retries the idempotent booking callback.
+    let claimed = await this.paymentModel.findOneAndUpdate(
       { _id: paymentId, status: { $in: [...OPEN_PAYMENT_STATUSES, PaymentStatus.CANCELLED] } },
       { $set: { status: PaymentStatus.SUCCEEDED, paidAt: new Date() }, $unset: { failureReason: 1 } },
       { new: true },
     );
+    if (!claimed) {
+      claimed = await this.paymentModel.findOne({
+        _id: paymentId, status: PaymentStatus.SUCCEEDED, bookingProcessedAt: null,
+      });
+    }
     if (!claimed) return this.paymentModel.findById(paymentId).lean().exec();
 
     const confirmed = await this.registry
@@ -399,18 +408,28 @@ export class PaymentsService {
       this.logger.warn(`Booking ${claimed.bookingReference} could not be confirmed, refunding in full`);
       await this.refundPayment(claimed, 100, 'The booking hold expired or was cancelled before payment completed');
     } else {
-      await this.createNotification(
-        claimed.userId,
-        NotificationType.BOOKING_CONFIRMATION,
-        `Booking ${claimed.bookingReference} is confirmed.`,
+      const booking = await this.registry.get(claimed.bookingType).getPayableBooking(claimed.bookingId.toString());
+      const processed = await this.paymentModel.updateOne(
+        { _id: paymentId, bookingProcessedAt: null },
+        { $set: { bookingProcessedAt: new Date() } },
       );
+      if (processed.modifiedCount === 1) {
+        await this.createNotification(
+          claimed.userId,
+          NotificationType.BOOKING_CONFIRMATION,
+          booking?.confirmationMessage ?? `Booking ${claimed.bookingReference} is confirmed.`,
+        );
+      }
+    }
+    if (!confirmed) {
+      await this.paymentModel.updateOne({ _id: paymentId }, { $set: { bookingProcessedAt: new Date() } });
     }
 
     return this.paymentModel.findById(paymentId).lean().exec();
   }
 
   private async refundPayment(payment: PaymentDocument, percentage: number, reason: string) {
-    const amountMinor = Math.floor((payment.amountMinor * percentage) / 100);
+    let amountMinor = Math.floor((payment.amountMinor * percentage) / 100);
 
     let refund: RefundDocument;
     try {
@@ -429,8 +448,13 @@ export class PaymentsService {
         status: amountMinor === 0 ? RefundStatus.REFUNDED : RefundStatus.PENDING,
       });
     } catch (error) {
-      if (isDuplicateKeyError(error)) throw new ConflictException('This booking has already been refunded');
-      throw error;
+      if (!isDuplicateKeyError(error)) throw error;
+      const existing = await this.refundModel.findOne({ bookingType: payment.bookingType, bookingId: payment.bookingId });
+      if (!existing) throw error;
+      if (existing.status !== RefundStatus.PENDING || existing.stripeRefundId) return existing.toObject();
+      // Resume after an interruption using the SAME Stripe idempotency key and amount.
+      refund = existing;
+      amountMinor = existing.amountMinor;
     }
 
     if (amountMinor === 0) {
