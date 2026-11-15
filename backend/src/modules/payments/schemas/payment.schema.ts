@@ -58,6 +58,10 @@ export class Payment {
   @Prop()
   paidAt?: Date;
 
+  // Set after the booking callback finishes, so a webhook can recover an interrupted callback.
+  @Prop({ type: Date, default: null })
+  bookingProcessedAt: Date | null;
+
   @Prop({ default: 0 })
   refundedAmountMinor: number;
 }

@@ -27,12 +27,18 @@ import { CreateFlightDto } from './dto/create-flight.dto';
 import { UpdateCabinDto } from './dto/update-cabin.dto';
 import { UpdateFlightDto } from './dto/update-flight.dto';
 import { FlightsService } from './flights.service';
+import { FlightSearchService } from './flight-search.service';
+import { SearchFlightsDto } from './dto/search-flights.dto';
 
 @ApiTags('Flights')
 @UseFilters(MongooseExceptionFilter)
 @Controller('api/flights')
 export class FlightsController {
-  constructor(private readonly flightsService: FlightsService) {}
+  constructor(private readonly flightsService: FlightsService, private readonly searchService: FlightSearchService) {}
+
+  @Get('search')
+  @ApiOperation({ summary: 'Search one-way or round-trip flights with passenger types, cabin, prices and sorting (FLT-11, FLT-12, FLT-15)' })
+  search(@Query() query: SearchFlightsDto) { return this.searchService.search(query); }
 
   @Post()
   @UseGuards(AuthGuard('jwt'), RolesGuard)

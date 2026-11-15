@@ -16,16 +16,22 @@ export class CreateCabinDto {
 
   @ApiProperty({ example: 200, description: `Adult price in ${PLATFORM_CURRENCY}` })
   @IsNumber({ maxDecimalPlaces: 2 })
-  @Min(0)
+  @Min(0.01)
   adultPrice: number;
 
-  @ApiPropertyOptional({ example: 150, description: `Child price in ${PLATFORM_CURRENCY}` })
+  @ApiPropertyOptional({ minimum: 0, description: 'Included checked bags; defaults to airline policy' })
+  @IsOptional() @IsInt() @Min(0) freeCheckedPieces?: number;
+
+  @ApiPropertyOptional({ minimum: 0, description: 'Maximum kg per free or extra checked bag; defaults to airline policy' })
+  @IsOptional() @IsNumber() @Min(0) freeCheckedMaxKg?: number;
+
+  @ApiPropertyOptional({ deprecated: true, description: 'Bookings always charge the adult fare for children (FLT-12)' })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   childPrice?: number;
 
-  @ApiPropertyOptional({ example: 20, description: `Infant price in ${PLATFORM_CURRENCY}` })
+  @ApiPropertyOptional({ deprecated: true, description: 'Bookings always charge 10% of the adult fare for infants (FLT-12)' })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)

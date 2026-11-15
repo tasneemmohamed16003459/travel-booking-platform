@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UploadsModule } from '../../common/uploads/uploads.module';
-import { CabinInventory, CabinInventorySchema } from '../flights/schemas/cabin-inventory.schema';
-import { Flight, FlightSchema } from '../flights/schemas/flight.schema';
 import { ReferenceModule } from '../reference/reference.module';
 import { User, UserSchema } from '../users/schemas/user.schema';
 import { ExchangeRatesService } from './exchange-rates.service';
@@ -26,9 +24,6 @@ import { Itinerary, ItinerarySchema } from './schemas/itinerary.schema';
     MongooseModule.forFeature([
       { name: Itinerary.name, schema: ItinerarySchema },
       { name: ExchangeRate.name, schema: ExchangeRateSchema }, // ITN-18 cache
-      // Read-only use for ITN-26 until the flights module exports a search service
-      { name: Flight.name, schema: FlightSchema },
-      { name: CabinInventory.name, schema: CabinInventorySchema },
       // Author names (ITN-21) + preferred currency (ITN-18). Registered directly instead of
       // importing UsersModule: UsersModule -> BlogModule -> ItinerariesModule would be a cycle.
       { name: User.name, schema: UserSchema },

@@ -166,7 +166,7 @@ export class ItinerariesController {
     summary: 'Flights to the city of Day 1, dates defaulting from the itinerary (ITN-26)',
     description:
       'Only bookable flights are returned: at least `passengers` free seats in the chosen cabin. ' +
-      'Interim implementation until the FLT-11 search service is merged; the response format will stay the same.',
+      'Reuses the FLT-11 search service, including airline status and airport-local travel dates.',
   })
   flights(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Query() query: ItineraryFlightsQueryDto, @Req() req: any) {
     return this.travel.flights(id, query, req.user.userId);

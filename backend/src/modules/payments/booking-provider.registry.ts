@@ -12,6 +12,7 @@ export interface PayableBooking {
   awaitingPayment: boolean;
   holdExpiresAt?: Date | null;
   policiesAcceptedAt?: Date | null;
+  confirmationMessage?: string;
 }
 
 // PAY-02: returned by GET /api/bookings/:type/:id/policies
