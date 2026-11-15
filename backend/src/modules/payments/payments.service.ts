@@ -10,6 +10,10 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import Stripe from 'stripe';
+import {
+  BookingLifecycleStatus,
+  bookingTransitionFilter,
+} from '../../common/booking/booking-lifecycle';
 import { UserRole } from '../users/schemas/user.schema';
 import {
   Notification,
@@ -399,9 +403,19 @@ export class PaymentsService {
     }
     if (!claimed) return this.paymentModel.findById(paymentId).lean().exec();
 
+    // Webhooks and direct Stripe verification share this GEN-11 transition.
+    // The provider applies the source-state filter atomically with booking/inventory changes.
+    const confirmationFilter = bookingTransitionFilter(
+      BookingLifecycleStatus.PENDING_PAYMENT,
+      BookingLifecycleStatus.CONFIRMED,
+    );
     const confirmed = await this.registry
       .get(claimed.bookingType)
-      .confirmPaidBooking(claimed.bookingId.toString(), paymentId.toString());
+      .confirmPaidBooking(
+        claimed.bookingId.toString(),
+        paymentId.toString(),
+        confirmationFilter,
+      );
 
     if (!confirmed) {
       // Section 6.4: a booking that was not confirmed must not keep the guest's money

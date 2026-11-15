@@ -22,6 +22,10 @@ import { HotelHoldExpiryService } from '../src/modules/hotel-bookings/hotel-hold
 import { HotelRoomNight } from '../src/modules/hotel-bookings/schemas/hotel-room-night.schema';
 import { Hotel } from '../src/modules/hotel/schemas/hotel.schema';
 import { Room } from '../src/modules/hotel/schemas/room.schema';
+import {
+  Notification,
+  NotificationType,
+} from '../src/modules/notifications/schemas/notification.schema';
 import { BookingProviderRegistry } from '../src/modules/payments/booking-provider.registry';
 import { BookingType } from '../src/modules/payments/payments.constants';
 import { Payment } from '../src/modules/payments/schemas/payment.schema';
@@ -331,6 +335,18 @@ describe('GEN-11 shared flight/hotel lifecycle', () => {
     type === BookingType.FLIGHT
       ? app.get(FlightBookingsService).releaseExpiredHolds()
       : app.get(HotelBookingsService).releaseExpiredHolds();
+  const scheduledSweep = (type: BookingType) =>
+    type === BookingType.FLIGHT
+      ? (
+          app.get(FlightBookingsService) as unknown as {
+            maintain(): Promise<void>;
+          }
+        ).maintain()
+      : (
+          app.get(HotelHoldExpiryService) as unknown as {
+            sweep(): Promise<void>;
+          }
+        ).sweep();
   const complete = (type: BookingType) =>
     type === BookingType.FLIGHT
       ? app.get(FlightBookingsService).completeFinishedBookings()
@@ -429,6 +445,88 @@ describe('GEN-11 shared flight/hotel lifecycle', () => {
         );
       });
 
+      it('passes the pending-state filter through signed successful webhooks and confirms inventory only once', async () => {
+        const booking = await create(type);
+        await accept(type, booking._id);
+        const payment = (await pay(type, booking._id, null).expect(201)).body
+          .payment;
+        const provider = app.get(BookingProviderRegistry).get(type);
+        const confirm = jest.spyOn(provider, 'confirmPaidBooking');
+        const intent = intents.get(payment.stripePaymentIntentId)!;
+        intent.status = 'succeeded';
+
+        const events = await Promise.all([webhook(intent), webhook(intent)]);
+
+        expect(events.map((event) => event.status)).toEqual([200, 200]);
+        expect(confirm).toHaveBeenCalledWith(booking._id, payment._id, {
+          status: Status.PENDING_PAYMENT,
+        });
+        expect((await rawBooking(type, booking._id))!.status).toBe(
+          Status.CONFIRMED,
+        );
+        await expectInventory(type, booking._id, true);
+        if (type === BookingType.FLIGHT) {
+          expect(
+            await db
+              .model(CabinInventory.name)
+              .findOne({ flight: flightId })
+              .lean(),
+          ).toMatchObject({
+            heldSeats: 0,
+            bookedSeats: 1,
+          });
+        }
+        expect(
+          await db.model(Notification.name).countDocuments({
+            type: NotificationType.BOOKING_CONFIRMATION,
+          }),
+        ).toBe(1);
+        expect(await db.model(Refund.name).countDocuments()).toBe(0);
+      });
+
+      it('rejects an invalid source-state filter without changing the booking or inventory', async () => {
+        const booking = await create(type);
+        await accept(type, booking._id);
+        const provider = app.get(BookingProviderRegistry).get(type);
+
+        await expect(
+          provider.confirmPaidBooking(
+            booking._id,
+            new Types.ObjectId().toString(),
+            { status: Status.CANCELLED } as never,
+          ),
+        ).rejects.toThrow(
+          'Booking cannot transition from Cancelled to Confirmed',
+        );
+
+        expect((await rawBooking(type, booking._id))!.status).toBe(
+          Status.PENDING_PAYMENT,
+        );
+        await expectInventory(type, booking._id, true);
+      });
+
+      it.each([Status.CONFIRMED, Status.COMPLETED, Status.CANCELLED])(
+        'the scheduled expiry job preserves %s even when an old hold deadline remains',
+        async (status) => {
+          const { booking } = await paid(type);
+          if (status === Status.COMPLETED) {
+            await endTrip(type, booking._id);
+            await complete(type);
+          } else if (status === Status.CANCELLED) {
+            await cancel(type, booking._id).expect(201);
+          }
+          await collection(type).updateOne(
+            { _id: new Types.ObjectId(booking._id) },
+            { $set: { holdExpiresAt: new Date(Date.now() - 60_000) } },
+          );
+
+          await scheduledSweep(type);
+
+          expect((await rawBooking(type, booking._id))!.status).toBe(status);
+          await expectInventory(type, booking._id, status !== Status.CANCELLED);
+        },
+      );
+
       it('rejects Pending Payment -> Cancelled and keeps the inventory held until timeout', async () => {
         const booking = await create(type);
         await cancel(type, booking._id).expect(409);
@@ -447,7 +545,7 @@ describe('GEN-11 shared flight/hotel lifecycle', () => {
           { _id: new Types.ObjectId(booking._id) },
           { $set: { holdExpiresAt: new Date(Date.now() - 1) } },
         );
-        await get(type, booking._id).expect(200);
+        await scheduledSweep(type);
         expect((await rawBooking(type, booking._id))!.status).toBe(
           Status.EXPIRED,
         );
@@ -455,6 +553,7 @@ describe('GEN-11 shared flight/hotel lifecycle', () => {
         const intent = intents.get(payment.stripePaymentIntentId)!;
         intent.status = 'succeeded';
         await webhook(intent).expect(200);
+        await scheduledSweep(type);
         expect((await rawBooking(type, booking._id))!.status).toBe(
           Status.EXPIRED,
         );
@@ -530,7 +629,10 @@ describe('GEN-11 shared flight/hotel lifecycle', () => {
         );
         const intent = intents.get(payment.stripePaymentIntentId)!;
         intent.status = 'succeeded';
-        const [event] = await Promise.all([webhook(intent), sweep(type)]);
+        const [event] = await Promise.all([
+          webhook(intent),
+          scheduledSweep(type),
+        ]);
         expect(event.status).toBe(200);
         expect((await rawBooking(type, booking._id))!.status).toBe(
           Status.EXPIRED,

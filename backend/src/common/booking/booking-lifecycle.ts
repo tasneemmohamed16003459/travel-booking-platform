@@ -27,8 +27,8 @@ const NEXT_STATUSES: Readonly<
 
 // Use this source-state predicate in the atomic database update, not just in an
 // earlier read: payment, expiry and cancellation may arrive on different servers.
-export function bookingTransitionFilter(
-  from: BookingLifecycleStatus,
+export function bookingTransitionFilter<From extends BookingLifecycleStatus>(
+  from: From,
   to: BookingLifecycleStatus,
 ) {
   if (!NEXT_STATUSES[from]?.includes(to)) {

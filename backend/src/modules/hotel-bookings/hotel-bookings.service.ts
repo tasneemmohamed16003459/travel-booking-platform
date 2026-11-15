@@ -26,6 +26,7 @@ import {
   BookingPolicies,
   BookingProviderRegistry,
   PayableBooking,
+  PendingBookingFilter,
 } from '../payments/booking-provider.registry';
 import { BookingType, platformCurrency } from '../payments/payments.constants';
 import { PaymentsService } from '../payments/payments.service';
@@ -370,9 +371,13 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
   // HTL-18: marks holds whose time has run out as Expired and frees their rooms.
   // Safe to run on several servers at once: each booking is only expired by one of them.
   async releaseExpiredHolds(filter: ExpiredHoldFilter = {}): Promise<number> {
+    const expiryFilter = bookingTransitionFilter(
+      HotelBookingStatus.PENDING_PAYMENT,
+      HotelBookingStatus.EXPIRED,
+    );
     const expired = await this.bookingModel
       .find({
-        status: HotelBookingStatus.PENDING_PAYMENT,
+        ...expiryFilter,
         holdExpiresAt: { $lte: new Date() },
         ...(filter.bookingId ? { _id: filter.bookingId } : {}),
         ...(filter.userId ? { userId: filter.userId } : {}),
@@ -389,7 +394,7 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
         const changed = await this.bookingModel.findOneAndUpdate(
           {
             _id,
-            ...bookingTransitionFilter(HotelBookingStatus.PENDING_PAYMENT, HotelBookingStatus.EXPIRED),
+            ...expiryFilter,
             holdExpiresAt: { $lte: new Date() },
           },
           { status: HotelBookingStatus.EXPIRED },
@@ -475,13 +480,24 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
   }
 
   // HTL-17: confirm the reservation after payment succeeds, while its room hold is valid.
-  async confirmPaidBooking(bookingId: string, paymentId: string): Promise<boolean> {
+  async confirmPaidBooking(
+    bookingId: string,
+    paymentId: string,
+    transitionFilter: PendingBookingFilter = bookingTransitionFilter(
+      HotelBookingStatus.PENDING_PAYMENT,
+      HotelBookingStatus.CONFIRMED,
+    ),
+  ): Promise<boolean> {
+    const confirmationFilter = bookingTransitionFilter(
+      transitionFilter.status,
+      HotelBookingStatus.CONFIRMED,
+    );
     await this.releaseExpiredHolds({ bookingId: new Types.ObjectId(bookingId) });
     const now = new Date();
     const confirmed = await this.bookingModel.findOneAndUpdate(
       {
         _id: bookingId,
-        ...bookingTransitionFilter(HotelBookingStatus.PENDING_PAYMENT, HotelBookingStatus.CONFIRMED),
+        ...confirmationFilter,
         holdExpiresAt: { $gt: now },
         policiesAcceptedAt: { $ne: null },
       },

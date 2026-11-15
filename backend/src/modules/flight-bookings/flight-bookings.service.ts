@@ -33,6 +33,7 @@ import {
   BookingPolicies,
   BookingProviderRegistry,
   PayableBooking,
+  PendingBookingFilter,
 } from '../payments/booking-provider.registry';
 import {
   BookingType,
@@ -495,7 +496,10 @@ export class FlightBookingsService
     const due = await this.bookingModel
       .find({
         ...(id ? { _id: id } : {}),
-        status: FlightBookingStatus.PENDING_PAYMENT,
+        ...bookingTransitionFilter(
+          FlightBookingStatus.PENDING_PAYMENT,
+          FlightBookingStatus.EXPIRED,
+        ),
         $or: [
           { holdExpiresAt: { $lte: new Date() } },
           { departureTime: { $lte: new Date() } },
@@ -613,7 +617,18 @@ export class FlightBookingsService
     return this.toPolicies(booking);
   }
 
-  async confirmPaidBooking(id: string, paymentId: string): Promise<boolean> {
+  async confirmPaidBooking(
+    id: string,
+    paymentId: string,
+    transitionFilter: PendingBookingFilter = bookingTransitionFilter(
+      FlightBookingStatus.PENDING_PAYMENT,
+      FlightBookingStatus.CONFIRMED,
+    ),
+  ): Promise<boolean> {
+    const confirmationFilter = bookingTransitionFilter(
+      transitionFilter.status,
+      FlightBookingStatus.CONFIRMED,
+    );
     const accepted = await this.connection.transaction(async (session) => {
       const booking = await this.bookingModel
         .findById(id)
@@ -654,10 +669,7 @@ export class FlightBookingsService
       const confirmed = await this.bookingModel.updateOne(
         {
           _id: id,
-          ...bookingTransitionFilter(
-            FlightBookingStatus.PENDING_PAYMENT,
-            FlightBookingStatus.CONFIRMED,
-          ),
+          ...confirmationFilter,
           holdExpiresAt: { $gt: new Date() },
           departureTime: { $gt: new Date() },
         },

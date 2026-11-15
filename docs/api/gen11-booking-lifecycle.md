@@ -41,6 +41,22 @@ FlightBookingsService and HotelBookingsService both implement Farah's existing
 the shared PaymentsModule; production Stripe client construction remains solely
 in `modules/payments/stripe.service.ts`.
 
+Successful PaymentIntent webhooks and direct payment verification both reach
+`PaymentsService.markSucceeded`. It now creates the shared
+`bookingTransitionFilter(PENDING_PAYMENT, CONFIRMED)` and passes its source-state
+predicate to `BookingPaymentProvider.confirmPaidBooking`. Both providers validate
+and apply it to the atomic booking write, preserving their existing inventory,
+hold-deadline and policy checks. The optional argument keeps existing two-argument
+provider callers compatible and protected by the same default predicate.
+
+The scheduled flight maintenance and hotel hold-expiry workers delegate expiry
+to their booking services. Both the candidate scan and the atomic expiry write
+use the shared Pending Payment -> Expired filter. Only the transaction that
+actually changes a pending booking releases its seats or room-nights. These
+workers already guarded the atomic writes before this follow-up; the explicit
+payment handoff and scheduled-worker tests make the complete contract visible.
+Payment-ledger statuses remain separate from booking-lifecycle statuses.
+
 Use the existing payment flow:
 
 1. Create a flight hold or hotel reservation. Its status is `Pending Payment`.
@@ -80,20 +96,25 @@ existing cancelled details. Neither performs another transition/refund.
 cd backend
 npm run build
 npx tsc --noEmit
-npm test -- --runInBand src/common/booking/booking-lifecycle.spec.ts
+npm test -- --runInBand src/common/booking/booking-lifecycle.spec.ts src/modules/payments/payments.service.spec.ts
 npm run test:lifecycle
 npm run test:flights
 ```
 
 - All 25 state-pair rule tests pass: only the four official transitions are
   allowed, including rejection of self-transitions and terminal-state exits.
-- All 26 lifecycle integration cases pass for flights and multi-room hotel
+- All 36 lifecycle integration cases pass for flights and multi-room hotel
   reservations against the real AppModule and disposable local MongoDB replica
   set. Stripe networking is mocked; signed callbacks use the real SDK verifier.
 - Tests cover correct amount/USD through the shared Stripe provider, failed
   payment/retry, policy acceptance, forbidden pending cancellation, expiry,
   late success/refunds, completion, callback idempotency, ownership, payment/
   expiry races, and transaction rollback when inventory release fails.
+- Follow-up cases exercise concurrent signed successful webhooks, the explicit
+  pending-state provider argument, rejection of invalid source-state predicates,
+  and the scheduled expiry entry points. Old hold deadlines cannot make these
+  workers expire Confirmed, Completed or Cancelled bookings; late paid callbacks
+  cannot revive Expired bookings or release/confirm inventory twice.
 - All 52 existing flight regression cases pass. Build, TypeScript and targeted
   lint pass. The full unit suite has 77 passed and the same four pre-existing
   generated fixture failures in AuthController, AuthService, UsersService and
