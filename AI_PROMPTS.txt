@@ -253,3 +253,17 @@ Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT
 Prompt: tmam eeml test le kol al shoghl ely 3amlnah (Test all the work we implemented.)
 How used: Re-ran build, TypeScript, full unit tests and lint. Expanded flight HTTP integration coverage from 25 to 52 cases using the real AppModule, a disposable local MongoDB replica set, real JWT cookies/webhook signatures and mocked Stripe networking. Tested concurrency, input tampering, failed refunds, background recovery, actual account deactivation and itinerary search. Independently parsed multilingual CSV and four-page PDF fixtures; found and fixed Arabic name word ordering using directional text runs, with four new unit tests. Fixed the missing Swagger cookie security definition and tested production Swagger setup. Recorded all results and the four pre-existing unrelated unit failures, remaining seed lint error, and unavailable live Stripe test credentials in docs/qa/valen-phase3-test-report.md.
 
+Date: 2026-11-15
+Student: Valen Rofail
+Tool: ChatGPT (Codex)
+Related Requirement: GEN-11, FLT-22, HTL-18, PAY-01, PAY-04
+Prompt: Create a separate GEN-11 branch and PR after the flight PR is merged. Ensure bookings use Farah's BookingPaymentProvider interface and shared Stripe instance, pass the correct amount and platform USD currency, and report when GEN-11 is ready so Salah can start.
+How used: Verified PR #128 was merged and created feature/GEN-11-booking-lifecycle from the latest develop. Unified the five booking status definitions and four permitted transition guards across flights, hotels and admin listings. Blocked direct pending hotel cancellation, made hotel expiry/cancellation inventory release transactional, synchronized lifecycle reads, and made matching hotel payment callbacks idempotent after completion. Reused the shared payment interface/client and canonical USD constant. Added 25 state-pair unit tests and 26 local replica-set integration scenarios for both providers, including exact cent amounts/USD, terminal-state protection, payment/expiry races and rollback on inventory failure. Verified the existing 52 flight regression cases and documented the lifecycle/frontend handoff and existing unrelated unit-test failures.
+
+Date: 2026-11-15
+Student: Valen Rofail
+Tool: ChatGPT (Codex)
+Related Requirement: GEN-11, FLT-22, HTL-18, PAY-01
+Prompt: Update payments.service.ts so successful PaymentIntent webhooks use bookingTransitionFilter, and ensure the expiry cron jobs use the filter for Pending Payment to Expired. Explain the issue and preserve Farah's shared payment-provider and Stripe integration.
+How used: Traced the webhook and scheduled workers and confirmed the existing booking-provider writes already enforced atomic source-state predicates. Made the shared successful-payment path explicitly generate and pass the pending-state filter through the existing BookingPaymentProvider interface; both providers validate and apply it while preserving two-argument callers, idempotency and inventory transactions. Used the shared expiry predicate for candidate scans as well as the existing atomic expiry writes. Added ten local integration cases for signed concurrent webhooks, invalid source filters and scheduled-worker protection of confirmed/terminal states; exercised actual scheduled entry points for expiry, late success and payment/expiry races. Updated the lifecycle contract documentation. No real Stripe networking or production database data is used by these tests.
+

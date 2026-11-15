@@ -1,5 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { BookingLifecycleStatus } from '../../common/booking/booking-lifecycle';
 import { BookingType } from './payments.constants';
+
+// Providers must apply this predicate to the atomic booking update, not the payment ledger.
+export type PendingBookingFilter = Readonly<{
+  status: BookingLifecycleStatus.PENDING_PAYMENT;
+}>;
 
 // What the payments module needs to know about a booking, in the platform currency
 export interface PayableBooking {
@@ -37,7 +43,12 @@ export interface BookingPaymentProvider {
   // Called once Stripe has confirmed the money. Must be safe to call twice.
   // Return false if the booking can no longer be confirmed (for example, its hold expired):
   // the payment is then refunded in full.
-  confirmPaidBooking(bookingId: string, paymentId: string): Promise<boolean>;
+  // The optional argument preserves existing callers; providers enforce the same default.
+  confirmPaidBooking(
+    bookingId: string,
+    paymentId: string,
+    transitionFilter?: PendingBookingFilter,
+  ): Promise<boolean>;
 }
 
 @Injectable()

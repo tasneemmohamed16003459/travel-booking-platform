@@ -1,16 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Schema as MongooseSchema, Types } from 'mongoose';
 import { HotelCancellationTier, HotelCancellationTierSchema } from './hotel.schema';
+import { BookingLifecycleStatus as HotelBookingStatus } from '../../../common/booking/booking-lifecycle';
+export { BookingLifecycleStatus as HotelBookingStatus } from '../../../common/booking/booking-lifecycle';
 
 export type HotelBookingDocument = HotelBooking & Document;
-
-export enum HotelBookingStatus {
-  PENDING_PAYMENT = 'Pending Payment',
-  CONFIRMED = 'Confirmed',
-  COMPLETED = 'Completed',
-  CANCELLED = 'Cancelled',
-  EXPIRED = 'Expired',
-}
 
 // HTL-06: these reservations hold the room, so blocking or deactivating over them is rejected
 export const ACTIVE_BOOKING_STATUSES = [
@@ -82,7 +76,7 @@ export class HotelBooking {
   @Prop({ required: true })
   checkOut: Date;
 
-  @Prop({ required: true, enum: HotelBookingStatus, default: HotelBookingStatus.PENDING_PAYMENT })
+  @Prop({ type: String, required: true, enum: HotelBookingStatus, default: HotelBookingStatus.PENDING_PAYMENT })
   status: HotelBookingStatus;
 
   // The fields below are written by the booking flow (HTL-16 to HTL-21, PAY-01 to PAY-04)
@@ -116,6 +110,9 @@ export class HotelBooking {
 
   @Prop()
   confirmedAt?: Date;
+
+  @Prop()
+  completedAt?: Date;
 
   @Prop()
   cancelledAt?: Date;

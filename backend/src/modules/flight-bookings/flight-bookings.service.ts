@@ -11,6 +11,7 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { randomBytes } from 'crypto';
 import { ClientSession, Connection, Model, Types } from 'mongoose';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
+import { bookingTransitionFilter } from '../../common/booking/booking-lifecycle';
 import { skipFor, toPaginated } from '../../common/utils/pagination.util';
 import { toLocalTime } from '../../common/utils/timezone.util';
 import { Airline } from '../airlines/schemas/airline.schema';
@@ -32,6 +33,7 @@ import {
   BookingPolicies,
   BookingProviderRegistry,
   PayableBooking,
+  PendingBookingFilter,
 } from '../payments/booking-provider.registry';
 import {
   BookingType,
@@ -440,7 +442,13 @@ export class FlightBookingsService
     session: ClientSession,
   ) {
     await this.bookingModel.updateOne(
-      { _id: booking._id, status: FlightBookingStatus.CONFIRMED },
+      {
+        _id: booking._id,
+        ...bookingTransitionFilter(
+          FlightBookingStatus.CONFIRMED,
+          FlightBookingStatus.CANCELLED,
+        ),
+      },
       {
         $set: {
           status: FlightBookingStatus.CANCELLED,
@@ -488,7 +496,10 @@ export class FlightBookingsService
     const due = await this.bookingModel
       .find({
         ...(id ? { _id: id } : {}),
-        status: FlightBookingStatus.PENDING_PAYMENT,
+        ...bookingTransitionFilter(
+          FlightBookingStatus.PENDING_PAYMENT,
+          FlightBookingStatus.EXPIRED,
+        ),
         $or: [
           { holdExpiresAt: { $lte: new Date() } },
           { departureTime: { $lte: new Date() } },
@@ -506,7 +517,10 @@ export class FlightBookingsService
         .findOneAndUpdate(
           {
             _id: id,
-            status: FlightBookingStatus.PENDING_PAYMENT,
+            ...bookingTransitionFilter(
+              FlightBookingStatus.PENDING_PAYMENT,
+              FlightBookingStatus.EXPIRED,
+            ),
             ...(!force
               ? {
                   $or: [
@@ -533,7 +547,10 @@ export class FlightBookingsService
   async completeFinishedBookings() {
     return this.bookingModel.updateMany(
       {
-        status: FlightBookingStatus.CONFIRMED,
+        ...bookingTransitionFilter(
+          FlightBookingStatus.CONFIRMED,
+          FlightBookingStatus.COMPLETED,
+        ),
         arrivalTime: { $lte: new Date() },
       },
       {
@@ -600,7 +617,18 @@ export class FlightBookingsService
     return this.toPolicies(booking);
   }
 
-  async confirmPaidBooking(id: string, paymentId: string): Promise<boolean> {
+  async confirmPaidBooking(
+    id: string,
+    paymentId: string,
+    transitionFilter: PendingBookingFilter = bookingTransitionFilter(
+      FlightBookingStatus.PENDING_PAYMENT,
+      FlightBookingStatus.CONFIRMED,
+    ),
+  ): Promise<boolean> {
+    const confirmationFilter = bookingTransitionFilter(
+      transitionFilter.status,
+      FlightBookingStatus.CONFIRMED,
+    );
     const accepted = await this.connection.transaction(async (session) => {
       const booking = await this.bookingModel
         .findById(id)
@@ -641,7 +669,7 @@ export class FlightBookingsService
       const confirmed = await this.bookingModel.updateOne(
         {
           _id: id,
-          status: FlightBookingStatus.PENDING_PAYMENT,
+          ...confirmationFilter,
           holdExpiresAt: { $gt: new Date() },
           departureTime: { $gt: new Date() },
         },
@@ -691,7 +719,13 @@ export class FlightBookingsService
           await this.cancelInTransaction(booking, 100, reason, session);
         else if (booking?.status === FlightBookingStatus.PENDING_PAYMENT) {
           await this.bookingModel.updateOne(
-            { _id },
+            {
+              _id,
+              ...bookingTransitionFilter(
+                FlightBookingStatus.PENDING_PAYMENT,
+                FlightBookingStatus.EXPIRED,
+              ),
+            },
             {
               $set: {
                 status: FlightBookingStatus.EXPIRED,

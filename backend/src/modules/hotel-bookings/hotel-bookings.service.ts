@@ -10,6 +10,7 @@ import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { randomBytes } from 'crypto';
 import { Connection, Model, Types } from 'mongoose';
 import { paginateArray, skipFor, toPaginated } from '../../common/utils/pagination.util';
+import { bookingTransitionFilter } from '../../common/booking/booking-lifecycle';
 import { HotelAvailabilityService, RoomRecord } from '../hotel/hotel-availability.service';
 import { isRoomBookable, refundPercentageFor, startOfTodayUtc } from '../hotel/hotel-availability.util';
 import { HotelService } from '../hotel/hotel.service';
@@ -25,6 +26,7 @@ import {
   BookingPolicies,
   BookingProviderRegistry,
   PayableBooking,
+  PendingBookingFilter,
 } from '../payments/booking-provider.registry';
 import { BookingType, platformCurrency } from '../payments/payments.constants';
 import { PaymentsService } from '../payments/payments.service';
@@ -279,7 +281,9 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
 
   // HTL-20: one booking with its payment and refund status (PAY-01, PAY-03)
   async findMine(bookingId: Types.ObjectId, userId: string) {
+    await this.getOwnedBooking(bookingId.toString(), userId);
     await this.releaseExpiredHolds({ bookingId });
+    await this.completeFinishedStays();
     const booking = await this.findOwnedBooking(bookingId, userId);
     const billing = await this.paymentsService.findForBooking(BookingType.HOTEL, bookingId.toString());
     return { ...booking, ...billing };
@@ -290,19 +294,6 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
     await this.releaseExpiredHolds({ bookingId });
     const booking = await this.getOwnedBooking(bookingId.toString(), userId);
     const now = new Date();
-
-    if (booking.status === HotelBookingStatus.PENDING_PAYMENT) {
-      const cancelled = await this.bookingModel.findOneAndUpdate(
-        { _id: bookingId, status: HotelBookingStatus.PENDING_PAYMENT },
-        { status: HotelBookingStatus.CANCELLED, cancelledAt: now, holdExpiresAt: null },
-        { new: true },
-      );
-      if (!cancelled) throw new ConflictException('This booking has just changed. Please reload it.');
-
-      await this.nightModel.deleteMany({ bookingId });
-      await this.paymentsService.cancelOpenPayments(BookingType.HOTEL, bookingId.toString());
-      return { message: 'The hold was cancelled. No payment was taken.', booking: cancelled.toObject(), refund: null };
-    }
 
     if (booking.status !== HotelBookingStatus.CONFIRMED) {
       throw new ConflictException(`A booking that is ${booking.status} cannot be cancelled`);
@@ -315,16 +306,23 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
     const daysBeforeCheckIn = Math.floor((booking.checkIn.getTime() - now.getTime()) / DAY_MS);
     const refundPercentage = refundPercentageFor(booking.policySnapshot.cancellationPolicy, daysBeforeCheckIn);
 
-    // The status condition makes a double click cancel, and refund, only once
-    const cancelled = await this.bookingModel.findOneAndUpdate(
-      { _id: bookingId, status: HotelBookingStatus.CONFIRMED },
-      { status: HotelBookingStatus.CANCELLED, cancelledAt: now, refundPercentage },
-      { new: true },
-    );
-    if (!cancelled) throw new ConflictException('This booking has just changed. Please reload it.');
-
-    // The rooms can be booked again straight away
-    await this.nightModel.deleteMany({ bookingId });
+    // GEN-11: commit the status and room release together. A retry or a racing
+    // cancellation cannot release inventory twice or leave terminal bookings holding rooms.
+    const cancelled = await this.connection.transaction(async (session) => {
+      const changed = await this.bookingModel.findOneAndUpdate(
+        {
+          _id: bookingId,
+          userId: booking.userId,
+          ...bookingTransitionFilter(HotelBookingStatus.CONFIRMED, HotelBookingStatus.CANCELLED),
+          checkIn: { $gt: new Date() },
+        },
+        { status: HotelBookingStatus.CANCELLED, cancelledAt: now, refundPercentage },
+        { returnDocument: 'after', session },
+      );
+      if (!changed) throw new ConflictException('This booking has just changed. Please reload it.');
+      await this.nightModel.deleteMany({ bookingId }, { session });
+      return changed.toObject();
+    });
 
     const refund = await this.paymentsService.refundBooking(
       BookingType.HOTEL,
@@ -337,7 +335,7 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
       message: `Booking cancelled. ${refundPercentage}% of the payment will be refunded.`,
       daysBeforeCheckIn,
       refundPercentage,
-      booking: cancelled.toObject(),
+      booking: cancelled,
       refund,
     };
   }
@@ -373,9 +371,13 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
   // HTL-18: marks holds whose time has run out as Expired and frees their rooms.
   // Safe to run on several servers at once: each booking is only expired by one of them.
   async releaseExpiredHolds(filter: ExpiredHoldFilter = {}): Promise<number> {
+    const expiryFilter = bookingTransitionFilter(
+      HotelBookingStatus.PENDING_PAYMENT,
+      HotelBookingStatus.EXPIRED,
+    );
     const expired = await this.bookingModel
       .find({
-        status: HotelBookingStatus.PENDING_PAYMENT,
+        ...expiryFilter,
         holdExpiresAt: { $lte: new Date() },
         ...(filter.bookingId ? { _id: filter.bookingId } : {}),
         ...(filter.userId ? { userId: filter.userId } : {}),
@@ -388,13 +390,21 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
 
     let released = 0;
     for (const { _id } of expired) {
-      const updated = await this.bookingModel.findOneAndUpdate(
-        { _id, status: HotelBookingStatus.PENDING_PAYMENT, holdExpiresAt: { $lte: new Date() } },
-        { status: HotelBookingStatus.EXPIRED },
-      );
+      const updated = await this.connection.transaction(async (session) => {
+        const changed = await this.bookingModel.findOneAndUpdate(
+          {
+            _id,
+            ...expiryFilter,
+            holdExpiresAt: { $lte: new Date() },
+          },
+          { status: HotelBookingStatus.EXPIRED },
+          { session },
+        );
+        if (!changed) return false;
+        await this.nightModel.deleteMany({ bookingId: _id }, { session });
+        return true;
+      });
       if (!updated) continue;
-
-      await this.nightModel.deleteMany({ bookingId: _id });
       await this.paymentsService.cancelOpenPayments(BookingType.HOTEL, _id.toString());
       released++;
     }
@@ -404,8 +414,11 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
   // Confirmed stays whose check-out date has arrived become Completed (used later for reviews, HTL-23)
   async completeFinishedStays(): Promise<number> {
     const result = await this.bookingModel.updateMany(
-      { status: HotelBookingStatus.CONFIRMED, checkOut: { $lte: startOfTodayUtc() } },
-      { status: HotelBookingStatus.COMPLETED },
+      {
+        ...bookingTransitionFilter(HotelBookingStatus.CONFIRMED, HotelBookingStatus.COMPLETED),
+        checkOut: { $lte: startOfTodayUtc() },
+      },
+      { status: HotelBookingStatus.COMPLETED, completedAt: new Date() },
     );
     return result.modifiedCount;
   }
@@ -413,6 +426,7 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
   // ----- BookingPaymentProvider: called by the shared payments module -----
 
   async getPayableBooking(bookingId: string): Promise<PayableBooking | null> {
+    await this.releaseExpiredHolds({ bookingId: new Types.ObjectId(bookingId) });
     const booking = await this.bookingModel.findById(bookingId).lean<BookingRecord>().exec();
     if (!booking) return null;
 
@@ -430,12 +444,16 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
 
   // PAY-02
   async getPolicies(bookingId: string, userId: string): Promise<BookingPolicies> {
+    await this.getOwnedBooking(bookingId, userId);
+    await this.releaseExpiredHolds({ bookingId: new Types.ObjectId(bookingId) });
     const booking = await this.getOwnedBooking(bookingId, userId);
     return this.toPolicies(booking);
   }
 
   // PAY-02: stores when the guest accepted. The first acceptance time is kept.
   async acceptPolicies(bookingId: string, userId: string): Promise<BookingPolicies> {
+    await this.getOwnedBooking(bookingId, userId);
+    await this.releaseExpiredHolds({ bookingId: new Types.ObjectId(bookingId) });
     const booking = await this.getOwnedBooking(bookingId, userId);
     if (booking.status !== HotelBookingStatus.PENDING_PAYMENT) {
       throw new ConflictException('Policies can only be accepted while the booking is awaiting payment');
@@ -446,37 +464,62 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
 
     const updated = await this.bookingModel
       .findOneAndUpdate(
-        { _id: booking._id, status: HotelBookingStatus.PENDING_PAYMENT, policiesAcceptedAt: null },
-        { policiesAcceptedAt: new Date() },
-        { new: true },
+        {
+          _id: booking._id,
+          status: HotelBookingStatus.PENDING_PAYMENT,
+          holdExpiresAt: { $gt: new Date() },
+        },
+        [{ $set: { policiesAcceptedAt: { $ifNull: ['$policiesAcceptedAt', new Date()] } } }],
+        { returnDocument: 'after', updatePipeline: true },
       )
       .lean<BookingRecord>()
       .exec();
 
-    return this.toPolicies(updated ?? (await this.getOwnedBooking(bookingId, userId)));
+    if (!updated) throw new ConflictException('The booking changed or its hold expired');
+    return this.toPolicies(updated);
   }
 
   // HTL-17: confirm the reservation after payment succeeds, while its room hold is valid.
-  async confirmPaidBooking(bookingId: string, paymentId: string): Promise<boolean> {
+  async confirmPaidBooking(
+    bookingId: string,
+    paymentId: string,
+    transitionFilter: PendingBookingFilter = bookingTransitionFilter(
+      HotelBookingStatus.PENDING_PAYMENT,
+      HotelBookingStatus.CONFIRMED,
+    ),
+  ): Promise<boolean> {
+    const confirmationFilter = bookingTransitionFilter(
+      transitionFilter.status,
+      HotelBookingStatus.CONFIRMED,
+    );
+    await this.releaseExpiredHolds({ bookingId: new Types.ObjectId(bookingId) });
     const now = new Date();
     const confirmed = await this.bookingModel.findOneAndUpdate(
-      { _id: bookingId, status: HotelBookingStatus.PENDING_PAYMENT, holdExpiresAt: { $gt: now } },
+      {
+        _id: bookingId,
+        ...confirmationFilter,
+        holdExpiresAt: { $gt: now },
+        policiesAcceptedAt: { $ne: null },
+      },
       {
         status: HotelBookingStatus.CONFIRMED,
         confirmedAt: now,
         paymentId: new Types.ObjectId(paymentId),
         holdExpiresAt: null,
       },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (confirmed) {
       this.logger.log(`Hotel booking ${confirmed.reference} confirmed`);
       return true;
     }
 
-    // Already confirmed by this same payment (for example, the webhook arrived second)
+    // A completed booking also acknowledges a retry of its own paid callback.
     const current = await this.bookingModel.findById(bookingId).lean<BookingRecord>().exec();
-    return current?.status === HotelBookingStatus.CONFIRMED && Boolean(current.paymentId?.equals(paymentId));
+    return Boolean(
+      current && [HotelBookingStatus.CONFIRMED, HotelBookingStatus.COMPLETED].includes(current.status)
+      && current.paymentId?.equals(paymentId),
+    );
   }
 
   // ----- helpers -----

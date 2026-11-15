@@ -7,10 +7,15 @@ Shared by hotel and flight bookings. It talks to Stripe in **test mode only** an
 ```env
 STRIPE_SECRET_KEY=sk_test_...          # must start with sk_test_
 STRIPE_WEBHOOK_SECRET=whsec_...        # only needed for the webhook
-PLATFORM_CURRENCY=USD                  # PAY-04: the one currency for all prices, payments and refunds
 ```
 
 `main.ts` must create the app with `{ rawBody: true }` so the webhook signature can be checked.
+
+PAY-04 uses the canonical `PLATFORM_CURRENCY = 'USD'` constant in
+`common/constants/platform-currency.ts`. Booking providers use `platformCurrency()`
+to return USD, and PaymentIntent amounts are calculated from their agreed totals
+in integer cents. See `docs/api/gen11-booking-lifecycle.md` at the repository root
+for the shared lifecycle and payment contract.
 
 ## Payment flow
 

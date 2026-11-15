@@ -2,16 +2,10 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Schema as MongoSchema, Types } from 'mongoose';
 import { BaggagePolicy, CancellationPolicy } from '../../airlines/schemas/airline.schema';
 import { CabinClass } from './cabin-inventory.schema';
+import { BookingLifecycleStatus as FlightBookingStatus } from '../../../common/booking/booking-lifecycle';
+export { BookingLifecycleStatus as FlightBookingStatus } from '../../../common/booking/booking-lifecycle';
 
 export type FlightBookingDocument = HydratedDocument<FlightBooking>;
-
-export enum FlightBookingStatus {
-  PENDING_PAYMENT = 'Pending Payment',
-  CONFIRMED = 'Confirmed',
-  COMPLETED = 'Completed',
-  CANCELLED = 'Cancelled',
-  EXPIRED = 'Expired',
-}
 
 export enum PassengerType {
   ADULT = 'adult',
@@ -69,7 +63,7 @@ export class FlightBooking {
   @Prop({ required: true, unique: true })
   bookingReference: string;
 
-  @Prop({ required: true, enum: FlightBookingStatus, default: FlightBookingStatus.PENDING_PAYMENT })
+  @Prop({ type: String, required: true, enum: FlightBookingStatus, default: FlightBookingStatus.PENDING_PAYMENT })
   status: FlightBookingStatus;
 
   @Prop({ required: true, enum: ['economy', 'premium_economy', 'business', 'first'] })
