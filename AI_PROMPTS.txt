@@ -12,20 +12,6 @@ How used:
 
 (Entries will be appended below as development progresses.)
 
-Date: 2026-11-14
-Student: Valen Rofail
-Tool: ChatGPT (Codex)
-Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, FLT-29
-Prompt: Implement all of Valen's Phase 3 flight work. Read both official Google Sheets and the supplied project description, include the additional CSV passenger export and PDF e-ticket routes, inspect dependencies and hidden requirements, follow the team's branch/Swagger/validation/authorization workflow, and ask about unavailable or unclear sources. Credentials from the setup instructions are deliberately omitted from this log.
-How used: Inspected both complete workbooks and the latest develop code; replaced the flight-booking placeholder; implemented public search, passenger and baggage validation, booking summaries, transactional round-trip holds, expiry, shared PaymentsModule integration, policy acceptance, booking views, cancellation/refunds, e-ticket PDF generation and return-segment-aware moderator CSV/listing. Connected booking directory/account checks, schedule/provider cancellation notifications and itinerary search reuse. Added durable recovery for interrupted payment callbacks/refunds and failed Stripe cleanup. Added real MongoDB replica-set integration tests with mocked Stripe networking, unit boundary tests and API documentation; rendered the e-ticket for visual review. Existing unrelated unit-test/lint failures and missing real Stripe test credentials are documented.
-
-Date: 2026-11-14
-Student: Valen Rofail
-Tool: ChatGPT (Codex)
-Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, FLT-29
-Prompt: tmam eeml test le kol al shoghl ely 3amlnah (Test all the work we implemented.)
-How used: Re-ran build, TypeScript, full unit tests and lint. Expanded flight HTTP integration coverage from 25 to 52 cases using the real AppModule, a disposable local MongoDB replica set, real JWT cookies/webhook signatures and mocked Stripe networking. Tested concurrency, input tampering, failed refunds, background recovery, actual account deactivation and itinerary search. Independently parsed multilingual CSV and four-page PDF fixtures; found and fixed Arabic name word ordering using directional text runs, with four new unit tests. Fixed the missing Swagger cookie security definition and tested production Swagger setup. Recorded all results and the four pre-existing unrelated unit failures, remaining seed lint error, and unavailable live Stripe test credentials in docs/qa/valen-phase3-test-report.md.
-
 Date: 22/10/2026
 Student: Tasneem 
 Tool: Deepseek
@@ -125,7 +111,6 @@ Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, HTL-20, HTL-21, HTL-22
 Prompt: Apply the hotel-booking module for available rooms, multi-room guest assignments, expiring atomic holds, reservation views and cancellation refunds. Preserve Layla's hotel implementation, correct HTL-17/HTL-18 comments, integrate with shared Stripe payments, and verify using only clearly labeled local test data.
 How used: Applied the supplied hotel-booking archive, fixed its missing duplicate-key helper dependency, added per-room adult/child allocation and grouped booking lists, and registered HotelBookingsModule. Built successfully and exercised local booking, policy, concurrency, expiry, cancellation and availability paths. Real Stripe payment/refund checks remain pending local test credentials.
 
-================================================
 Date: 2026-11-12
 Student: Mohamed Amro
 Tool: Claude
@@ -142,9 +127,7 @@ daily in MongoDB with fallback to the last cached rates; activity images
 are validated by content (JPG/PNG magic bytes), size and count. While
 testing, found and fixed Swagger UI rejecting plain ObjectId route
 params (main.ts). Verified live FX conversion (EUR -> EGP) in Swagger.
-================================================
 
-================================================
 Date: 2026-11-12
 Student: Mohamed Amro
 Tool: Claude
@@ -157,7 +140,7 @@ Moved image validation/storage into common/uploads (shared by posts,
 activities, hotels, airline logos), made FX URL/base configurable, added
 listPublicByAuthor for the author page, documented ITN-26 as interim, and
 verified hidden-itinerary and clone-image behaviour in Swagger.
-================================================
+
 Date: 09/11/2026
 Student: Malak Mohamed
 Tool: Claude
@@ -247,18 +230,26 @@ Related Requirement: BLG-01, BLG-02, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG
 Prompt: I am responsible for implementing the Blog module in the Travel Booking Platform using NestJS, MongoDB, Mongoose, and class-validator. Guide me step by step through implementing the required blog functionality, following the official project description, requirements sheet, and existing project architecture. Help me implement post management, comments, likes, tags, filtering, sorting, image uploads, author profiles, and the required API endpoints. Explain the code and help me test the functionality and resolve errors.
 How used: Used ChatGPT's guidance to implement and improve the Blog module, including post creation, browsing, editing and deletion, comment management, likes, tag filtering, interaction-based sorting, post excerpts, image uploading and removal, and author profiles. Added the required controllers, DTOs, schemas, and service methods, ensuring the endpoints appear under the same Blog Swagger tag. Tested the implemented functionality and verified successful compilation using npm run build.
 
-
-================================================
 Date: 2026-11-13
 Student: Mohamed Amro
 Tool: Claude
 Related Requirement: ITN-25, ITN-26, ACC-12, BLG-12
-Prompt:
-Merged latest develop into my branch; asked Claude to diagnose the
+Prompt: Merged latest develop into my branch; asked Claude to diagnose the
 compile error and the NestJS startup crashes that followed.
-How the output was used:
-Cabins no longer store a currency, so ITN-26 now reports the platform
-currency. Fixed circular module imports: ItinerariesModule registers the
-User model directly and looks up HotelService via ModuleRef; UsersModule
-and BlogModule now use forwardRef() for each other. App boots again.
-================================================
+How the output was used: Cabins no longer store a currency, so ITN-26 now reports the platform
+currency. Fixed circular module imports: ItinerariesModule registers the User model directly and looks up HotelService via ModuleRef; UsersModule and BlogModule now use forwardRef() for each other. App boots again.
+
+Date: 2026-11-14
+Student: Valen Rofail
+Tool: ChatGPT (Codex)
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, FLT-29
+Prompt: Implement all of Valen's Phase 3 flight work. Read both official Google Sheets and the supplied project description, include the additional CSV passenger export and PDF e-ticket routes, inspect dependencies and hidden requirements, follow the team's branch/Swagger/validation/authorization workflow, and ask about unavailable or unclear sources. Credentials from the setup instructions are deliberately omitted from this log.
+How used: Inspected both complete workbooks and the latest develop code; replaced the flight-booking placeholder; implemented public search, passenger and baggage validation, booking summaries, transactional round-trip holds, expiry, shared PaymentsModule integration, policy acceptance, booking views, cancellation/refunds, e-ticket PDF generation and return-segment-aware moderator CSV/listing. Connected booking directory/account checks, schedule/provider cancellation notifications and itinerary search reuse. Added durable recovery for interrupted payment callbacks/refunds and failed Stripe cleanup. Added real MongoDB replica-set integration tests with mocked Stripe networking, unit boundary tests and API documentation; rendered the e-ticket for visual review. Existing unrelated unit-test/lint failures and missing real Stripe test credentials are documented.
+
+Date: 2026-11-14
+Student: Valen Rofail
+Tool: ChatGPT (Codex)
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, FLT-25, FLT-26, FLT-29
+Prompt: tmam eeml test le kol al shoghl ely 3amlnah (Test all the work we implemented.)
+How used: Re-ran build, TypeScript, full unit tests and lint. Expanded flight HTTP integration coverage from 25 to 52 cases using the real AppModule, a disposable local MongoDB replica set, real JWT cookies/webhook signatures and mocked Stripe networking. Tested concurrency, input tampering, failed refunds, background recovery, actual account deactivation and itinerary search. Independently parsed multilingual CSV and four-page PDF fixtures; found and fixed Arabic name word ordering using directional text runs, with four new unit tests. Fixed the missing Swagger cookie security definition and tested production Swagger setup. Recorded all results and the four pre-existing unrelated unit failures, remaining seed lint error, and unavailable live Stripe test credentials in docs/qa/valen-phase3-test-report.md.
+
