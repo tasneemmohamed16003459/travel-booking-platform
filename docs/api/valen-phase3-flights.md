@@ -22,7 +22,7 @@ Swagger is at `http://localhost:3000/api`. Keep `.env` ignored by Git. Do not pu
 database credentials or Stripe secrets in request bodies, screenshots, or logs.
 
 Required settings are documented in `backend/.env.example`. All fares, extra-bag
-charges, payments and refunds use `PLATFORM_CURRENCY` (USD by default). Use a real
+charges, payments and refunds use the canonical `PLATFORM_CURRENCY` constant (USD). Use a real
 Stripe **test** key (`sk_test_...`) and webhook signing secret (`whsec_...`) for
 external payment testing; the supplied placeholder values cannot process payments.
 The shared `PaymentsModule` already validates Stripe results and signatures.

@@ -1,15 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { BookingType } from '../payments/payments.constants';
-
-// GEN-11: the booking states shared by flight bookings and hotel reservations
-export enum BookingLifecycleStatus {
-  PENDING_PAYMENT = 'Pending Payment',
-  CONFIRMED = 'Confirmed',
-  COMPLETED = 'Completed',
-  CANCELLED = 'Cancelled',
-  EXPIRED = 'Expired',
-}
+import { BookingLifecycleStatus } from '../../common/booking/booking-lifecycle';
+export { BookingLifecycleStatus } from '../../common/booking/booking-lifecycle';
 
 export interface BookingListFilter {
   status?: BookingLifecycleStatus;

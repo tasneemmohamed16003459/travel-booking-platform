@@ -37,7 +37,7 @@ export class HotelBookingsController {
   }
 
   @Post(':id/cancel')
-  @ApiOperation({ summary: 'Cancel my booking; refund follows the accepted hotel policy (HTL-21, PAY-03)' })
+  @ApiOperation({ summary: 'Cancel my Confirmed booking; pending holds can only expire (GEN-11, HTL-21, PAY-03)' })
   cancel(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
     return this.bookingsService.cancel(id, req.user.userId);
   }

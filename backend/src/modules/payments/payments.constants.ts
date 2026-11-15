@@ -1,3 +1,5 @@
+import { PLATFORM_CURRENCY } from '../../common/constants/platform-currency';
+
 export enum BookingType {
   HOTEL = 'hotel',
   FLIGHT = 'flight',
@@ -9,10 +11,9 @@ const ZERO_DECIMAL_CURRENCIES = new Set([
   'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
 ]);
 
-// PAY-04: the single currency for every flight and hotel price, payment and refund.
-// Read on each call because ConfigModule loads .env after this file is imported.
+// PAY-04: reuse the canonical platform USD currency for both providers and Stripe.
 export function platformCurrency(): string {
-  return (process.env.PLATFORM_CURRENCY || 'USD').trim().toUpperCase();
+  return PLATFORM_CURRENCY;
 }
 
 // Stripe amounts are integers in the currency's smallest unit (cents for USD)
