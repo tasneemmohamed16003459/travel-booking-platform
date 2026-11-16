@@ -22,12 +22,12 @@ import {
   UseInterceptors,
   BadRequestException,
 } from '@nestjs/common';
-
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { blogUploadConfig } from './blog-upload.config';
 import { CreatePostDto } from './dto/create-post.dto';
 import { AttachItineraryDto } from './dto/attach-itinerary.dto';
+import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 
 @ApiTags('Blog')
 @Controller('api/posts')
@@ -101,9 +101,14 @@ async attachItinerary(
 // BLG-04: Delete my own post
 @Delete(':id')
 @UseGuards(AuthGuard('jwt'))
-@ApiOperation({ summary: 'Delete my own blog post' })
+@ApiOperation({
+  summary: 'Delete my own blog post',
+  description:
+    'Requires confirmed: true in the body to prevent accidental deletion. The frontend will trigger this via a confirmation dialog.',
+})
 async deletePost(
   @Param('id') id: string,
+  @Body() dto: ConfirmDeletionDto,
   @Req() req: any,
 ) {
   return this.blogService.deletePost(id, req.user.userId);
@@ -180,10 +185,14 @@ async uploadPostImage(
 
 @Delete(':id/images/:imageId')
 @UseGuards(AuthGuard('jwt'))
-@ApiOperation({ summary: 'Remove an image from a blog post' })
+@ApiOperation({
+  summary: 'Remove an image from a blog post',
+  description: 'Requires confirmed: true in the request body to confirm image removal.',
+})
 async removePostImage(
   @Param('id') id: string,
   @Param('imageId') imageId: string,
+  @Body() dto: ConfirmDeletionDto,
   @Req() req: any,
 ) {
   return this.blogService.removePostImage(

@@ -37,6 +37,7 @@ import { AuditLogQueryDto } from './dto/audit-log-query.dto';
 import { CreateModeratorDto } from './dto/create-moderator.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { StatusChangeDto } from './dto/status-change.dto';
+import { ConfirmedStatusChangeDto } from './dto/confirmed-status-change.dto';
 
 // Every route in this controller: logged in (401 otherwise) AND role Admin (403 otherwise)
 @ApiTags('Admin')
@@ -76,14 +77,17 @@ export class AdminController {
 
   // ACC-15 (moderators), ACC-16 (registered users)
   @Patch('accounts/:id/suspend')
-  @ApiOperation({ summary: 'Suspend a registered user or moderator; they can no longer log in (ACC-15, ACC-16)' })
+  @ApiOperation({
+  summary: 'Suspend a registered user or moderator; they can no longer log in (ACC-15, ACC-16)',
+  description: 'Requires confirmed: true in the request body to confirm account suspension.',
+})
   @ApiParam({ name: 'id', type: String, description: 'The _id of the account' })
   @ApiNotFoundResponse({ description: 'Account not found' })
   @ApiBadRequestResponse({ description: 'Invalid id, or the account is an admin' })
   @ApiConflictResponse({ description: 'Account is already suspended' })
   suspendAccount(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-    @Body() dto: StatusChangeDto,
+    @Body() dto: ConfirmedStatusChangeDto,
     @Req() req: any,
   ) {
     return this.adminService.setAccountSuspended(id, true, dto, req.user.userId);
@@ -104,7 +108,10 @@ export class AdminController {
 
   // ACC-15: hotels and airlines
   @Patch('providers/:type/:id/deactivate')
-  @ApiOperation({ summary: 'Deactivate a hotel or airline: hidden from search, bookings stay valid (ACC-15)' })
+    @ApiOperation({
+    summary: 'Deactivate a hotel or airline: hidden from search, bookings stay valid (ACC-15)',
+    description: 'Requires confirmed: true in the request body to confirm provider deactivation.',
+  })
   @ApiParam({ name: 'type', enum: ProviderPathType })
   @ApiParam({ name: 'id', type: String, description: 'The _id of the hotel or airline' })
   @ApiNotFoundResponse({ description: 'Hotel or airline not found' })
@@ -112,7 +119,7 @@ export class AdminController {
   deactivateProvider(
     @Param('type', new ParseEnumPipe(ProviderPathType)) type: ProviderPathType,
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-    @Body() dto: StatusChangeDto,
+    @Body() dto: ConfirmedStatusChangeDto,
     @Req() req: any,
   ) {
     return this.adminService.setProviderActive(type, id, false, dto, req.user.userId);

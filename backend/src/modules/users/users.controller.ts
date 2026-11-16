@@ -30,7 +30,10 @@ export class UsersController {
   }
 
   @Delete('me')
-  @ApiOperation({ summary: 'Deactivate my account after confirming with my password (ACC-12)' })
+  @ApiOperation({
+  summary: 'Deactivate my account after confirming with my password (ACC-12)',
+  description: 'Requires both your current password and confirmed: true in the request body.',
+})
   @ApiBadRequestResponse({ description: 'Incorrect password' })
   @ApiForbiddenResponse({ description: 'Only registered users can deactivate their own account' })
   @ApiConflictResponse({ description: 'The user still has upcoming confirmed bookings' })

@@ -16,6 +16,7 @@ import { UpdateBudgetEntryDto } from './dto/update-budget-entry.dto';
 import { UpdateTransportCostDto } from './dto/update-transport-cost.dto';
 import { ACTIVITY_MAX_IMAGES } from './itinerary.constants';
 import { ItineraryItemsService } from './itinerary-items.service';
+import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 
 // The project description gives activities, budget entries and transport costs their own
 // top-level URLs (/api/activities/:id ...), so they get their own controllers.
@@ -35,9 +36,16 @@ export class ActivitiesController {
     return this.items.updateActivity(id, dto, req.user.userId);
   }
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete an activity and its images (ITN-10)' })
-  remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
+    @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete an activity and its images (ITN-10)',
+    description: 'Requires confirmed: true in the request body to confirm deletion.',
+  })
+  remove(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
+    @Req() req: any,
+  ) {
     return this.items.removeActivity(id, req.user.userId);
   }
 
@@ -52,11 +60,15 @@ export class ActivitiesController {
     return this.items.addImages(id, files, req.user.userId);
   }
 
-  @Delete(':id/images/:imageId')
-  @ApiOperation({ summary: 'Remove an image from an activity (ITN-12)' })
+    @Delete(':id/images/:imageId')
+  @ApiOperation({
+    summary: 'Remove an image from an activity (ITN-12)',
+    description: 'Requires confirmed: true in the request body to confirm image removal.',
+  })
   removeImage(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Param('imageId', ParseObjectIdPipe) imageId: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
     @Req() req: any,
   ) {
     return this.items.removeImage(id, imageId, req.user.userId);
@@ -77,9 +89,16 @@ export class BudgetsController {
     return this.items.updateBudgetEntry(id, dto, req.user.userId);
   }
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete a budget entry (ITN-14)' })
-  remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
+    @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete a budget entry (ITN-14)',
+    description: 'Requires confirmed: true in the request body to confirm deletion.',
+  })
+  remove(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
+    @Req() req: any,
+  ) {
     return this.items.removeBudgetEntry(id, req.user.userId);
   }
 }
@@ -98,9 +117,16 @@ export class TransportCostsController {
     return this.items.updateTransportCost(id, dto, req.user.userId);
   }
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete an intercity transport cost (ITN-16)' })
-  remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
+    @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete an intercity transport cost (ITN-16)',
+    description: 'Requires confirmed: true in the request body to confirm deletion.',
+  })
+  remove(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
+    @Req() req: any,
+  ) {
     return this.items.removeTransportCost(id, req.user.userId);
   }
 }

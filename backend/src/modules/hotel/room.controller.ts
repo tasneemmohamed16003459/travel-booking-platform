@@ -14,6 +14,7 @@ import { UpdateRoomAvailabilityDto } from './dto/update-room-availability.dto';
 import { UpdateRoomStatusDto } from './dto/update-room-status.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { RoomService } from './room.service';
+import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 
 @ApiTags('Hotel Rooms')
 @UseFilters(MongooseExceptionFilter)
@@ -40,11 +41,16 @@ export class RoomController {
     return this.roomService.update(id, roomId, dto, req.user.userId);
   }
 
-  @Delete('rooms/:roomId')
-  @ApiOperation({ summary: 'Delete a room that has never been reserved (HTL-06)' })
+    @Delete('rooms/:roomId')
+  @ApiOperation({
+    summary: 'Delete a room that has never been reserved (HTL-06)',
+    description:
+      'Requires confirmed: true in the body to prevent accidental deletion. The frontend will trigger this via a confirmation dialog.',
+  })
   remove(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Param('roomId', ParseObjectIdPipe) roomId: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
     @Req() req: any,
   ) {
     return this.roomService.remove(id, roomId, req.user.userId);

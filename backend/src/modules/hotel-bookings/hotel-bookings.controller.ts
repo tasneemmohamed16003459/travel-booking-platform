@@ -8,6 +8,7 @@ import { CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 import { HotelBookingQueryDto } from './dto/hotel-booking-query.dto';
 import { HOTEL_HOLD_MINUTES } from './hotel-bookings.constants';
 import { HotelBookingsService } from './hotel-bookings.service';
+import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 
 @ApiTags('Hotel Bookings')
 @UseFilters(MongooseExceptionFilter)
@@ -36,9 +37,17 @@ export class HotelBookingsController {
     return this.bookingsService.findMine(id, req.user.userId);
   }
 
-  @Post(':id/cancel')
-  @ApiOperation({ summary: 'Cancel my Confirmed booking; pending holds can only expire (GEN-11, HTL-21, PAY-03)' })
-  cancel(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
+    @Post(':id/cancel')
+  @ApiOperation({
+    summary: 'Cancel my Confirmed booking',
+    description:
+      'Requires confirmed: true in the body to prevent accidental cancellation. The frontend will trigger this via a confirmation dialog.',
+  })
+  cancel(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
+    @Req() req: any,
+  ) {
     return this.bookingsService.cancel(id, req.user.userId);
   }
 }
