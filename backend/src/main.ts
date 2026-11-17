@@ -13,7 +13,19 @@ async function bootstrap() {
 
   app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
 
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  // GEN-13: Global validation ensures all incoming requests are validated
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,            // Strips out unknown properties
+      forbidNonWhitelisted: true, // Throws an error if unknown properties are sent
+      transform: true,            // Transforms payloads to DTO class types
+    }),
+  );
+
+  app.enableCors({
+  origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:3001',
+  credentials: true, // needed for httpOnly cookies in M2
+  });
 
   configureSwagger(app);
 

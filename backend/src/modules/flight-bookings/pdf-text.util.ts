@@ -25,11 +25,11 @@ export function pdfTextRuns(text: string): PdfTextRun[] {
   }
   const ordered = [
     ...new Set(
-      bidi.getReorderedIndices(text, embedding).map((index) => runAt[index]),
+     bidi.getReorderedIndices(text, embedding).map((index: number) => runAt[index]),
     ),
   ];
   return ordered.map((id) => {
-    const { start, end, level } = runs[id];
+    const { start, end, level } = (runs as any)[id];
     let value = '';
     for (let index = start; index <= end; index++)
       value += mirrored.get(index) ?? text[index];

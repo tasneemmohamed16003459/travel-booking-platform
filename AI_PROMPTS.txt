@@ -273,3 +273,21 @@ Tool: ChatGPT
 Related Requirement: GEN-03
 Prompt: Help me implement backend confirmation validation for destructive operations across the NestJS application. Ensure that destructive actions require confirmed: true, use reusable DTOs where appropriate, preserve existing functionality, and update Swagger documentation.
 How used: Used ChatGPT to review the existing backend controllers and DTOs, implement shared confirmation validation, update the relevant destructive endpoints, and verify the implementation using the NestJS build command.
+
+Date: 2026-11-17
+Student: Tasneem
+Tool: Deepseek
+Related Requirement: GEN-09, GEN-13, GEN-14, GEN-15, GEN-16, GEN-17
+Prompt: Review the final cross-cutting requirements (Reporting, Validation, UI/UX, Swagger organization) and provide the exact code and configuration changes needed to finalize the backend for Milestone 1.
+How the output was used: Applied global ValidationPipes and exception filters to enforce GEN-13, reviewed Swagger UI tag organization (GEN-14/15/17), and verified that reports (GEN-09) and empty states (GEN-16) return correct response structures.
+
+Date: 2026-11-17
+Student: Tasneem
+Tool: Deepseek
+Related Requirement: GEN-13, ACC-19, PAY-01, GEN-14, GEN-15, GEN-16, GEN-17
+Prompt: Give me the full README and make sure it includes all things necessary.
+How the output was used: Used the generated README as the professional Milestone 1 README, covering
+tech stack, prerequisites, setup, environment variables, seeding, running,
+Stripe test-mode setup (webhook forwarding + test cards + flight/hotel E2E
+flow), Swagger API overview organized by tag, mandatory requirements
+coverage, project structure, testing, Git workflow, AI usage, known limitations, team contributions, and license.
