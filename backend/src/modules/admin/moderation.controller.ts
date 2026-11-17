@@ -33,6 +33,7 @@ import { ReportQueryDto } from './dto/report-query.dto';
 import { ResolveReportDto } from './dto/resolve-report.dto';
 import { StatusChangeDto } from './dto/status-change.dto';
 import { ModerationService } from './moderation.service';
+import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 
 // GEN-10: same protection as the rest of /api/admin: logged in (401) AND role Admin (403)
 @ApiTags('Admin')
@@ -52,10 +53,16 @@ export class ModerationController {
   }
 
   @Patch('reports/:id')
-  @ApiOperation({ summary: 'Resolve a report: dismiss it, hide the content or delete the content (GEN-10)' })
+  @ApiOperation({
+  summary: 'Resolve a report: dismiss it, hide the content or delete the content (GEN-10)',
+  description: 'Requires confirmed: true in the request body when action is delete. Dismiss and hide do not require confirmation.',
+})
   @ApiParam({ name: 'id', type: String, description: 'The _id of the report' })
   @ApiNotFoundResponse({ description: 'Report or content not found' })
   @ApiConflictResponse({ description: 'Report already resolved, or content already hidden' })
+    @ApiBadRequestResponse({
+    description: 'Deletion requires confirmed: true when action is delete.',
+  })
   resolveReport(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Body() dto: ResolveReportDto,
@@ -94,8 +101,11 @@ export class ModerationController {
     return this.moderationService.hideContent(ModerationService.fromPath(type), id, false, req.user.userId, dto.reason);
   }
 
-  @Delete('content/:type/:id')
-  @ApiOperation({ summary: 'Delete a post, comment, review or itinerary (GEN-10)' })
+    @Delete('content/:type/:id')
+  @ApiOperation({
+    summary: 'Delete a post, comment, review or itinerary (GEN-10)',
+    description: 'Requires confirmed: true in the request body to confirm deletion.',
+  })
   @ApiParam({ name: 'type', enum: ModeratedContentType })
   @ApiParam({ name: 'id', type: String })
   @ApiNotFoundResponse({ description: 'Content not found' })
@@ -103,6 +113,7 @@ export class ModerationController {
   deleteContent(
     @Param('type', new ParseEnumPipe(ModeratedContentType)) type: ModeratedContentType,
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
     @Req() req: any,
   ) {
     return this.moderationService.deleteContent(ModerationService.fromPath(type), id, req.user.userId);

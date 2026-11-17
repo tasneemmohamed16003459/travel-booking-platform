@@ -11,6 +11,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { BlogService } from './blog.service';
 import { UpdateCommentDto } from './dto/update-comment.dto';
+import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 
 @ApiTags('Blog')
 @Controller('api/comments')
@@ -35,15 +36,17 @@ export class CommentsController {
 
   // BLG-07: Delete my own comment
   @Delete(':id')
-  @UseGuards(AuthGuard('jwt'))
-  @ApiOperation({ summary: 'Delete my own comment' })
-  async deleteComment(
-    @Param('id') id: string,
-    @Req() req: any,
-  ) {
-    return this.blogService.deleteComment(
-      id,
-      req.user.userId,
-    );
-  }
+@UseGuards(AuthGuard('jwt'))
+@ApiOperation({
+  summary: 'Delete my own comment',
+  description:
+    'Requires confirmed: true in the body to prevent accidental deletion. The frontend will trigger this via a confirmation dialog.',
+})
+deleteComment(
+  @Param('id') id: string,
+  @Body() dto: ConfirmDeletionDto,
+  @Req() req: any,
+) {
+  return this.blogService.deleteComment(id, req.user.userId);
+}
 }

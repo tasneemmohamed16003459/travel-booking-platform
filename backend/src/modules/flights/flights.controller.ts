@@ -106,17 +106,21 @@ export class FlightsController {
   }
 
   @Post(':id/cancel')
-  @UseGuards(AuthGuard('jwt'), RolesGuard)
-  @Roles(UserRole.AIRLINE_MODERATOR)
-  @ApiParam({ name: 'id', type: String })
-  @ApiOperation({ summary: 'Cancel an own, scheduled flight (FLT-06)' })
-  cancel(
-    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-    @Body() dto: CancelFlightDto,
-    @Req() req: any,
-  ) {
-    return this.flightsService.cancel(id, dto, req.user.userId);
-  }
+@UseGuards(AuthGuard('jwt'), RolesGuard)
+@Roles(UserRole.AIRLINE_MODERATOR)
+@ApiParam({ name: 'id', type: String })
+@ApiOperation({
+  summary: 'Cancel an own, scheduled flight (FLT-06)',
+  description:
+    'Requires confirmed: true in the body to prevent accidental cancellation. The frontend will trigger this via a confirmation dialog.',
+})
+cancel(
+  @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+  @Body() dto: CancelFlightDto,
+  @Req() req: any,
+) {
+  return this.flightsService.cancel(id, dto, req.user.userId);
+}
 
   @Post(':id/cabins')
   @UseGuards(AuthGuard('jwt'), RolesGuard)

@@ -23,6 +23,7 @@ import { ItinerariesService } from './itineraries.service';
 import { ItineraryBudgetService } from './itinerary-budget.service';
 import { ItineraryItemsService } from './itinerary-items.service';
 import { ItineraryTravelService } from './itinerary-travel.service';
+import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 
 // Everything here is private to the itinerary's owner: logged in (JWT cookie) as a
 // Registered User, and every service method checks ownership on the server.
@@ -63,9 +64,17 @@ export class ItinerariesController {
     return this.itineraries.update(id, dto, req.user.userId);
   }
 
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete my itinerary; clones made by others are unaffected (ITN-01)' })
-  remove(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
+    @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete my itinerary; clones made by others are unaffected (ITN-01)',
+    description:
+      'Requires confirmed: true in the body to prevent accidental deletion. The frontend will trigger this via a confirmation dialog.',
+  })
+  remove(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
+    @Req() req: any,
+  ) {
     return this.itineraries.remove(id, req.user.userId);
   }
 
@@ -95,11 +104,16 @@ export class ItinerariesController {
     return this.itineraries.updateDay(id, dayId, dto, req.user.userId);
   }
 
-  @Delete(':id/days/:dayId')
-  @ApiOperation({ summary: 'Delete a day; the rest renumber and totals recalculate (ITN-07)' })
+    @Delete(':id/days/:dayId')
+  @ApiOperation({
+    summary: 'Delete a day; the rest renumber and totals recalculate (ITN-07)',
+    description:
+      'Requires confirmed: true in the body to prevent accidental deletion. The frontend will trigger this via a confirmation dialog.',
+  })
   removeDay(
     @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
     @Param('dayId', ParseObjectIdPipe) dayId: Types.ObjectId,
+    @Body() dto: ConfirmDeletionDto,
     @Req() req: any,
   ) {
     return this.itineraries.removeDay(id, dayId, req.user.userId);

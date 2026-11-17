@@ -267,3 +267,9 @@ Related Requirement: GEN-11, FLT-22, HTL-18, PAY-01
 Prompt: Update payments.service.ts so successful PaymentIntent webhooks use bookingTransitionFilter, and ensure the expiry cron jobs use the filter for Pending Payment to Expired. Explain the issue and preserve Farah's shared payment-provider and Stripe integration.
 How used: Traced the webhook and scheduled workers and confirmed the existing booking-provider writes already enforced atomic source-state predicates. Made the shared successful-payment path explicitly generate and pass the pending-state filter through the existing BookingPaymentProvider interface; both providers validate and apply it while preserving two-argument callers, idempotency and inventory transactions. Used the shared expiry predicate for candidate scans as well as the existing atomic expiry writes. Added ten local integration cases for signed concurrent webhooks, invalid source filters and scheduled-worker protection of confirmed/terminal states; exercised actual scheduled entry points for expiry, late success and payment/expiry races. Updated the lifecycle contract documentation. No real Stripe networking or production database data is used by these tests.
 
+Date: 2026-11-17
+Student: Ahmed Salah
+Tool: ChatGPT
+Related Requirement: GEN-03
+Prompt: Help me implement backend confirmation validation for destructive operations across the NestJS application. Ensure that destructive actions require confirmed: true, use reusable DTOs where appropriate, preserve existing functionality, and update Swagger documentation.
+How used: Used ChatGPT to review the existing backend controllers and DTOs, implement shared confirmation validation, update the relevant destructive endpoints, and verify the implementation using the NestJS build command.
