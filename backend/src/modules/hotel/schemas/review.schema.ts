@@ -24,9 +24,10 @@ export class Review {
   })
   rating: number;
 
-  @Prop({ trim: true })
+  // HTL-23: optional, at most 1000 characters
+  @Prop({ trim: true, maxlength: 1000 })
   comment?: string;
-  
+
   // GEN-10: hidden by an admin = visible only to the author and admins
   @Prop({ default: false })
   isHidden: boolean;

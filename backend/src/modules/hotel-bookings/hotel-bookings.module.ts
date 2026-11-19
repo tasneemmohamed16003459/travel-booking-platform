@@ -4,6 +4,8 @@ import { HotelModule } from '../hotel/hotel.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { HotelBookingsController } from './hotel-bookings.controller';
 import { HotelBookingsService } from './hotel-bookings.service';
+import { HotelReviewsController } from './hotel-reviews.controller';
+import { HotelReviewsService } from './hotel-reviews.service';
 import { HotelHoldExpiryService } from './hotel-hold-expiry.service';
 import { HotelRoomsController } from './hotel-rooms.controller';
 import { HotelRoomNight, HotelRoomNightSchema } from './schemas/hotel-room-night.schema';
@@ -15,7 +17,7 @@ import { HotelRoomNight, HotelRoomNightSchema } from './schemas/hotel-room-night
     PaymentsModule,
     MongooseModule.forFeature([{ name: HotelRoomNight.name, schema: HotelRoomNightSchema }]),
   ],
-  controllers: [HotelBookingsController, HotelRoomsController],
-  providers: [HotelBookingsService, HotelHoldExpiryService],
+  controllers: [HotelBookingsController, HotelRoomsController, HotelReviewsController],
+  providers: [HotelBookingsService, HotelHoldExpiryService, HotelReviewsService],
 })
 export class HotelBookingsModule {}
