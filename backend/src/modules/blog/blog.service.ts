@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -411,21 +412,33 @@ async likePost(id: string, userId: string) {
     throw new NotFoundException('Post not found');
   }
 
+  const userObjectId = new Types.ObjectId(userId);
+
   const post = await this.postModel.findOneAndUpdate(
     {
       _id: id,
       status: PostStatus.PUBLISHED,
+      likes: { $ne: userObjectId },
     },
     {
       $addToSet: {
-        likes: new Types.ObjectId(userId),
+        likes: userObjectId,
       },
     },
     { new: true },
   ).exec();
 
   if (!post) {
-    throw new NotFoundException('Post not found');
+    const existingPost = await this.postModel.exists({
+      _id: id,
+      status: PostStatus.PUBLISHED,
+    });
+
+    if (!existingPost) {
+      throw new NotFoundException('Post not found');
+    }
+
+    throw new ConflictException('You have already liked this post');
   }
 
   return {

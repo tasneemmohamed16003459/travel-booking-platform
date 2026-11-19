@@ -4,6 +4,12 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
-    "assets": [{ "include": "modules/flight-bookings/assets/**/*", "outDir": "dist/src" }]
+    "assets": [
+      {
+        "include": "modules/flight-bookings/assets/**/*",
+        "outDir": "dist"
+      }
+    ],
+    "watchAssets": true
   }
 }
