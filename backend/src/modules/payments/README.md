@@ -5,7 +5,7 @@ Shared by hotel and flight bookings. It talks to Stripe in **test mode only** an
 ## Settings in `backend/.env`
 
 ```env
-STRIPE_SECRET_KEY=sk_test_...          # must start with sk_test_
+STRIPE_SECRET_KEY=sk_test_...          # any Stripe test key (sk_test_/rk_test_); live keys are refused
 STRIPE_WEBHOOK_SECRET=whsec_...        # only needed for the webhook
 ```
 
