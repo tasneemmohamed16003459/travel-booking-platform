@@ -34,12 +34,6 @@ const recipientId = new Types.ObjectId(userId);
       this.notificationModel.countDocuments({ recipient: recipientId }),
     ]);
 
-    console.log('NOTIFICATION DEBUG:', {
-  userId,
-  collection: this.notificationModel.collection.name,
-  database: this.notificationModel.db.name,
-});
-
     return {
       notifications,
       pagination: {
