@@ -312,3 +312,10 @@ Tool: ChatGPT
 Related Requirement: GEN-10
 Prompt: Help me implement hidden posts functionality, ensuring hidden posts are excluded from public browsing and searching.
 How used: Used ChatGPT to assist with implementing and testing the hidden posts functionality, including filtering hidden posts from public results.
+
+Date: 2026-11-20
+Student: Tasneem (Team Lead)
+Tool: Deepseek
+Related Requirement: ACC-17
+Prompt: Help me figure out why flight bookings are missing from the Admin Dashboard (GET /api/admin/bookings). The hotel bookings show up, and the test flight booking is confirmed in the DB, but it doesn't appear in the admin list. I provided the admin.module.ts, booking-directory.module.ts, and flight-booking.source.ts files. How do I fix it?
+How used: Analyzed the BookingDirectoryModule and found that it only registered HotelBookingSource. Added FlightBookingSchema and FlightBookingSource to the MongooseModule.forFeature and providers arrays in booking-directory.module.ts. This allows the AdminModule to fetch both flight and hotel bookings without causing circular dependencies. Verified by hitting GET /api/admin/bookings as Admin and confirming the FB-... reference appears.

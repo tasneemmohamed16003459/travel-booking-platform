@@ -19,7 +19,6 @@ import { PaymentsModule } from '../payments/payments.module';
 import { ReferenceModule } from '../reference/reference.module';
 import { FlightBookingsController } from './flight-bookings.controller';
 import { FlightBookingsService } from './flight-bookings.service';
-import { FlightBookingSource } from './flight-booking.source';
 import { FlightTicketService } from './flight-ticket.service';
 
 @Module({
@@ -36,7 +35,7 @@ import { FlightTicketService } from './flight-ticket.service';
     BookingDirectoryModule,
   ],
   controllers: [FlightBookingsController],
-  providers: [FlightBookingsService, FlightBookingSource, FlightTicketService],
+  providers: [FlightBookingsService, FlightTicketService],
   exports: [FlightBookingsService],
 })
 export class FlightBookingsModule {}

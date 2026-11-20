@@ -6,7 +6,7 @@ import {
   BookingListFilter,
   BookingSource,
   DirectoryBooking,
-} from '../booking-directory/booking-directory';
+} from './booking-directory';
 import {
   FlightBooking,
   FlightBookingStatus,
@@ -20,11 +20,16 @@ export class FlightBookingSource implements BookingSource, OnModuleInit {
     private readonly model: Model<FlightBooking>,
     private readonly directory: BookingDirectory,
   ) {}
+
   onModuleInit() {
+    console.log('DEBUG: FlightBookingSource registered in BookingDirectory');
     this.directory.register(BookingType.FLIGHT, this);
   }
 
   async list(filter: BookingListFilter, skip: number, limit: number) {
+    // DEBUG LOG 1: Check if the source is being called
+    console.log('DEBUG: FlightBookingSource.list called with filter:', filter);
+
     const query: Record<string, unknown> = {
       ...(filter.status ? { status: filter.status } : {}),
       ...(filter.from || filter.to
@@ -36,6 +41,10 @@ export class FlightBookingSource implements BookingSource, OnModuleInit {
           }
         : {}),
     };
+
+    // DEBUG LOG 2: Check the exact Mongoose query
+    console.log('DEBUG: Mongoose query being executed:', query);
+    
     const [bookings, total] = await Promise.all([
       this.model
         .find(query)
@@ -46,6 +55,10 @@ export class FlightBookingSource implements BookingSource, OnModuleInit {
         .lean(),
       this.model.countDocuments(query),
     ]);
+
+    // DEBUG LOG 3: Check how many results were found
+    console.log(`DEBUG: Found ${bookings.length} flight bookings in database.`);
+
     const items: DirectoryBooking[] = bookings.map((booking) => ({
       type: BookingType.FLIGHT,
       bookingId: booking._id.toString(),
@@ -63,6 +76,7 @@ export class FlightBookingSource implements BookingSource, OnModuleInit {
         passengers: booking.passengers.length,
       },
     }));
+    
     return { items, total };
   }
 
