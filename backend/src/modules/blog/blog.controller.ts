@@ -9,6 +9,10 @@ import {
   Post,
   Req,
   UseGuards,
+  ExecutionContext,
+  UploadedFile,
+  UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
@@ -17,17 +21,32 @@ import { BrowsePostsDto } from './dto/browse-posts.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
-import {
-  UploadedFile,
-  UseInterceptors,
-  BadRequestException,
-} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiConsumes, ApiBody } from '@nestjs/swagger';
 import { blogUploadConfig } from './blog-upload.config';
 import { CreatePostDto } from './dto/create-post.dto';
 import { AttachItineraryDto } from './dto/attach-itinerary.dto';
 import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
+
+class OptionalJwtAuthGuard extends AuthGuard('jwt') {
+  handleRequest(
+    err: any,
+    user: any,
+    info: any,
+    context: ExecutionContext,
+    status?: any,
+  ) {
+    const request = context.switchToHttp().getRequest();
+
+    // Allow visitors who have no login cookie
+    if (!request.cookies?.access_token) {
+      return null;
+    }
+
+    // Validate the token normally if a cookie exists
+    return super.handleRequest(err, user, info, context, status);
+  }
+}
 
 @ApiTags('Blog')
 @Controller('api/posts')
@@ -64,11 +83,20 @@ async getMyPosts(
 }
 
   // BLG-02: View a single published post
-  @Get(':id')
-  @ApiOperation({ summary: 'View a published blog post' })
-  async getPostById(@Param('id') id: string) {
-    return this.blogService.getPostById(id);
-  }
+  // GEN-10: View a published post
+@Get(':id')
+@UseGuards(OptionalJwtAuthGuard)
+@ApiOperation({ summary: 'View a published blog post' })
+async getPostById(
+  @Param('id') id: string,
+  @Req() req: any,
+) {
+  return this.blogService.getPostById(
+    id,
+    req.user?.userId,
+    req.user?.role,
+  );
+}
 
   // BLG-04: Edit my own post
 @Patch(':id')
