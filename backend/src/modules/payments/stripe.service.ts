@@ -1,6 +1,12 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import Stripe from 'stripe';
 
+// Section 6.4: Stripe test mode only. Any test key type is allowed (secret sk_test_, restricted
+// rk_test_, ...), and anything that looks like a live key is always refused.
+export function isStripeTestKey(key: string): boolean {
+  return key.includes('_test_') && !key.includes('_live_');
+}
+
 @Injectable()
 export class StripeService {
   private client?: Stripe;
@@ -10,10 +16,9 @@ export class StripeService {
     if (this.client) return this.client;
 
     const key = process.env.STRIPE_SECRET_KEY ?? '';
-    // Section 6.4: Stripe test mode only, so a live key is refused
-    if (!key.startsWith('sk_test_')) {
+    if (!isStripeTestKey(key)) {
       throw new ServiceUnavailableException(
-        'Payments are not configured: STRIPE_SECRET_KEY must be a Stripe test-mode key (sk_test_...)',
+        'Payments are not configured: STRIPE_SECRET_KEY must be a Stripe test-mode key (containing "_test_")',
       );
     }
     this.client = new Stripe(key);

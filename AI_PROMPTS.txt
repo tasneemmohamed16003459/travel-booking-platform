@@ -291,3 +291,10 @@ tech stack, prerequisites, setup, environment variables, seeding, running,
 Stripe test-mode setup (webhook forwarding + test cards + flight/hotel E2E
 flow), Swagger API overview organized by tag, mandatory requirements
 coverage, project structure, testing, Git workflow, AI usage, known limitations, team contributions, and license.
+
+Date: 2026-11-19
+Student: Farah
+Tool: Claude Code
+Related Requirement: PAY-01, PAY-03, PAY-04, HTL-16, HTL-18
+Prompt: Verify the Milestone 1 Stripe and hotel booking checklist against the shared backend now that we have a Stripe test key: allow any Stripe test key (not only sk_test_) while still refusing live keys; confirm USD is used for every hotel booking, payment and refund and that a currency mismatch is rejected; book 2+ rooms of a TEST hotel in one booking, check the 10-minute hold, a simultaneous-booking race (one 201, one 409) and that an expired hold releases all rooms together; pay with pm_card_visa and pm_card_visa_chargeDeclined and retry; cancel a confirmed booking and verify the real Stripe refund. Use only TEST-labelled data and fix anything that fails.
+How used: Changed the Stripe key check to accept any key containing "_test_" and refuse any key containing "_live_", with a unit test. Ran the full flow through the API on TEST data: a two-room booking held 4 room-nights for exactly 10 minutes; 3 out of 3 concurrent booking races gave one 201 and one 409; a backdated hold was expired by the 30-second sweep and both rooms were released together and could be rebooked. Payment before accepting policies was refused; a booking switched to EUR was refused before any PaymentIntent was created; the declined card left the payment Failed and the booking Pending Payment; retrying with pm_card_visa succeeded in usd and confirmed the booking. Cancelling 4 days before check-in created a real 50% Stripe refund (201.00 USD), stored the Refund record and showed it on GET /api/refunds/:id and the booking. No other code changes were needed. I reviewed the change and the test results myself.
