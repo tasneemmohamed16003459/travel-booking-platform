@@ -107,8 +107,9 @@ async createPost(userId: string, dto: CreatePostDto) {
   // BLG-02: Browse published posts
   async browsePosts(query: BrowsePostsDto) {
   const filter: any = {
-    status: PostStatus.PUBLISHED,
-  };
+  status: PostStatus.PUBLISHED,
+  isHidden: { $ne: true },
+};
 
   if (query.tag) {
     filter.tags = query.tag;
@@ -349,37 +350,51 @@ async attachItinerary(
 }
 
   // BLG-02: View a single published post
-  async getPostById(id: string) {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new NotFoundException('Post not found');
-    }
-
-    const post = await this.postModel
-      .findOne({
-        _id: id,
-        status: PostStatus.PUBLISHED,
-      })
-      .populate('author', 'name')
-      .lean()
-      .exec();
-
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
-
-    const comments = await this.commentModel
-      .find({ post: post._id })
-      .populate('author', 'name')
-      .sort({ createdAt: 1 })
-      .lean()
-      .exec();
-
-    return {
-  ...post,
-  likesCount: post.likes?.length ?? 0,
-  comments,
-};
+  // GEN-10: View a published post
+async getPostById(
+  id: string,
+  userId?: string,
+  userRole?: string,
+) {
+  if (!Types.ObjectId.isValid(id)) {
+    throw new NotFoundException('Post not found');
   }
+
+  const post = await this.postModel
+    .findOne({
+      _id: id,
+      status: PostStatus.PUBLISHED,
+    })
+    .exec();
+
+  if (!post) {
+    throw new NotFoundException('Post not found');
+  }
+
+  // GEN-10: Hidden posts are visible only to their author and admins
+  if (
+    post.isHidden === true &&
+    post.author.toString() !== userId &&
+    userRole !== 'Admin'
+  ) {
+    throw new NotFoundException('Post not found');
+  }
+
+  await post.populate('author', 'name');
+
+  const comments = await this.commentModel
+    .find({ post: post._id })
+    .populate('author', 'name')
+    .sort({ createdAt: 1 })
+    .lean()
+    .exec();
+
+  return {
+    ...post.toObject(),
+    likesCount: post.likes?.length ?? 0,
+    comments,
+  };
+}
 
   // BLG-04: Delete my own post
 async deletePost(id: string, userId: string) {

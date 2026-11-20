@@ -305,3 +305,10 @@ Tool: Claude Code
 Related Requirement: HTL-23, HTL-17, GEN-11, GEN-03
 Prompt: Check whether hotel reviews exist (POST /api/hotel-bookings/:id/review, PATCH/DELETE /api/reviews/:id). If not, implement them on feature/HTL-23-hotel-reviews following the exact HTL-23 rules (Completed reservations only, one 1-5 rating with an optional review of at most 1000 characters per reservation regardless of rooms, edit/delete own review, average rating recalculated), reusing Layla's Review schema and the existing controller/DTO/guard/filter style, then test it on a TEST booking moved to a past check-out date.
 How used: Confirmed only the Review schema existed. Added HotelReviewsController and HotelReviewsService in the hotel-bookings module with class-validator DTOs (integer rating 1-5, comment max 1000), AuthGuard('jwt'), MongooseExceptionFilter and ConfirmDeletionDto for delete. Reviews are allowed only for the owner's Completed booking (finished stays are completed first), one per booking via a check plus the existing unique index, and edit/delete is limited to the author (404 otherwise). Added maxlength 1000 to the schema's comment. The hotel's average rating needed no new code because HotelService already calculates it from reviews on every read. Added 9 unit tests. Live test on TEST data: Confirmed and Cancelled bookings were refused (409); after moving check-out to yesterday the sweep marked the booking Completed; rating 6, rating 4.5, a 1001-character comment and another user were refused; the review was created, a duplicate was refused, edit changed the hotel average from 4 to 2, and delete required confirmed: true and removed it from the average. I reviewed the code and results myself.
+
+Date: 2026-11-20
+Student: Ahmed Salah
+Tool: ChatGPT
+Related Requirement: GEN-10
+Prompt: Help me implement hidden posts functionality, ensuring hidden posts are excluded from public browsing and searching.
+How used: Used ChatGPT to assist with implementing and testing the hidden posts functionality, including filtering hidden posts from public results.
