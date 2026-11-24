@@ -1,18 +1,18 @@
 export type UserRole =
-  | 'User'
+  | 'Registered User'
   | 'Admin'
   | 'Airline Moderator'
   | 'Hotel Moderator';
 
-export interface CurrentUser {
-  _id: string;
-  name: string;
-  email: string;
-  phone?: string;
-  preferredCurrency: string;
-  role: UserRole;
-  providerType?: 'hotel' | 'airline';
-  providerId?: string;
-  mustChangePassword?: boolean;
-  createdAt: string;
+  export interface AuthMeResponse {
+  user: {
+    userId: string;
+    email: string;
+    role: UserRole;
+  };
 }
+
+export interface CurrentUser {
+  id: string;
+  email: string;
+  role: UserRole; }
