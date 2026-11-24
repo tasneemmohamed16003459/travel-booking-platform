@@ -1,0 +1,45 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Navbar } from '@/components/ui/Navbar';
+import { Sidebar } from '@/components/ui/Sidebar';
+import { useAuth } from '@/hooks/useAuth';
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const state = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (state.status === 'guest') {
+      router.replace('/login');
+    } else if (
+      state.status === 'authenticated' &&
+      state.user.role !== 'Admin'
+    ) {
+      router.replace('/');
+    }
+  }, [state, router]);
+
+  if (state.status !== 'authenticated' || state.user.role !== 'Admin') {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-text-muted">
+        Checking access…
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Navbar />
+      <div className="container-page flex gap-6 py-8">
+        <Sidebar role={state.user.role} />
+        <main className="flex-1">{children}</main>
+      </div>
+    </>
+  );
+}
