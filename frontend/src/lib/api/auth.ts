@@ -14,4 +14,11 @@ export const authApi = {
   }) => api.post<{ message: string }>('/api/auth/register', payload),
   changePassword: (payload: { currentPassword: string; newPassword: string }) =>
     api.patch<{ message: string }>('/api/auth/change-password', payload),
+  updateProfile: (payload: {
+    name?: string;
+    phone?: string;
+    preferredCurrency?: string;
+  }) => api.patch<CurrentUser>('/api/users/me', payload),
+  deactivateAccount: () =>
+    api.delete<{ message: string }>('/api/users/me'),
 };
