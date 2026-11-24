@@ -8,9 +8,10 @@ import { useAuth } from '@/hooks/useAuth';
 
 export default function HomePage() {
   const state = useAuth();
+  
   const greeting =
-    state.status === 'authenticated'
-      ? `Welcome back, ${state.user.name.split(' ')[0]}!`
+    state.status === 'authenticated' && state.user.email
+      ? `Welcome back, ${state.user.email.split('@')[0]}!`
       : null;
 
   return (

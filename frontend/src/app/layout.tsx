@@ -10,7 +10,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Travelio — Plan, Book, Explore',
+ title: 'Travel Booking — Plan, Book, Explore',
   description:
     'Plan your trip, book flights and hotels, build day-by-day itineraries, and share your travel stories.',
 };

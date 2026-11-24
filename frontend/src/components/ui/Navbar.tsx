@@ -33,7 +33,7 @@ export function Navbar() {
       <div className="container-page flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <Plane className="h-5 w-5 text-primary-500" />
-          <span className="text-lg font-semibold text-text">Travelio</span>
+          <span className="text-lg font-semibold text-text">Travel Booking</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
@@ -50,7 +50,7 @@ export function Navbar() {
                 onClick={() => setMenuOpen((v) => !v)}
                 className="flex items-center gap-1.5 rounded px-2 py-1.5 text-sm text-text hover:bg-primary-50"
               >
-                <span className="font-medium">{user.name.split(' ')[0]}</span>
+                <span className="font-medium">{user.email.split('@')[0]}</span>
                 <ChevronDown className="h-4 w-4 text-text-muted" />
               </button>
               {menuOpen && (

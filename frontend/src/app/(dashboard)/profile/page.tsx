@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { authApi } from '@/lib/api/auth';
-import { ApiError } from '@/lib/api/client';
+import { api, ApiError } from '@/lib/api/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -21,39 +21,52 @@ export default function ProfilePage() {
   const router = useRouter();
   const { show } = useToast();
 
+  const [isFetchingDetails, setIsFetchingDetails] = useState(true);
   const [profile, setProfile] = useState({
     name: '',
     phone: '',
     preferredCurrency: 'USD',
   });
-  const [profileErrors, setProfileErrors] = useState<Record<string, string>>(
-    {},
-  );
+  const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
   const [savingProfile, setSavingProfile] = useState(false);
 
   const [password, setPassword] = useState({
     currentPassword: '',
     newPassword: '',
   });
-  const [passwordErrors, setPasswordErrors] = useState<
-    Record<string, string>
-  >({});
+  const [passwordErrors, setPasswordErrors] = useState<Record<string, string>>({});
   const [savingPassword, setSavingPassword] = useState(false);
 
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [deactivating, setDeactivating] = useState(false);
 
+  // Fetch full profile details from the backend using /api/users/me
   useEffect(() => {
-    if (state.status === 'authenticated') {
-      setProfile({
-        name: state.user.name,
-        phone: state.user.phone ?? '',
-        preferredCurrency: state.user.preferredCurrency ?? 'USD',
-      });
-    }
-  }, [state]);
+    if (state.status !== 'authenticated') return;
 
-  if (state.status === 'loading') {
+    let cancelled = false;
+    setIsFetchingDetails(true);
+    
+    api.get<any>('/api/users/me')
+      .then((data) => {
+        if (cancelled) return;
+        setProfile({
+          name: data.name ?? '',
+          phone: data.phone ?? '',
+          preferredCurrency: data.preferredCurrency ?? 'USD',
+        });
+      })
+      .catch((err) => {
+        show('error', 'Could not load profile details.');
+      })
+      .finally(() => {
+        if (!cancelled) setIsFetchingDetails(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [state.status, show]);
+
+  if (state.status === 'loading' || isFetchingDetails) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-8 w-1/3" />
