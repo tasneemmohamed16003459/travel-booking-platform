@@ -1,12 +1,26 @@
+'use client';
+
 import Link from 'next/link';
 import { Plane, Hotel, Map, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function HomePage() {
+  const state = useAuth();
+  const greeting =
+    state.status === 'authenticated'
+      ? `Welcome back, ${state.user.name.split(' ')[0]}!`
+      : null;
+
   return (
     <main className="min-h-screen">
       <section className="container-page py-20 text-center">
+        {greeting && (
+          <p className="mb-3 text-sm font-medium text-primary-600">
+            {greeting}
+          </p>
+        )}
         <h1 className="mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-text md:text-5xl">
           Plan, book, and share your next trip
         </h1>
@@ -43,7 +57,9 @@ export default function HomePage() {
         </Card>
         <Card>
           <Map className="mb-3 h-6 w-6 text-primary-500" />
-          <h3 className="mb-1 text-base font-semibold text-text">Itineraries</h3>
+          <h3 className="mb-1 text-base font-semibold text-text">
+            Itineraries
+          </h3>
           <p className="text-sm text-text-muted">
             Day-by-day plans with live budget conversion.
           </p>
