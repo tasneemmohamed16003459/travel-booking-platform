@@ -335,3 +335,23 @@ Prompt:Continue Phase 1 (my slice) of the Next.js Milestone 2 frontend: build th
 How used: Added ProtectedRoute component (role-aware guard using useAuth). Extended authApi with updateProfile, deactivateAccount, and changePassword. Added lib/validation.ts with shared password/email/name validators matching ACC-01 rules. Built register page with inline errors, consent check, and 409 duplicate-email handling. Built login page with Suspense-wrapped form, role-based redirect via homeForRole, generic 401 message (ACC-04), suspended-account 403 message (ACC-16), and ?next= return-to-action (ACC-10). Built profile page with three cards (account info, edit profile, change password) plus a danger-zone deactivation card gated by a Modal (GEN-03). Wired logout into the Navbar dropdown. Added useSessionExpiry hook to detect cookie expiry and redirect to /login?expired=1 with a toast. Verified the full smoke-test matrix against the live backend (register, duplicate email, wrong password, login-as-admin routing, profile update, password change, deactivation block, logout, unauthenticated redirect with return-to-action).
 
 
+Date: 2026-11-27
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-13, ACC-14, ACC-15, ACC-16, ACC-07a, GEN-03, GEN-07 (Milestone 2 – Admin Dashboard)
+
+Prompt:
+Asked for a step-by-step guide to build the admin dashboard pages in Next.js using the
+team's design system (src/components/ui) and API client: accounts list, account details,
+providers and audit logs, plus explanations of each part of the code.
+
+How used:
+Added two read-only admin endpoints the pages needed (GET /api/admin/accounts/:id and
+GET /api/admin/providers). Built lib/api/admin.ts and types/admin.ts following the team's
+auth.ts pattern. Built /admin/accounts (search, role/status filters, pagination), the
+Create Moderator modal (validation with the team's validators, provider picker,
+one-time temporary password), /admin/accounts/[id] (suspend/reactivate and password
+reset behind confirmation modals that send confirmed: true), /admin/providers
+(hotel/airline tabs, deactivate/reactivate) and /admin/audit-logs (action and date
+filters). Fixed the shared Sidebar so only the most specific link is highlighted and
+added the Providers link. Tested every page in the browser as admin.
