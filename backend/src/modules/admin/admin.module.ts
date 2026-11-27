@@ -9,6 +9,8 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { ReportsModule } from '../reports/reports.module';
 import { UsersModule } from '../users/users.module';
 import { AdminBookingsController } from './admin-bookings.controller';
+import { AdminDirectoryController } from './admin-directory.controller';
+import { AdminDirectoryService } from './admin-directory.service';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { AuditLogService } from './audit-log.service';
@@ -31,8 +33,8 @@ import { AuditLog, AuditLogSchema } from './schemas/audit-log.schema';
     ItinerariesModule, // GEN-10: Itinerary model (Review comes from HotelModule)
     BookingDirectoryModule, // ACC-17: flight and hotel bookings
   ],
-  controllers: [AdminController, ModerationController, AdminBookingsController],
-  providers: [AdminService, AuditLogService, ModerationService],
+  controllers: [AdminController, ModerationController, AdminBookingsController, AdminDirectoryController],
+  providers: [AdminService, AuditLogService, ModerationService,AdminDirectoryService],
   exports: [AuditLogService],
 })
 export class AdminModule {}

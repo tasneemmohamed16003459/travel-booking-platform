@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard,
+    LayoutDashboard,
   Users,
+  Building2,
   Plane,
   Hotel,
   FileText,
@@ -24,6 +25,7 @@ interface Item {
 const adminItems: Item[] = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/accounts', label: 'Accounts', icon: Users },
+    { href: '/admin/providers', label: 'Providers', icon: Building2 },
   { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
   { href: '/admin/reports', label: 'Reports', icon: Flag },
   { href: '/admin/audit-logs', label: 'Audit logs', icon: FileText },
@@ -59,14 +61,16 @@ export function Sidebar({ role }: { role: UserRole }) {
         : role === 'Hotel Moderator'
           ? hotelModItems
           : travelerItems;
-
+  // The most specific link that matches the current page is the active one,
+  // so /admin/audit-logs highlights "Audit logs" and not also "Overview" (/admin)
+  const activeHref = items
+    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <aside className="w-64 shrink-0 border-r border-border-subtle bg-surface">
       <nav className="flex flex-col gap-1 p-4">
         {items.map((item) => {
-          const active =
-            pathname === item.href ||
-            (item.href !== '/' && pathname.startsWith(item.href));
+                    const active = item.href === activeHref;
           const Icon = item.icon;
           return (
             <Link
