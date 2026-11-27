@@ -223,6 +223,12 @@ async removePostImage(
   @Body() dto: ConfirmDeletionDto,
   @Req() req: any,
 ) {
+  if (!dto?.confirmed) {
+    throw new BadRequestException(
+      'Please confirm image deletion.',
+    );
+  }
+
   return this.blogService.removePostImage(
     id,
     imageId,
