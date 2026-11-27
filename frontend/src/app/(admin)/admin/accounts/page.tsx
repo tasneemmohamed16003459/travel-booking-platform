@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, Users } from 'lucide-react';
+import { Search, UserPlus, Users } from 'lucide-react';
+import { CreateModeratorModal } from '@/components/admin/CreateModeratorModal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -36,6 +37,9 @@ export default function AdminAccountsPage() {
   const [role, setRole] = useState<UserRole | ''>('');
   const [status, setStatus] = useState<AccountStatus | ''>('');
   const [page, setPage] = useState(1);
+    // Bumped after a change (e.g. a new moderator) to fetch the list again
+  const [refresh, setRefresh] = useState(0);
+  const [createOpen, setCreateOpen] = useState(false);
 
   // The last answer from the backend, labelled with the filters it was for
   const [result, setResult] = useState<{
@@ -45,8 +49,7 @@ export default function AdminAccountsPage() {
   } | null>(null);
 
   // One label for the current filters; when it changes, the list must be fetched again
-  const key = `${page}|${search}|${role}|${status}`;
-
+  const key = `${page}|${search}|${role}|${status}|${refresh}`;
   useEffect(() => {
     // If the filters change before this answer arrives, the old answer is ignored
     let cancelled = false;
@@ -66,7 +69,7 @@ export default function AdminAccountsPage() {
     return () => {
       cancelled = true;
     };
-  }, [key, page, search, role, status]);
+    }, [key, page, search, role, status, refresh]);
 
   // Still waiting for the answer to the current filters?
   const loading = result?.key !== key;
@@ -87,10 +90,20 @@ export default function AdminAccountsPage() {
         <div>
           <h1 className="text-2xl font-semibold text-text">Accounts</h1>
           <p className="text-sm text-text-muted">
-            Every user, moderator and admin on the platform.
+                       Every user, moderator and admin on the platform.
           </p>
         </div>
+        <Button onClick={() => setCreateOpen(true)}>
+          <UserPlus className="h-4 w-4" />
+          Create moderator
+        </Button>
       </div>
+
+      <CreateModeratorModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreated={() => setRefresh((n) => n + 1)}
+      />
 
       {/* Filters */}
       <Card>
