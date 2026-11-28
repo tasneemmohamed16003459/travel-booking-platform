@@ -4,8 +4,8 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { flightsApi } from '@/lib/api/flights';
-import type { FlightDetails } from '@/types/flights';
+import { flightsApi } from '@/lib/api/booking-flights';
+import type { FlightDetails } from '@/types/booking-flights';
 
 const fmt = (iso: string) => iso.slice(0, 16).replace('T', ' ');
 const label = (c: string) => c.replace('_', ' ');

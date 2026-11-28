@@ -6,9 +6,9 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { flightsApi } from '@/lib/api/flights';
+import { flightsApi } from '@/lib/api/booking-flights';
 import { useBooking } from '@/components/booking/BookingContext';
-import type { FlightDetails } from '@/types/flights';
+import type { FlightDetails } from '@/types/booking-flights';
 import type { PassengerInput, PassengerType } from '@/types/flight-bookings';
 
 function ageOn(dob: string, onDate: string) {

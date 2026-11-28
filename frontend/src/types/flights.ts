@@ -1,43 +1,52 @@
-export type CabinClass = 'economy' | 'premium_economy' | 'business' | 'first';
-
-export interface AirportInfo {
-  iataCode: string;
-  name: string;
-  timezone: string;
-}
-
 export interface FlightCabin {
-  _id: string;
-  cabinClass: CabinClass;
-  totalSeats: number;
-  availableSeats: number;
-  adultPrice: number;
-  childPrice?: number;
-  infantPrice?: number;
-  baggageAllowance: { bags: number; maxWeightKg: number };
+  _id?: string;
+  cabinClass: string;
+  totalSeats?: number;
+  availableSeats?: number;
+  adultPrice?: number;
+  price?: number;
+  totalPrice?: number;
 }
 
-export interface FlightDetails {
+export interface FlightAirport {
+  iataCode?: string;
+  name?: string;
+  timezone?: string;
+}
+
+export interface FlightItem {
   _id: string;
   flightNumber: string;
-  status: string;
-    airline: {
-    _id: string;
-    name: string;
-    iataCode: string;
-    baggagePolicy?: {
-      freeCheckedPieces: number;
-      freeCheckedMaxKg: number;
-      extraBagFee: number;
-      maxExtraBags: number;
-      overweightFeePerKg: number;
+  status?: string;
+  airline?: {
+    name?: string;
+    iataCode?: string;
+    baggagePolicy?: Record<string, number>;
+    cancellationPolicy?: {
+      nonRefundable?: boolean;
+      tiers?: { daysBeforeDeparture: number; refundPercent: number }[];
     };
   };
-  origin: AirportInfo;
-  destination: AirportInfo;
-  departureLocal: string;
-  arrivalLocal: string;
-  durationMinutes: number;
-  currency: string;
-  cabins: FlightCabin[];
+  origin?: FlightAirport | string;
+  destination?: FlightAirport | string;
+  originIata?: string;
+  destinationIata?: string;
+  departureLocal?: string;
+  arrivalLocal?: string;
+  durationMinutes?: number;
+  duration?: number;
+  cabins?: FlightCabin[];
+}
+
+export interface FlightList {
+  items: FlightItem[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface FlightSearchResult {
+  outbound: FlightList;
+  inbound?: FlightList;
+  message?: string;
 }
