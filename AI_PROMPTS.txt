@@ -362,3 +362,13 @@ Tool: ChatGPT
 Related Requirement: BLG-01, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG-08, BLG-09, BLG-10  
 Prompt: Asked ChatGPT for assistance implementing, reviewing, and troubleshooting Public Blog frontend and backend functionality, including post management, comments, likes, tags, search, sorting, and image management.  
 How used: Used ChatGPT to understand requirements, review implementation approaches, troubleshoot issues, and guide frontend/backend development and testing. The implementation and testing were performed and verified within the project.
+
+
+Date: 2026-11-28
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17 (frontend)
+Prompt:
+Build the flight search page (one-way and round-trip, filters, sorting, pagination) and the flight details page with cabins, baggage and cancellation policy, using the team's UI components and API client.
+How the output was used:
+Used the generated pages, types and helpers after reviewing them, and verified them in the browser against the local backend with a test airline, flight and cabins.
