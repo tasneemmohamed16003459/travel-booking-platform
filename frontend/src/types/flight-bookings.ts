@@ -45,7 +45,7 @@ export interface FlightBooking extends BookingSummary {
   policiesAcceptedAt: string | null;
   createdAt: string;
   departureTime: string;
-  refund?: { _id: string; amount: number; status: string } | null;
+  refund?: { _id: string; amount: number; percentage: number; status: string; reason?: string } | null;
   payments?: { _id: string; status: string }[];
 }
 
@@ -88,4 +88,27 @@ export interface BookingPoliciesResponse {
     cancellationRule: string;
     holdExpiresAt: string;
   };
+}
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface BookingList {
+  upcoming: Paginated<FlightBooking>;
+  past: Paginated<FlightBooking>;
+  cancelled: Paginated<FlightBooking>;
+  expired: Paginated<FlightBooking>;
+}
+
+export interface CancellationPreview {
+  bookingId: string;
+  bookingReference: string;
+  refundPercentage: number;
+  refundAmount: number;
+  currency: string;
+  message: string;
 }
