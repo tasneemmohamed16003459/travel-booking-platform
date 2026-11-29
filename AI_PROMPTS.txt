@@ -372,3 +372,44 @@ Prompt:
 Build the flight search page (one-way and round-trip, filters, sorting, pagination) and the flight details page with cabins, baggage and cancellation policy, using the team's UI components and API client.
 How the output was used:
 Used the generated pages, types and helpers after reviewing them, and verified them in the browser against the local backend with a test airline, flight and cabins.
+
+
+Date: 2026-11-28
+Student: YOUR NAME
+Tool: Claude
+Related Requirement: FLT-19, FLT-21, FLT-22
+Prompt:
+Guide me step by step to build the Next.js flight booking flow (cabin, passengers, summary, hold) on top of my existing NestJS endpoints.
+How the output was used:
+Used the suggested page structure and wrote the pages; fixed the summary page after finding the backend quote returns UTC times, and now format them in the airport time zone.
+
+
+Date: 2026-11-28
+Student: YOUR NAME
+Tool: Claude
+Related Requirement: PAY-01, PAY-02, FLT-23
+Prompt:
+How do I integrate Stripe Elements with my payments endpoints and show a 10-minute hold countdown?
+How the output was used:
+Used the clientSecret flow (POST /payments, confirmCardPayment, poll GET /payments/:id) and a countdown hook; replaced an expired publishable key and tested success and declined cards.
+
+
+Date: 2026-11-29
+Student: YOUR NAME
+Tool: Claude
+Related Requirement: FLT-25, FLT-26
+Prompt:
+Build the bookings list with upcoming/past/cancelled tabs and a cancel flow with a refund preview.
+How the output was used:
+Used the list and details pages; tested cancel and refund with Stripe test payments.
+
+
+
+Date: 2026-11-29
+Student: YOUR NAME
+Tool: Claude
+Related Requirement: Git workflow
+Prompt:
+Help me resolve add/add merge conflicts in flights.ts and types/flights.ts after merging develop.
+How the output was used:
+Kept the search files from develop and moved my booking types and API helper into booking-flights files.

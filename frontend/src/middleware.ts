@@ -2,16 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 /**
  * Route protection by role (ACC-11).
- * This is a client-fetch-agnostic guard: it only checks that the user
- * has an access_token cookie before allowing access to protected routes.
- * The actual role check happens in the layouts (via useAuth) because the
- * cookie is httpOnly and cannot be parsed here.
- *
- * Why? The access_token is httpOnly (ACC-19) — middleware cannot read the
- * user's role from it without verifying the JWT, which is slow and not
- * appropriate for edge middleware. So:
- *   - Middleware blocks UNAUTHENTICATED users from protected routes.
- *   - Layouts block WRONG-ROLE users from role-specific routes.
+ * Middleware blocks UNAUTHENTICATED users from protected routes; the layouts
+ * block WRONG-ROLE users, because the httpOnly cookie cannot be read here.
  */
 
 const PROTECTED_PREFIXES = [
@@ -22,6 +14,9 @@ const PROTECTED_PREFIXES = [
   '/admin',
   '/moderator',
 ];
+
+// Booking flow pages: /flights/<id>/book/...  (the public /flights/search stays open)
+const PROTECTED_PATTERNS = [/^\/flights\/[^/]+\/book/];
 
 const AUTH_ROUTES = ['/login', '/register'];
 
@@ -35,9 +30,9 @@ export function middleware(req: NextRequest) {
   }
 
   // Redirect guests away from protected pages
-  const isProtected = PROTECTED_PREFIXES.some((p) =>
-    pathname.startsWith(p),
-  );
+  const isProtected =
+    PROTECTED_PREFIXES.some((p) => pathname.startsWith(p)) ||
+    PROTECTED_PATTERNS.some((re) => re.test(pathname));
   if (!hasToken && isProtected) {
     const url = new URL('/login', req.url);
     url.searchParams.set('next', pathname);
