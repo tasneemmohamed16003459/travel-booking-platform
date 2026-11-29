@@ -1,3 +1,435 @@
+'use client';
+
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { BedDouble, Hotel, MapPin, Search, Star } from 'lucide-react';
+
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Pagination } from '@/components/ui/Pagination';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { SkeletonCard } from '@/components/ui/Skeleton';
+import { hotelsApi } from '@/lib/api/hotels';
+import {
+  HOTEL_CITIES,
+  MAX_ROOMS_PER_BOOKING,
+  cityLabel,
+  money,
+  nightsBetween,
+  photoUrl,
+  ratingText,
+  stars,
+  todayIso,
+} from '@/lib/hotelFormat';
+import type {
+  HotelSearchItem,
+  HotelSearchParams,
+  Paginated,
+} from '@/types/hotels';
+
+const initial = {
+  country: '',
+  cityId: '',
+  checkIn: '',
+  checkOut: '',
+  guests: '2',
+  rooms: '1',
+  minPrice: '',
+  maxPrice: '',
+  minRating: '',
+  sortBy: 'price',
+  sortOrder: 'asc',
+};
+type Form = typeof initial;
+
+// country and rooms are UI only: the API rejects unknown query keys
+const COUNTRIES = [...new Set(HOTEL_CITIES.map((c) => c.country))].sort();
+
+function formFromUrl(sp: URLSearchParams): Form {
+  const f = { ...initial };
+  for (const k of Object.keys(initial) as (keyof Form)[]) {
+    const v = sp.get(k);
+    if (v !== null) f[k] = v;
+  }
+  if (!f.country && f.cityId) {
+    f.country = HOTEL_CITIES.find((c) => c.cityId === f.cityId)?.country ?? '';
+  }
+  return f;
+}
+
+function validate(f: Form): string {
+  if (!f.cityId || !f.checkIn || !f.checkOut) {
+    return 'Please choose a city, check-in and check-out dates.';
+  }
+  if (f.checkIn < todayIso()) return 'Check-in cannot be in the past.';
+  if (f.checkOut <= f.checkIn) return 'Check-out must be after check-in.';
+  const guests = Number(f.guests);
+  const rooms = Number(f.rooms);
+  if (!Number.isInteger(guests) || guests < 1) {
+    return 'Guests must be at least 1.';
+  }
+  if (!Number.isInteger(rooms) || rooms < 1 || rooms > MAX_ROOMS_PER_BOOKING) {
+    return `Rooms must be between 1 and ${MAX_ROOMS_PER_BOOKING}.`;
+  }
+  if (rooms > guests) return 'Each room needs at least one guest.';
+  if (f.minPrice && f.maxPrice && Number(f.minPrice) > Number(f.maxPrice)) {
+    return 'Min price cannot be higher than max price.';
+  }
+  return '';
+}
+
+function HotelCard({ hotel, stay }: { hotel: HotelSearchItem; stay: string }) {
+  const photo = hotel.photos?.[0];
+  return (
+    <Card className="flex flex-col gap-4 md:flex-row">
+      <div className="h-40 w-full shrink-0 overflow-hidden rounded bg-surface-muted md:h-auto md:w-56">
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoUrl(photo)}
+            alt={hotel.name}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Hotel className="h-10 w-10 text-primary-400" strokeWidth={1.5} />
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between gap-3 md:flex-row md:items-center">
+        <div className="space-y-1">
+          <p className="text-sm text-warning" aria-label={`${hotel.starClass} star hotel`}>
+            {stars(hotel.starClass)}
+          </p>
+          <p className="text-lg font-semibold text-text">{hotel.name}</p>
+          <p className="flex items-center gap-1 text-sm text-text-muted">
+            <MapPin className="h-3.5 w-3.5" />
+            {cityLabel(hotel.cityId, hotel.countryCode)}
+          </p>
+          <p className="flex items-center gap-1 text-xs text-text-muted">
+            <Star className="h-3.5 w-3.5" />
+            {ratingText(hotel.averageRating, hotel.reviewCount)}
+          </p>
+          {hotel.amenities && hotel.amenities.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {hotel.amenities.slice(0, 4).map((a) => (
+                <Badge key={a}>{a}</Badge>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col items-start gap-2 md:items-end">
+          <p className="text-xl font-bold text-primary-700">
+            from {money(hotel.lowestPricePerNight)}
+            <span className="text-sm font-normal text-text-muted"> / night</span>
+          </p>
+          <p className="flex items-center gap-1 text-xs text-text-muted">
+            <BedDouble className="h-3.5 w-3.5" />
+            {hotel.availableRoomCount} room
+            {hotel.availableRoomCount === 1 ? '' : 's'} available
+          </p>
+          <Link href={`/hotels/${hotel._id}?${stay}`}>
+            <Button size="sm">View details</Button>
+          </Link>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+type FetchState =
+  | { status: 'loading' }
+  | { status: 'done'; result: Paginated<HotelSearchItem> }
+  | { status: 'error'; message: string };
+
+// Remounted (via key) whenever the URL changes, so the form and results always match the URL
+function HotelSearch({ spKey }: { spKey: string }) {
+  const router = useRouter();
+  const sp = new URLSearchParams(spKey);
+  const searched = formFromUrl(sp);
+  const page = Number(sp.get('page') ?? '1') || 1;
+
+  // A search runs only when the URL holds a complete, valid query
+  const urlError = searched.cityId ? validate(searched) : '';
+  const shouldFetch = !!searched.cityId && !urlError;
+
+  const [form, setForm] = useState<Form>(searched);
+  const [formError, setFormError] = useState('');
+  const [fetched, setFetched] = useState<FetchState>({ status: 'loading' });
+
+  const set = (k: keyof Form) => (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) =>
+    setForm((f) => ({
+      ...f,
+      [k]: e.target.value,
+      // Changing country clears a city that is not in it
+      ...(k === 'country' &&
+      !HOTEL_CITIES.some(
+        (c) => c.cityId === f.cityId && c.country === e.target.value,
+      )
+        ? { cityId: '' }
+        : {}),
+    }));
+
+  useEffect(() => {
+    if (!shouldFetch) return;
+    let cancelled = false;
+    const q = formFromUrl(new URLSearchParams(spKey));
+    const params: HotelSearchParams = {
+      cityId: q.cityId,
+      checkIn: q.checkIn,
+      checkOut: q.checkOut,
+      guests: q.guests,
+      minPrice: q.minPrice,
+      maxPrice: q.maxPrice,
+      minRating: q.minRating,
+      sortBy: q.sortBy,
+      sortOrder: q.sortOrder,
+      page,
+    };
+    hotelsApi
+      .search(params)
+      .then((result) => !cancelled && setFetched({ status: 'done', result }))
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        setFetched({
+          status: 'error',
+          message:
+            e instanceof Error ? e.message : 'Search failed. Please try again.',
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [spKey, page, shouldFetch]);
+
+  const loading = shouldFetch && fetched.status === 'loading';
+  const result = shouldFetch && fetched.status === 'done' ? fetched.result : null;
+  const error =
+    formError ||
+    urlError ||
+    (shouldFetch && fetched.status === 'error' ? fetched.message : '');
+
+  function go(f: Form, p: number) {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(f)) if (v) qs.set(k, v);
+    if (p > 1) qs.set('page', String(p));
+    router.push(`/hotels/search?${qs.toString()}`);
+  }
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const msg = validate(form);
+    setFormError(msg);
+    if (!msg) go(form, 1);
+  }
+
+  const cities = HOTEL_CITIES.filter(
+    (c) => !form.country || c.country === form.country,
+  );
+  const nights = nightsBetween(searched.checkIn, searched.checkOut);
+  const stay = new URLSearchParams({
+    checkIn: searched.checkIn,
+    checkOut: searched.checkOut,
+    guests: searched.guests,
+    rooms: searched.rooms,
+  }).toString();
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-8">
+      <h1 className="text-3xl font-bold text-text">Search hotels</h1>
+
+      <Card>
+        <form
+          className="grid grid-cols-1 gap-4 md:grid-cols-4"
+          onSubmit={onSubmit}
+          noValidate
+        >
+          <Select
+            label="Country"
+            name="country"
+            value={form.country}
+            onChange={set('country')}
+          >
+            <option value="">Any country</option>
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </Select>
+          <Select
+            label="City"
+            name="cityId"
+            value={form.cityId}
+            onChange={set('cityId')}
+          >
+            <option value="">Choose a city</option>
+            {cities.map((c) => (
+              <option key={c.cityId} value={c.cityId}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
+          <Input
+            label="Check-in"
+            name="checkIn"
+            type="date"
+            min={todayIso()}
+            value={form.checkIn}
+            onChange={set('checkIn')}
+          />
+          <Input
+            label="Check-out"
+            name="checkOut"
+            type="date"
+            min={form.checkIn || todayIso()}
+            value={form.checkOut}
+            onChange={set('checkOut')}
+          />
+          <Input
+            label="Guests"
+            name="guests"
+            type="number"
+            min={1}
+            value={form.guests}
+            onChange={set('guests')}
+          />
+          <Input
+            label="Rooms"
+            name="rooms"
+            type="number"
+            min={1}
+            max={MAX_ROOMS_PER_BOOKING}
+            value={form.rooms}
+            onChange={set('rooms')}
+          />
+          <Input
+            label="Min price / night"
+            name="minPrice"
+            type="number"
+            min={0}
+            value={form.minPrice}
+            onChange={set('minPrice')}
+          />
+          <Input
+            label="Max price / night"
+            name="maxPrice"
+            type="number"
+            min={0}
+            value={form.maxPrice}
+            onChange={set('maxPrice')}
+          />
+          <Select
+            label="Minimum rating"
+            name="minRating"
+            value={form.minRating}
+            onChange={set('minRating')}
+          >
+            <option value="">Any</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+            <option value="4.5">4.5+</option>
+          </Select>
+          <Select
+            label="Sort by"
+            name="sortBy"
+            value={form.sortBy}
+            onChange={set('sortBy')}
+          >
+            <option value="price">Price per night</option>
+            <option value="rating">Rating</option>
+          </Select>
+          <Select
+            label="Order"
+            name="sortOrder"
+            value={form.sortOrder}
+            onChange={set('sortOrder')}
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </Select>
+          <div className="flex items-end">
+            <Button type="submit" loading={loading} className="w-full">
+              <Search className="h-4 w-4" />
+              Search
+            </Button>
+          </div>
+        </form>
+        {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+      </Card>
+
+      {loading && (
+        <div className="space-y-4" aria-busy="true">
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+      )}
+
+      {!loading && !result && !error && (
+        <EmptyState
+          icon={Hotel}
+          title="Find your stay"
+          description="Choose a city, your dates and number of guests to see available hotels."
+        />
+      )}
+
+      {!loading && result && result.items.length === 0 && (
+        <EmptyState
+          icon={Hotel}
+          title="No hotels found"
+          description="Try different dates, fewer guests or wider price and rating filters."
+        />
+      )}
+
+      {!loading && result && result.items.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-text">
+            {result.total} hotel{result.total === 1 ? '' : 's'} in{' '}
+            {cityLabel(searched.cityId)}
+            <span className="ml-2 text-sm font-normal text-text-muted">
+              {nights} night{nights === 1 ? '' : 's'} · {searched.guests} guest
+              {searched.guests === '1' ? '' : 's'} · {searched.rooms} room
+              {searched.rooms === '1' ? '' : 's'}
+            </span>
+          </h2>
+          {result.items.map((h) => (
+            <HotelCard key={h._id} hotel={h} stay={stay} />
+          ))}
+          <Pagination
+            page={page}
+            totalPages={result.totalPages}
+            onChange={(p) => go(searched, p)}
+          />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function HotelSearchFromUrl() {
+  const spKey = useSearchParams().toString();
+  return <HotelSearch key={spKey} spKey={spKey} />;
+}
+
 export default function HotelSearchPage() {
-  return <div className="text-sm text-text-muted">Hotel search — coming</div>;
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-5xl space-y-4">
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+      }
+    >
+      <HotelSearchFromUrl />
+    </Suspense>
+  );
 }
