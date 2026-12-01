@@ -15,8 +15,9 @@ const PROTECTED_PREFIXES = [
   '/moderator',
 ];
 
-// Booking flow pages: /flights/<id>/book/...  (the public /flights/search stays open)
-const PROTECTED_PATTERNS = [/^\/flights\/[^/]+\/book/];
+// Booking flow pages: /flights/<id>/book/... and /hotels/<id>/book/...
+// (public search and details pages stay open). /bookings/hotels is covered by '/bookings'.
+const PROTECTED_PATTERNS = [/^\/flights\/[^/]+\/book/, /^\/hotels\/[^/]+\/book/];
 
 const AUTH_ROUTES = ['/login', '/register'];
 
@@ -35,7 +36,8 @@ export function middleware(req: NextRequest) {
     PROTECTED_PATTERNS.some((re) => re.test(pathname));
   if (!hasToken && isProtected) {
     const url = new URL('/login', req.url);
-    url.searchParams.set('next', pathname);
+    // Keep the query (dates, rooms, guests) so login returns to the same action (ACC-10)
+    url.searchParams.set('next', pathname + req.nextUrl.search);
     return NextResponse.redirect(url);
   }
 
