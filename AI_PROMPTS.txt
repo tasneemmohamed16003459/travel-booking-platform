@@ -431,3 +431,12 @@ Prompt:
 Build My hotel bookings with Upcoming/Past/Cancelled/Expired tabs, pagination and empty states, and a booking details page with payment and refund status and a cancel button that previews the refund from the policy tiers in a confirmation modal.
 How the output was used:
 Used the server-rendered list and details pages and the cancel modal. Checked tabs, empty states, details and the friendly not-found page for other users' bookings with TEST data.
+
+Date: 2026-12-01
+Student: Farah
+Tool: Claude Code
+Related Requirement: HTL-23
+Prompt:
+Build a page to write, edit and delete a review (1-5 stars, optional comment up to 1000 characters) for a Completed hotel booking, with the Write review button only on Completed bookings. Add the user's review to GET /api/hotel-bookings/:id so it can be edited.
+How the output was used:
+Used the review page, form and the backend field. Checked that non-Completed bookings cannot be reviewed, on the page and in the API.

@@ -20,6 +20,7 @@ import {
   HotelBookingStatus,
 } from '../hotel/schemas/hotel-booking.schema';
 import { Hotel, HotelDocument } from '../hotel/schemas/hotel.schema';
+import { Review, ReviewDocument } from '../hotel/schemas/review.schema';
 import { Room, RoomDocument } from '../hotel/schemas/room.schema';
 import {
   BookingPaymentProvider,
@@ -73,6 +74,7 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
     @InjectModel(Hotel.name) private hotelModel: Model<HotelDocument>,
     @InjectModel(Room.name) private roomModel: Model<RoomDocument>,
     @InjectModel(HotelRoomNight.name) private nightModel: Model<HotelRoomNightDocument>,
+    @InjectModel(Review.name) private reviewModel: Model<ReviewDocument>,
     private readonly hotelService: HotelService,
     private readonly availabilityService: HotelAvailabilityService,
     private readonly paymentsService: PaymentsService,
@@ -279,14 +281,22 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
     return { upcoming, past, cancelled, expired };
   }
 
-  // HTL-20: one booking with its payment and refund status (PAY-01, PAY-03)
+  // HTL-20: one booking with its payment and refund status (PAY-01, PAY-03), and the
+  // guest's own review if they wrote one (HTL-23), so the frontend can offer to edit it
   async findMine(bookingId: Types.ObjectId, userId: string) {
     await this.getOwnedBooking(bookingId.toString(), userId);
     await this.releaseExpiredHolds({ bookingId });
     await this.completeFinishedStays();
     const booking = await this.findOwnedBooking(bookingId, userId);
-    const billing = await this.paymentsService.findForBooking(BookingType.HOTEL, bookingId.toString());
-    return { ...booking, ...billing };
+    const [billing, review] = await Promise.all([
+      this.paymentsService.findForBooking(BookingType.HOTEL, bookingId.toString()),
+      this.reviewModel
+        .findOne({ bookingId, userId: new Types.ObjectId(userId) })
+        .select('rating comment isHidden createdAt updatedAt')
+        .lean()
+        .exec(),
+    ]);
+    return { ...booking, ...billing, review: review ?? null };
   }
 
   // HTL-21, PAY-03

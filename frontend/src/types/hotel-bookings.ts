@@ -112,6 +112,23 @@ export interface HotelBooking {
   // Only on GET /api/hotel-bookings/:id (PAY-01, PAY-03)
   payments?: HotelPayment[];
   refund?: HotelRefund | null;
+  // Only on GET /api/hotel-bookings/:id: the guest's own review (HTL-23)
+  review?: MyReview | null;
+}
+
+// HTL-23: one rating (1-5) and optional comment per Completed booking
+export interface MyReview {
+  _id: string;
+  rating: number;
+  comment?: string;
+  isHidden?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface ReviewInput {
+  rating: number;
+  comment?: string;
 }
 
 // GET /api/hotel-bookings (HTL-20)
