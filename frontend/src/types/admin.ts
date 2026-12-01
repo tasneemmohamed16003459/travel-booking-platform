@@ -81,3 +81,82 @@ export interface CreateModeratorPayload {
   providerType: ProviderType;
   providerId: string;
 }
+
+// ---------- Phase 3: bookings and moderation ----------
+
+// ACC-17: GET /api/admin/bookings
+export type BookingType = 'hotel' | 'flight';
+
+export type BookingStatus = 'Pending Payment' | 'Confirmed' | 'Completed' | 'Cancelled' | 'Expired';
+
+// One booking in the admin list. "details" differs for hotel and flight bookings.
+export interface AdminBooking {
+  type: BookingType;
+  bookingId: string;
+  reference: string;
+  status: BookingStatus;
+  user: { _id: string; name: string; email: string } | null;
+  startDate: string;
+  endDate: string;
+  totalPrice: number;
+  currency: string;
+  createdAt: string;
+  details: {
+    // hotel bookings
+    hotel?: { _id: string; name: string } | null;
+    nights?: number;
+    guests?: number;
+    // flight bookings
+    segments?: {
+      airlineName?: string;
+      flightNumber?: string;
+      origin?: { iataCode: string; name?: string };
+      destination?: { iataCode: string; name?: string };
+    }[];
+    passengers?: unknown[];
+  };
+}
+
+// The bookings list also says which booking types are connected so far
+export type AdminBookingsPage = Paginated<AdminBooking> & { availableTypes: BookingType[] };
+
+// GEN-10: what users can report. The URL uses lowercase, the database uses capitals.
+export type ContentType = 'Post' | 'Comment' | 'Review' | 'Itinerary';
+export type ContentPathType = 'post' | 'comment' | 'review' | 'itinerary';
+
+export type ReportStatus = 'Open' | 'Resolved';
+export type ReportResolution = 'Dismissed' | 'Hidden' | 'Deleted';
+export type ReportAction = 'dismiss' | 'hide' | 'delete';
+
+// The reported item. Only some fields exist, depending on the type.
+export interface ContentPreview {
+  _id: string;
+  title?: string; // post, itinerary
+  body?: string; // post, comment
+  comment?: string; // review
+  rating?: number; // review
+  isHidden?: boolean; // missing on old items means "not hidden"
+  [key: string]: unknown;
+}
+
+export interface AdminReport {
+  _id: string;
+  contentType: ContentType;
+  contentId: string;
+  reason: string;
+  reportedBy: { _id: string; name: string; email: string } | null;
+  status: ReportStatus;
+  resolution?: ReportResolution;
+  adminNote?: string;
+  createdAt: string;
+  resolvedAt?: string;
+  // null means the content was already deleted
+  content?: ContentPreview | null;
+}
+
+// GET /api/admin/content/:type/:id
+export interface AdminContentDetail {
+  type: ContentType;
+  content: ContentPreview;
+  reports: AdminReport[];
+}

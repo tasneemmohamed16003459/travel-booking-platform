@@ -3,12 +3,21 @@ import type {
   AccountStatus,
   AdminAccount,
   AdminAccountDetail,
+  AdminBookingsPage,
+  AdminContentDetail,
   AdminProvider,
+  AdminReport,
   AuditAction,
   AuditLogEntry,
+  BookingStatus,
+  BookingType,
+  ContentPathType,
+  ContentType,
   CreateModeratorPayload,
   Paginated,
   ProviderPathType,
+  ReportAction,
+  ReportStatus,
 } from '@/types/admin';
 import type { UserRole } from '@/types/auth';
 
@@ -72,4 +81,45 @@ export const adminApi = {
   // GEN-07: newest first, filter by action and date range
   listAuditLogs: (query: { page?: number; action?: AuditAction | ''; from?: string; to?: string }) =>
     api.get<Paginated<AuditLogEntry>>('/api/admin/audit-logs', { query }),
+  
+  // ---------- Phase 3 ----------
+
+  // ACC-17: hotel and flight bookings together, newest first
+  listBookings: (query: {
+    page?: number;
+    type?: BookingType | '';
+    status?: BookingStatus | '';
+    from?: string;
+    to?: string;
+  }) => api.get<AdminBookingsPage>('/api/admin/bookings', { query }),
+
+  // GEN-10: reports (open ones by default) with a preview of the reported content
+  listReports: (query: { page?: number; status?: ReportStatus; contentType?: ContentType | '' }) =>
+    api.get<Paginated<AdminReport>>('/api/admin/reports', { query }),
+
+  // GEN-10. Deleting needs confirmed: true (GEN-03), sent only after the modal's Confirm
+  resolveReport: (id: string, action: ReportAction, note?: string) =>
+    api.patch<{ message: string; report: AdminReport }>(`/api/admin/reports/${id}`, {
+      action,
+      confirmed: action === 'delete' ? true : undefined,
+      note: note || undefined,
+    }),
+
+  // GEN-10: one item, including hidden ones, with its reports
+  getContent: (type: ContentPathType, id: string) =>
+    api.get<AdminContentDetail>(`/api/admin/content/${type}/${id}`),
+
+  hideContent: (type: ContentPathType, id: string, reason?: string) =>
+    api.patch<{ message: string }>(`/api/admin/content/${type}/${id}/hide`, {
+      reason: reason || undefined,
+    }),
+
+  unhideContent: (type: ContentPathType, id: string, reason?: string) =>
+    api.patch<{ message: string }>(`/api/admin/content/${type}/${id}/unhide`, {
+      reason: reason || undefined,
+    }),
+
+  // GEN-03: confirmed: true, sent only after the modal's Confirm
+  deleteContent: (type: ContentPathType, id: string) =>
+    api.delete<{ message: string }>(`/api/admin/content/${type}/${id}`, { confirmed: true }),
 };
