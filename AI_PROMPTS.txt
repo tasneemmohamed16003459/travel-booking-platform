@@ -422,3 +422,12 @@ Prompt:
 Build the hotel booking flow in Next.js: room selection prefilled from the hotel page, guest assignment per room, a summary that holds the rooms with a 10-minute countdown and a required policy checkbox, Stripe Elements payment following the flight flow, and a confirmation page that polls until Confirmed. Add a way to release an unpaid hold when going back to change guests.
 How the output was used:
 Used the pages, components and the small release endpoint (POST /api/hotel-bookings/:id/release). Checked holds, refresh safety, release and re-hold, policy gating and expiry against the running backend with TEST data; checked that card data only goes to Stripe.
+
+Date: 2026-12-01
+Student: Farah
+Tool: Claude Code
+Related Requirement: HTL-20, HTL-21, PAY-03, GEN-03, GEN-04, GEN-05
+Prompt:
+Build My hotel bookings with Upcoming/Past/Cancelled/Expired tabs, pagination and empty states, and a booking details page with payment and refund status and a cancel button that previews the refund from the policy tiers in a confirmation modal.
+How the output was used:
+Used the server-rendered list and details pages and the cancel modal. Checked tabs, empty states, details and the friendly not-found page for other users' bookings with TEST data.
