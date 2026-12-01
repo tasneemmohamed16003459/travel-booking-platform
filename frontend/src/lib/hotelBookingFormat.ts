@@ -68,6 +68,18 @@ export function refundEstimate(b: HotelBooking, now = Date.now()) {
   return { daysBeforeCheckIn, percentage, amount };
 }
 
+// An unpaid hold that can still be paid (HTL-18)
+export const holdIsLive = (b: HotelBooking) =>
+  b.status === 'Pending Payment' && !!b.holdExpiresAt && new Date(b.holdExpiresAt).getTime() > Date.now();
+
+// HTL-21: only a Confirmed stay that has not started can be cancelled
+export const canCancelNow = (b: HotelBooking) =>
+  b.status === 'Confirmed' && new Date(b.checkIn).getTime() > Date.now();
+
+// Where "Continue to payment" goes for an unpaid hold
+export const resumeHref = (b: HotelBooking) =>
+  `/hotels/${hotelIdOf(b)}/book/${b.policiesAcceptedAt ? 'payment' : 'summary'}?booking=${b._id}`;
+
 // Query string helper that drops empty values
 export function qs(params: Record<string, string | number | undefined | null>) {
   const q = new URLSearchParams();
