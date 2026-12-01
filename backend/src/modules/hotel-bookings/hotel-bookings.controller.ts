@@ -37,7 +37,18 @@ export class HotelBookingsController {
     return this.bookingsService.findMine(id, req.user.userId);
   }
 
-    @Post(':id/cancel')
+  @Post(':id/release')
+  @ApiOperation({
+    summary: 'Release my unpaid hold early, so its rooms can be booked again (HTL-18)',
+    description:
+      'Used when the guest goes back to change rooms or guests. The Pending Payment booking becomes Expired, ' +
+      'exactly as if its 10 minutes had run out. Paid bookings are cancelled with /cancel instead.',
+  })
+  release(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
+    return this.bookingsService.release(id, req.user.userId);
+  }
+
+  @Post(':id/cancel')
   @ApiOperation({
     summary: 'Cancel my Confirmed booking',
     description:

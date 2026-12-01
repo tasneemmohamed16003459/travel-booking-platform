@@ -340,6 +340,38 @@ export class HotelBookingsService implements BookingPaymentProvider, OnModuleIni
     };
   }
 
+  // HTL-18: the guest gives up an unpaid hold (for example to change guests). It ends the
+  // same way as a hold whose time ran out: Expired, rooms freed, open payment cancelled.
+  async release(bookingId: Types.ObjectId, userId: string) {
+    const booking = await this.getOwnedBooking(bookingId.toString(), userId);
+    if (booking.status !== HotelBookingStatus.PENDING_PAYMENT) {
+      throw new ConflictException(`A booking that is ${booking.status} cannot be released`);
+    }
+
+    const released = await this.connection.transaction(async (session) => {
+      const changed = await this.bookingModel.findOneAndUpdate(
+        {
+          _id: bookingId,
+          userId: booking.userId,
+          ...bookingTransitionFilter(HotelBookingStatus.PENDING_PAYMENT, HotelBookingStatus.EXPIRED),
+        },
+        { status: HotelBookingStatus.EXPIRED },
+        { session },
+      );
+      if (!changed) return false;
+      await this.nightModel.deleteMany({ bookingId }, { session });
+      return true;
+    });
+    if (!released) throw new ConflictException('This booking has just changed. Please reload it.');
+
+    await this.paymentsService.cancelOpenPayments(BookingType.HOTEL, bookingId.toString());
+    return {
+      message: 'Hold released. The rooms are free again.',
+      bookingId,
+      status: HotelBookingStatus.EXPIRED,
+    };
+  }
+
   // HTL-22: reservations of the moderator's own hotel
   async listForHotel(hotelId: Types.ObjectId, userId: string, query: HotelReservationsQueryDto) {
     await this.hotelService.getManagedHotel(hotelId, userId);
