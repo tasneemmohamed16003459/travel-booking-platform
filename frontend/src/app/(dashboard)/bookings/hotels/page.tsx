@@ -80,7 +80,16 @@ export default async function HotelBookingsPage({ searchParams }: PageProps) {
       ) : (
         <div className="space-y-4">
           {group.items.map((b) => (
-            <BookingCard key={b._id} booking={b} />
+            <BookingCard
+              key={b._id}
+              booking={b}
+              actions={
+                // HTL-23: the review button appears only for Completed stays
+                b.status === 'Completed' ? (
+                  <Link href={`/bookings/hotels/${b._id}/review`}><Button size="sm">Write review</Button></Link>
+                ) : undefined
+              }
+            />
           ))}
         </div>
       )}

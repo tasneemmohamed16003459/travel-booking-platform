@@ -8,7 +8,9 @@ import type {
   HotelPayment,
   HotelPoliciesResponse,
   HotelRefund,
+  MyReview,
   PaymentAttempt,
+  ReviewInput,
 } from '@/types/hotel-bookings';
 
 // Hotel booking flow (HTL-15 to HTL-21, PAY-01 to PAY-04). Works in the browser
@@ -60,4 +62,12 @@ export const hotelBookingsApi = {
 
   getRefund: (id: string, opts?: Opts) =>
     api.get<HotelRefund>(`/api/refunds/${id}`, opts),
+
+  // HTL-23 reviews
+  createReview: (bookingId: string, body: ReviewInput) =>
+    api.post<MyReview>(`/api/hotel-bookings/${bookingId}/review`, body),
+  updateReview: (reviewId: string, body: ReviewInput) =>
+    api.patch<MyReview>(`/api/reviews/${reviewId}`, body),
+  deleteReview: (reviewId: string) =>
+    api.delete<{ message: string }>(`/api/reviews/${reviewId}`, { confirmed: true }),
 };

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, CreditCard, RotateCcw } from 'lucide-react';
+import { ArrowLeft, CreditCard, RotateCcw, Star } from 'lucide-react';
 import { StatusBadge } from '@/components/booking/StatusBadge';
 import { CancelBooking } from '@/components/hotel-booking/CancelBooking';
 import { PolicyList } from '@/components/hotel-booking/PolicyList';
@@ -107,6 +107,26 @@ export default async function HotelBookingDetailsPage({ params }: PageProps) {
           )}
 
           <PolicyList policies={booking.policySnapshot} title="Policy you accepted" />
+
+          {/* HTL-23: reviews are only for Completed stays */}
+          {booking.status === 'Completed' && (
+            <Card className="space-y-3 text-sm">
+              <h2 className="flex items-center gap-2 font-semibold"><Star className="h-4 w-4" /> Your review</h2>
+              {booking.review ? (
+                <>
+                  <p className="text-warning" aria-label={`You rated ${booking.review.rating} out of 5`}>
+                    {'★'.repeat(booking.review.rating)}{'☆'.repeat(5 - booking.review.rating)}
+                  </p>
+                  {booking.review.comment && <p className="text-text-muted">{booking.review.comment}</p>}
+                </>
+              ) : (
+                <p className="text-text-muted">How was your stay? Your rating helps other travellers.</p>
+              )}
+              <Link href={`/bookings/hotels/${booking._id}/review`}>
+                <Button size="sm" className="w-full">{booking.review ? 'Edit review' : 'Write review'}</Button>
+              </Link>
+            </Card>
+          )}
 
           {canCancel && (
             <Card className="space-y-3 text-sm">
