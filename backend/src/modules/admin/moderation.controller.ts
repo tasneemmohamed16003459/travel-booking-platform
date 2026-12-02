@@ -70,7 +70,17 @@ export class ModerationController {
   ) {
     return this.moderationService.resolveReport(id, dto, req.user.userId);
   }
-
+  @Get('content/:type/:id')
+  @ApiOperation({ summary: 'View one post, comment, review or itinerary, including hidden ones, with its reports (GEN-10)' })
+  @ApiParam({ name: 'type', enum: ModeratedContentType })
+  @ApiParam({ name: 'id', type: String })
+  @ApiNotFoundResponse({ description: 'Content not found' })
+  getContent(
+    @Param('type', new ParseEnumPipe(ModeratedContentType)) type: ModeratedContentType,
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+  ) {
+    return this.moderationService.getContent(ModerationService.fromPath(type), id);
+  }
   @Patch('content/:type/:id/hide')
   @ApiOperation({ summary: 'Hide a post, comment, review or itinerary; only its author and admins can see it (GEN-10)' })
   @ApiParam({ name: 'type', enum: ModeratedContentType })

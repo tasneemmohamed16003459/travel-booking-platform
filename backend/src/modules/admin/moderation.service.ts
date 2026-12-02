@@ -92,7 +92,22 @@ export class ModerationService {
 
     return toPaginated(items, total, query);
   }
+  // GEN-10: load one piece of content for the admin "Direct Action" page.
+  // Unlike the public pages, this also finds hidden content.
+  async getContent(type: ReportContentType, contentId: Types.ObjectId) {
+    const content = await this.modelFor(type).findById(contentId).lean().exec();
+    if (!content) throw new NotFoundException(`${type} not found`);
 
+    // Every report ever made about this content, newest first
+    const reports = await this.reportModel
+      .find({ contentType: type, contentId: contentId.toString() })
+      .sort({ createdAt: -1 })
+      .populate('reportedBy', 'name email')
+      .lean()
+      .exec();
+
+    return { type, content, reports };
+  }
   // GEN-10: resolve one report by dismissing it, hiding the content or deleting the content
   async resolveReport(reportId: Types.ObjectId, dto: ResolveReportDto, adminId: string) {
     const report = await this.reportModel.findById(reportId).lean().exec();

@@ -440,3 +440,10 @@ Prompt:
 Build a page to write, edit and delete a review (1-5 stars, optional comment up to 1000 characters) for a Completed hotel booking, with the Write review button only on Completed bookings. Add the user's review to GET /api/hotel-bookings/:id so it can be edited.
 How the output was used:
 Used the review page, form and the backend field. Checked that non-Completed bookings cannot be reviewed, on the page and in the API.
+
+Date: 2026-12-01
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-17, GEN-10, GEN-03, GEN-07 (Milestone 2 Phase 3 - admin bookings, reports and moderation)
+Prompt: Asked Claude to guide me step by step through building the admin Bookings page (/admin/bookings), the Reports page (/admin/reports) with dismiss/hide/delete and a confirmation modal, and a Direct Action moderation page (/admin/moderation/[type]/[id]). Also asked it to add a read-only backend endpoint GET /api/admin/content/:type/:id so admins can view hidden content with its reports, and to explain each part of the code.
+How used: Claude explained the plan and wrote the code in small steps (backend endpoint, frontend types, adminApi functions, a shared helper file, and the three pages), reusing the team's existing components (Modal, Toast, StatusBadge, Pagination). I pasted each part myself, asked for explanations of anything I didn't understand (e.g. .lean()/.exec(), types, imports), tested every endpoint in Swagger and every page in the browser (filters, pagination, dismiss, hide, unhide, 404 handling, the audit log), and fixed issues such as a missing import, unsaved files and a folder created in the wrong place.
