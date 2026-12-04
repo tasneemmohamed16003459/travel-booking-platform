@@ -7,6 +7,7 @@ import { BudgetSummaryQueryDto } from './dto/budget-summary-query.dto';
 import { SearchPublicItinerariesDto } from './dto/search-public-itineraries.dto';
 import { ItinerariesService } from './itineraries.service';
 import { ItineraryBudgetService } from './itinerary-budget.service';
+import { ReferenceDataService } from './reference-data.service';
 
 // No login needed: guests can search and read public itineraries (ITN-20, ITN-21).
 // Registered BEFORE ItinerariesController in the module, so "public" is matched here
@@ -18,7 +19,14 @@ export class PublicItinerariesController {
   constructor(
     private readonly itineraries: ItinerariesService,
     private readonly budget: ItineraryBudgetService,
+    private readonly referenceData: ReferenceDataService,
   ) {}
+
+  @Get('reference')
+  @ApiOperation({ summary: 'Seeded countries, cities, airports and supported currencies for the itinerary forms (GEN-12)' })
+  reference() {
+    return this.referenceData.lists();
+  }
 
   @Get('public/search')
   @ApiOperation({ summary: 'Search public itineraries by keyword, country, city and length (ITN-20, ITN-21, GEN-05)' })

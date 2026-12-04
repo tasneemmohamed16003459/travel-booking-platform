@@ -24,6 +24,7 @@
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
     "test:flights": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/flight-bookings-jest.json --runInBand",
     "test:lifecycle": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/booking-lifecycle-jest.json --runInBand",
+    "test:itineraries": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/itinerary-budget-jest.json --runInBand",
     "seed": "ts-node -r tsconfig-paths/register src/seed.ts"
   },
   "dependencies": {

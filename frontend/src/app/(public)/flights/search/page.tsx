@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Plane, Search } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
@@ -37,6 +38,18 @@ const initial = {
   sortBy: 'departureTime',
   sortOrder: 'asc',
 };
+
+// Pre-fill the form from the URL, e.g. the "Find flights" link on an itinerary (ITN-26):
+// /flights/search?tripType=round_trip&originIata=CAI&destinationIata=FRA&departureDate=...&returnDate=...
+const URL_FIELDS = ['tripType', 'originIata', 'destinationIata', 'departureDate', 'returnDate', 'adults'] as const;
+function fromUrl(sp: URLSearchParams) {
+  const f = { ...initial };
+  for (const k of URL_FIELDS) {
+    const v = sp.get(k);
+    if (v) f[k] = k.endsWith('Iata') ? v.toUpperCase().slice(0, 3) : v;
+  }
+  return f;
+}
 
 function FlightCard({ flight }: { flight: FlightItem }) {
   const cabins = flight.cabins ?? [];
@@ -85,8 +98,9 @@ function FlightCard({ flight }: { flight: FlightItem }) {
   );
 }
 
-export default function FlightSearchPage() {
-  const [form, setForm] = useState(initial);
+function FlightSearch() {
+  const searchParams = useSearchParams();
+  const [form, setForm] = useState(() => fromUrl(searchParams));
   const [result, setResult] = useState<FlightSearchResult | null>(null);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -126,6 +140,14 @@ export default function FlightSearchPage() {
       setLoading(false);
     }
   }
+
+  // Search straight away when the URL already has a route and a date (runs once)
+  useEffect(() => {
+    if (!form.originIata || !form.destinationIata || !form.departureDate) return;
+    const t = setTimeout(() => run(1), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const noOutbound = result && result.outbound.items.length === 0;
 
@@ -313,5 +335,14 @@ export default function FlightSearchPage() {
         </section>
       )}
     </div>
+  );
+}
+
+// useSearchParams needs a Suspense boundary
+export default function FlightSearchPage() {
+  return (
+    <Suspense fallback={null}>
+      <FlightSearch />
+    </Suspense>
   );
 }
