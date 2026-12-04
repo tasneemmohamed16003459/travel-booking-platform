@@ -48,6 +48,13 @@ export class ItineraryItemsService {
       changes.currency = await this.referenceData.assertCurrencySupported(changes.currency);
     }
     activity.set(changes);
+    // providedFields() skips null, so an explicit null is how the client removes an optional
+    // value (ITN-10: time and cost are optional). Removing the cost removes its currency too.
+    if ((dto as any).time === null) activity.time = undefined;
+    if ((dto as any).cost === null) {
+      activity.cost = undefined;
+      activity.currency = undefined;
+    }
     if (activity.cost !== undefined && activity.cost !== null && !activity.currency) {
       throw new BadRequestException('currency is required when the activity has a cost');
     }
