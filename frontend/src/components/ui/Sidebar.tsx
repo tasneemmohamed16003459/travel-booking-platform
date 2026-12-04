@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-    LayoutDashboard,
+  LayoutDashboard,
   Users,
   Building2,
   Plane,
@@ -11,6 +11,8 @@ import {
   FileText,
   Flag,
   Calendar,
+  Briefcase,
+  Luggage,
   User as UserIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -25,16 +27,17 @@ interface Item {
 const adminItems: Item[] = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/accounts', label: 'Accounts', icon: Users },
-    { href: '/admin/providers', label: 'Providers', icon: Building2 },
+  { href: '/admin/providers', label: 'Providers', icon: Building2 },
   { href: '/admin/bookings', label: 'Bookings', icon: Calendar },
   { href: '/admin/reports', label: 'Reports', icon: Flag },
   { href: '/admin/audit-logs', label: 'Audit logs', icon: FileText },
 ];
 
 const airlineModItems: Item[] = [
-  { href: '/moderator/airline', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/moderator/airline/profile', label: 'Profile', icon: Briefcase },
   { href: '/moderator/airline/flights', label: 'Flights', icon: Plane },
-  { href: '/moderator/airline/policies', label: 'Policies', icon: FileText },
+  { href: '/moderator/airline/baggage-policy', label: 'Baggage policy', icon: Luggage },
+  { href: '/moderator/airline/cancellation-policy', label: 'Cancellation policy', icon: FileText },
 ];
 
 const hotelModItems: Item[] = [
@@ -70,7 +73,7 @@ export function Sidebar({ role }: { role: UserRole }) {
     <aside className="w-64 shrink-0 border-r border-border-subtle bg-surface">
       <nav className="flex flex-col gap-1 p-4">
         {items.map((item) => {
-                    const active = item.href === activeHref;
+          const active = item.href === activeHref;
           const Icon = item.icon;
           return (
             <Link
