@@ -32,6 +32,18 @@ export class AirlinesService {
     return airline;
   }
 
+  // The logged-in moderator's own airline. A moderator the admin has not
+  // assigned to an airline yet gets a clear 404 instead of an empty page.
+  async findMine(userId: string) {
+    const airline = await this.airlineModel
+      .findOne({ moderatorId: new Types.ObjectId(userId) })
+      .lean();
+    if (!airline) {
+      throw new NotFoundException('You are not assigned to an airline yet');
+    }
+    return airline;
+  }
+
   // The airline must exist and belong to the logged-in moderator
   async getOwnedAirline(id: Types.ObjectId, userId: string): Promise<AirlineDocument> {
     const airline = await this.airlineModel.findById(id);

@@ -38,6 +38,15 @@ export class AirlinesController {
     return this.airlinesService.create(dto);
   }
 
+  // Must stay above @Get(':id'), otherwise "mine" is read as an id.
+  @Get('mine')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiOperation({ summary: "The logged-in moderator's own airline (FLT-01)" })
+  findMine(@Req() req: any) {
+    return this.airlinesService.findMine(req.user.userId);
+  }
+
   @Get(':id')
   @ApiParam({ name: 'id', type: String })
   @ApiOperation({ summary: 'Airline details (FLT-01)' })
