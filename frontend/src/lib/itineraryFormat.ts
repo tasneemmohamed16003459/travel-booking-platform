@@ -91,7 +91,7 @@ export const countryName = (code: string) => {
 export const cityLabel = (cityId: string, cityName?: string) =>
   cityName ?? cityId.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-export const plural =(n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
 export const CATEGORY_LABELS: Record<BudgetCategory | 'intercity_transport', string> = {
   food: 'Food',
