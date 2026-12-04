@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useReferenceData } from '@/hooks/useReferenceData';
 import { itinerariesApi } from '@/lib/api/itineraries';
-import { money } from '@/lib/itineraryFormat';
+import { money, plural } from '@/lib/itineraryFormat';
 import type { Activity, ActivityInput, ItineraryDay } from '@/types/itineraries';
 import { ActivityForm } from './ActivityForm';
 import { ActivityImages } from './ActivityImages';
@@ -124,7 +124,7 @@ function ActivityItem({ activity, localCurrency }: { activity: Activity; localCu
         open={confirming}
         danger
         title={`Delete “${activity.name}”?`}
-        description={`The activity${activity.images.length ? ` and its ${activity.images.length} image(s)` : ''} will be permanently deleted. This cannot be undone.`}
+        description={`The activity${activity.images.length ? ` and its ${plural(activity.images.length, 'image')}` : ''} will be permanently deleted. This cannot be undone.`}
         confirmLabel="Delete activity"
         loading={deleting}
         onConfirm={remove}
