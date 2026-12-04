@@ -20,6 +20,9 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Copy, UserRound } from 'lucide-react';
 import { BudgetSummaryPanel } from '@/components/itineraries/BudgetSummaryPanel';
 import { ItineraryDaysView } from '@/components/itineraries/ItineraryDaysView';
+import { FindFlights } from '@/components/itineraries/FindFlights';
+import { tripEnds } from '@/lib/itineraryFormat';
+import { HotelSearchLink } from '@/components/itineraries/HotelSearchLink';
 import { ItineraryHeader } from '@/components/itineraries/ItineraryHeader';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -93,7 +96,11 @@ async function PublicItineraryDetail({ params }: PageProps) {
       {itinerary.days.length === 0 ? (
         <Card><p className="text-sm text-text-subtle">This itinerary has no days yet.</p></Card>
       ) : (
-        <ItineraryDaysView itinerary={itinerary} />
+        <>
+          {/* ITN-25 per city, ITN-26 to Day 1 (plain links, so the page stays static) */}
+          <ItineraryDaysView itinerary={itinerary} groupExtras={(g) => <HotelSearchLink group={g} />} />
+          <FindFlights trip={tripEnds(itinerary)} />
+        </>
       )}
 
       {/* The server render embeds the budget in the default currency; switching currency

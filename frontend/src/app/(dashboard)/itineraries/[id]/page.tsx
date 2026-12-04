@@ -13,6 +13,9 @@ import { BudgetSummaryPanel } from '@/components/itineraries/BudgetSummaryPanel'
 import { EmptyState } from '@/components/ui/EmptyState';
 import { DeleteItineraryButton } from '@/components/itineraries/DeleteItineraryButton';
 import { ItineraryDaysView } from '@/components/itineraries/ItineraryDaysView';
+import { FindFlights } from '@/components/itineraries/FindFlights';
+import { tripEnds } from '@/lib/itineraryFormat';
+import { HotelSearchLink } from '@/components/itineraries/HotelSearchLink';
 import { ItineraryHeader } from '@/components/itineraries/ItineraryHeader';
 import { loadMyItinerary } from '@/lib/itineraryServer';
 
@@ -52,7 +55,11 @@ export default async function ItineraryDetailPage({ params }: PageProps) {
           action={<Link href={editHref}><Button>Add days</Button></Link>}
         />
       ) : (
-        <ItineraryDaysView itinerary={itinerary} />
+        <>
+          {/* ITN-25 per city, ITN-26 to Day 1 */}
+          <ItineraryDaysView itinerary={itinerary} groupExtras={(g) => <HotelSearchLink group={g} />} />
+          <FindFlights trip={tripEnds(itinerary)} />
+        </>
       )}
 
       {/* Client Component: display-currency switching needs the browser (ITN-18) */}

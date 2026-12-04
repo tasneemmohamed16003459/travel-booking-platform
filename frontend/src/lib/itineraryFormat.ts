@@ -1,4 +1,4 @@
-import type { BudgetCategory, CityGroup, ItineraryDay, TransportMode } from '@/types/itineraries';
+import type { BudgetCategory, CityGroup, Itinerary, ItineraryDay, TransportMode } from '@/types/itineraries';
 
 // ---------- mirrors backend itinerary-view.util.ts EXACTLY ----------
 // Day numbers and dates are never stored: dayNumber = position + 1 and
@@ -115,3 +115,13 @@ export const MAX_IMAGES = 5;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png'];
 export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// ITN-26: what the flights card needs (a plain object, so it can go from a server page to
+// the Client Component without sending the whole itinerary to the browser)
+export type TripEnds = { firstCityId?: string; startDate: string; endDate?: string | null; dayCount: number };
+export const tripEnds = (it: Pick<Itinerary, 'days' | 'startDate' | 'endDate'>): TripEnds => ({
+  firstCityId: it.days[0]?.cityId,
+  startDate: it.startDate,
+  endDate: it.endDate,
+  dayCount: it.days.length,
+});
