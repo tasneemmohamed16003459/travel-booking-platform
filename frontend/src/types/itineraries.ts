@@ -171,6 +171,12 @@ export interface ActivityInput {
   currency?: string;
 }
 
+// PATCH /api/activities/:id — null removes an optional value that was set before
+export type ActivityUpdate = Partial<Omit<ActivityInput, 'time' | 'cost'>> & {
+  time?: string | null;
+  cost?: number | null;
+};
+
 export interface BudgetEntryInput {
   category: BudgetCategory;
   amount: number;

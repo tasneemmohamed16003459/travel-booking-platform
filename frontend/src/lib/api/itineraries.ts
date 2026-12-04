@@ -1,6 +1,7 @@
 import { api, ApiError, type ApiOptions } from './client';
 import type {
   ActivityInput,
+  ActivityUpdate,
   BudgetEntryInput,
   BudgetSummary,
   DayInput,
@@ -48,7 +49,7 @@ export const itinerariesApi = {
   // ---------- ITN-10 / ITN-12 ----------
   addActivity: (id: string, dayId: string, body: ActivityInput) =>
     api.post<Itinerary>(`${base}/${id}/days/${dayId}/activities`, body),
-  updateActivity: (activityId: string, body: Partial<ActivityInput>) =>
+  updateActivity: (activityId: string, body: ActivityUpdate) =>
     api.patch<Itinerary>(`/api/activities/${activityId}`, body),
   removeActivity: (activityId: string) =>
     api.delete<Itinerary>(`/api/activities/${activityId}`, CONFIRMED),

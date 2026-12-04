@@ -24,6 +24,7 @@ import { itinerariesApi } from '@/lib/api/itineraries';
 import { buildCityGroups, cityLabel, withDerivedDates } from '@/lib/itineraryFormat';
 import { cn } from '@/lib/utils';
 import type { ItineraryDay } from '@/types/itineraries';
+import { DayActivities } from './DayActivities';
 import { DayCard } from './DayCard';
 import { useEditor } from './EditorContext';
 
@@ -135,7 +136,9 @@ function SortableDay({ day, disabled }: { day: ItineraryDay; disabled: boolean }
             <GripVertical className="h-5 w-5" />
           </button>
         }
-      />
+      >
+        <DayActivities day={day} />
+      </DayCard>
     </li>
   );
 }
