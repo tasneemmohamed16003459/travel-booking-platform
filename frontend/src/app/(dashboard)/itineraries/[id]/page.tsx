@@ -2,12 +2,14 @@
  * ITN-03: one of my itineraries, read-only, grouped by city (ITN-09).
  * Rendering: Dynamic SSR. The itinerary is private: it is loaded on the server with the
  * user's httpOnly cookie on every request (never cached), and the backend returns 404 to
- * anyone who is not the owner. Only the Delete button needs client JavaScript.
+ * anyone who is not the owner. Only the Delete button and the budget panel (currency
+ * selector) need client JavaScript.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, CalendarPlus, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { BudgetSummaryPanel } from '@/components/itineraries/BudgetSummaryPanel';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { DeleteItineraryButton } from '@/components/itineraries/DeleteItineraryButton';
 import { ItineraryDaysView } from '@/components/itineraries/ItineraryDaysView';
@@ -52,6 +54,9 @@ export default async function ItineraryDetailPage({ params }: PageProps) {
       ) : (
         <ItineraryDaysView itinerary={itinerary} />
       )}
+
+      {/* Client Component: display-currency switching needs the browser (ITN-18) */}
+      <BudgetSummaryPanel source="private" itineraryId={itinerary._id} version={itinerary.updatedAt} />
     </div>
   );
 }

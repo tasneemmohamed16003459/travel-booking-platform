@@ -15,12 +15,9 @@ import { useEditor } from './EditorContext';
 // ITN-10: activities of one day, earliest time first (untimed ones last)
 export function DayActivities({ day }: { day: ItineraryDay }) {
   const { itinerary, apply } = useEditor();
-  const { data: ref } = useReferenceData();
+  const { currencyOfCity } = useReferenceData();
   const [adding, setAdding] = useState(false);
-
-  // Default currency = the currency of the country this day's city is in
-  const countryCode = ref?.cities.find((c) => c.city_id === day.cityId)?.country_code;
-  const localCurrency = ref?.countries.find((c) => c.code === countryCode)?.currency;
+  const localCurrency = currencyOfCity(day.cityId); // default currency for new costs
 
   const activities = [...day.activities].sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'));
 

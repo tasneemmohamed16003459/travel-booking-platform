@@ -31,5 +31,11 @@ export function useReferenceData() {
     data?.cities.find((c) => c.city_id === cityId)?.name ?? cityId.replace(/_/g, ' ');
   const countryName = (code: string) => data?.countries.find((c) => c.code === code)?.name ?? code;
 
-  return { data, error, cityName, countryName };
+  // Local currency of a city, used as the default currency in money forms
+  const currencyOfCity = (cityId: string) => {
+    const code = data?.cities.find((c) => c.city_id === cityId)?.country_code;
+    return data?.countries.find((c) => c.code === code)?.currency;
+  };
+
+  return { data, error, cityName, countryName, currencyOfCity };
 }

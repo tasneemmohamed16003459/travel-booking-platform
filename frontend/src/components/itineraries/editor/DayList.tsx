@@ -25,6 +25,7 @@ import { buildCityGroups, cityLabel, withDerivedDates } from '@/lib/itineraryFor
 import { cn } from '@/lib/utils';
 import type { ItineraryDay } from '@/types/itineraries';
 import { DayActivities } from './DayActivities';
+import { DayBudget } from './DayBudget';
 import { DayCard } from './DayCard';
 import { useEditor } from './EditorContext';
 
@@ -138,6 +139,7 @@ function SortableDay({ day, disabled }: { day: ItineraryDay; disabled: boolean }
         }
       >
         <DayActivities day={day} />
+        <DayBudget day={day} />
       </DayCard>
     </li>
   );
