@@ -200,4 +200,5 @@ export interface PublicSearchParams {
   minDays?: number | string;
   maxDays?: number | string;
   page?: number;
+  limit?: number;
 }

@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { itinerariesApi } from '@/lib/api/itineraries';
 import { errorText } from '@/lib/errors';
+import { expirePublicItinerary } from '@/lib/itineraryActions';
 
 // ITN-01: delete only after an explicit confirmation (the backend also requires confirmed: true)
 export function DeleteItineraryButton({ id, title }: { id: string; title: string }) {
@@ -20,6 +21,7 @@ export function DeleteItineraryButton({ id, title }: { id: string; title: string
     setBusy(true);
     try {
       await itinerariesApi.remove(id);
+      await expirePublicItinerary(id).catch(() => undefined); // drop a cached public page
       toast.show('success', 'Itinerary deleted.');
       router.push('/itineraries');
       router.refresh(); // the server-rendered list must not show the deleted itinerary

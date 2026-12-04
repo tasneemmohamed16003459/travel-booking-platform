@@ -1,8 +1,9 @@
 'use client';
 
-import { createContext, useCallback, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
+import { expirePublicItinerary } from '@/lib/itineraryActions';
 import { errorText } from '@/lib/errors';
 import type { Itinerary } from '@/types/itineraries';
 
@@ -24,6 +25,10 @@ const EditorContext = createContext<EditorValue | null>(null);
 
 export function EditorProvider({ initial, children }: { initial: Itinerary; children: React.ReactNode }) {
   const [itinerary, setItinerary] = useState(initial);
+  const current = useRef(itinerary);
+  useEffect(() => {
+    current.current = itinerary;
+  }, [itinerary]);
   const router = useRouter();
   const toast = useToast();
 
@@ -31,7 +36,12 @@ export function EditorProvider({ initial, children }: { initial: Itinerary; chil
     async (call: () => Promise<Itinerary>, success?: string) => {
       try {
         const updated = await call();
+        const wasPublic = current.current.visibility === 'public';
         setItinerary(updated);
+        // The public page is cached (ISR): expire it when it shows, or showed, this itinerary
+        if (wasPublic || updated.visibility === 'public') {
+          await expirePublicItinerary(updated._id).catch(() => undefined);
+        }
         router.refresh();
         if (success) toast.show('success', success);
         return true;

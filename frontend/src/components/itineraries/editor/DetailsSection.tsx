@@ -8,6 +8,7 @@ import { itinerariesApi } from '@/lib/api/itineraries';
 import { ItineraryHeader } from '../ItineraryHeader';
 import { ItineraryForm } from '../ItineraryForm';
 import { useEditor } from './EditorContext';
+import { VisibilityToggle } from './VisibilityToggle';
 
 // ITN-01 edit: title, countries, start date. Changing the start date re-dates every day,
 // because dates are derived from it (the server response already contains the new dates).
@@ -20,9 +21,12 @@ export function DetailsSection() {
       <ItineraryHeader
         itinerary={itinerary}
         actions={
-          <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
-            <Pencil className="h-4 w-4" /> Edit details
-          </Button>
+          <>
+            <VisibilityToggle />
+            <Button size="sm" variant="secondary" onClick={() => setEditing(true)}>
+              <Pencil className="h-4 w-4" /> Edit details
+            </Button>
+          </>
         }
       />
     );
