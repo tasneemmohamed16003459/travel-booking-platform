@@ -78,7 +78,20 @@ export function money(amount: number | undefined | null, currency: string) {
   }
 }
 
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// "FR" -> "France", with no request (works in Server and Client Components)
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+export const countryName = (code: string) => {
+  try {
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
+
+export const cityLabel = (cityId: string, cityName?: string) =>
+  cityName ?? cityId.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+export const plural =(n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export const CATEGORY_LABELS: Record<BudgetCategory | 'intercity_transport', string> = {
   food: 'Food',
