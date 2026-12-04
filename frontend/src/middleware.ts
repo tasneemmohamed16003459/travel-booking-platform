@@ -19,6 +19,10 @@ const PROTECTED_PREFIXES = [
 // (public search and details pages stay open). /bookings/hotels is covered by '/bookings'.
 const PROTECTED_PATTERNS = [/^\/flights\/[^/]+\/book/, /^\/hotels\/[^/]+\/book/];
 
+// Public itinerary search and detail pages are open to guests (ITN-21), even though they
+// sit under the protected '/itineraries' prefix. Cloning (/itineraries/public/<id>/clone) stays protected.
+const PUBLIC_EXCEPTIONS = [/^\/itineraries\/public\/?$/, /^\/itineraries\/public\/[^/]+\/?$/];
+
 const AUTH_ROUTES = ['/login', '/register'];
 
 export function middleware(req: NextRequest) {
@@ -32,8 +36,9 @@ export function middleware(req: NextRequest) {
 
   // Redirect guests away from protected pages
   const isProtected =
-    PROTECTED_PREFIXES.some((p) => pathname.startsWith(p)) ||
-    PROTECTED_PATTERNS.some((re) => re.test(pathname));
+    !PUBLIC_EXCEPTIONS.some((re) => re.test(pathname)) &&
+    (PROTECTED_PREFIXES.some((p) => pathname.startsWith(p)) ||
+      PROTECTED_PATTERNS.some((re) => re.test(pathname)));
   if (!hasToken && isProtected) {
     const url = new URL('/login', req.url);
     // Keep the query (dates, rooms, guests) so login returns to the same action (ACC-10)
