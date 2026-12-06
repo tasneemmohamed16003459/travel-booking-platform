@@ -38,6 +38,15 @@ export class HotelController {
     return this.hotelService.search(query);
   }
 
+  // Must stay above @Get(':id'), otherwise "mine" is read as a hotel id
+  @Get('mine')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(UserRole.HOTEL_MODERATOR)
+  @ApiOperation({ summary: "The logged-in moderator's own hotel (HTL-01)" })
+  findMine(@Req() req: any) {
+    return this.hotelService.findMine(req.user.userId);
+  }
+
   @Get(':id')
   @ApiOperation({
     summary: 'Hotel details, with reviews and, when dates are sent, available rooms (HTL-02, GEN-05)',

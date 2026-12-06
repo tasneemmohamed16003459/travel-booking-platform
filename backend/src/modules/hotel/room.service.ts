@@ -9,7 +9,9 @@ import { Model, Types } from 'mongoose';
 import { skipFor, toPaginated } from '../../common/utils/pagination.util';
 import { providedFields } from '../../common/utils/provided-fields.util';
 import { CreateRoomDto } from './dto/create-room.dto';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { DateRangeDto } from './dto/date-range.dto';
+import { RoomConflictsQueryDto } from './dto/room-conflicts-query.dto';
 import { RoomStatusQueryDto } from './dto/room-status-query.dto';
 import { UpdateRoomAvailabilityDto } from './dto/update-room-availability.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
@@ -185,6 +187,58 @@ export class RoomService {
     }));
 
     return toPaginated(items, total, query);
+  }
+
+  // HTL-03: every room of the moderator's hotel, active or not, with its ranges
+  async list(hotelId: Types.ObjectId, query: PaginationQueryDto, userId: string) {
+    await this.hotelService.getManagedHotel(hotelId, userId);
+
+    const [items, total] = await Promise.all([
+      this.roomModel
+        .find({ hotelId })
+        .sort({ roomNumber: 1 })
+        .skip(skipFor(query))
+        .limit(query.limit)
+        .lean()
+        .exec(),
+      this.roomModel.countDocuments({ hotelId }),
+    ]);
+    return toPaginated(items, total, query);
+  }
+
+  // HTL-06: lets the dashboard warn before blocking, deactivating or deleting a room.
+  // The write endpoints still enforce the same rules, so this is only a preview.
+  async getConflicts(
+    hotelId: Types.ObjectId,
+    roomId: Types.ObjectId,
+    query: RoomConflictsQueryDto,
+    userId: string,
+  ) {
+    await this.getManagedRoom(hotelId, roomId, userId);
+
+    if (Boolean(query.startDate) !== Boolean(query.endDate)) {
+      throw new BadRequestException('startDate and endDate must be sent together');
+    }
+    let start = startOfTodayUtc();
+    let end = FAR_FUTURE;
+    if (query.startDate && query.endDate) {
+      start = new Date(query.startDate);
+      end = new Date(query.endDate);
+      if (end <= start) throw new BadRequestException('endDate must be after startDate');
+    }
+
+    const [reservations, everReserved] = await Promise.all([
+      this.availabilityService.findReservations([roomId], start, end),
+      this.bookingModel.exists({ 'rooms.roomId': roomId }),
+    ]);
+
+    return {
+      reservations: reservations
+        .map((r) => ({ reference: r.reference, checkIn: r.checkIn, checkOut: r.checkOut }))
+        .sort((a, b) => a.checkIn.getTime() - b.checkIn.getTime()),
+      // Any reservation in any state, even a cancelled one, prevents deletion
+      canDelete: !everReserved,
+    };
   }
 
   private async getManagedRoom(hotelId: Types.ObjectId, roomId: Types.ObjectId, userId: string) {

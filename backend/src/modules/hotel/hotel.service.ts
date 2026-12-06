@@ -167,6 +167,17 @@ export class HotelService {
     return paginateArray(results, query);
   }
 
+  // HTL-01: the logged-in moderator's own hotel. A moderator the admin has not
+  // assigned to a hotel yet gets a clear 404 instead of an empty dashboard.
+  async findMine(userId: string) {
+    const hotel = await this.hotelModel
+      .findOne({ moderatorId: new Types.ObjectId(userId) })
+      .lean()
+      .exec();
+    if (!hotel) throw new NotFoundException('You are not assigned to a hotel yet');
+    return hotel;
+  }
+
   async getManagedHotel(hotelId: Types.ObjectId, userId: string): Promise<HotelDocument> {
     const hotel = await this.hotelModel.findById(hotelId);
     if (!hotel) throw new NotFoundException('Hotel not found');
