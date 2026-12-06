@@ -14,6 +14,8 @@ interface ModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   loading?: boolean;
+  /** Keeps the confirm button disabled, e.g. while a check says the action is not allowed */
+  confirmDisabled?: boolean;
   children?: React.ReactNode;
 }
 
@@ -27,6 +29,7 @@ export function Modal({
   onConfirm,
   onCancel,
   loading,
+  confirmDisabled,
   children,
 }: ModalProps) {
   useEffect(() => {
@@ -70,6 +73,7 @@ export function Modal({
             variant={danger ? 'danger' : 'primary'}
             onClick={onConfirm}
             loading={loading}
+            disabled={confirmDisabled}
           >
             {confirmLabel}
           </Button>

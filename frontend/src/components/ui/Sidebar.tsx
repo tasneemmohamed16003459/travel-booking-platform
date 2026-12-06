@@ -11,6 +11,7 @@ import {
   FileText,
   Flag,
   Calendar,
+  CalendarDays,
   Briefcase,
   Luggage,
   User as UserIcon,
@@ -41,8 +42,9 @@ const airlineModItems: Item[] = [
 ];
 
 const hotelModItems: Item[] = [
-  { href: '/moderator/hotel', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/moderator/hotel/profile', label: 'Profile', icon: Briefcase },
   { href: '/moderator/hotel/rooms', label: 'Rooms', icon: Hotel },
+  { href: '/moderator/hotel/availability', label: 'Availability', icon: CalendarDays },
   { href: '/moderator/hotel/reservations', label: 'Reservations', icon: Calendar },
   { href: '/moderator/hotel/policies', label: 'Policies', icon: FileText },
 ];
