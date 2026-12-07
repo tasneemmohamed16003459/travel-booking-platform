@@ -145,6 +145,11 @@ export function Navbar() {
                     <MenuItem href="/itineraries" onNav={() => setMenuOpen(false)}>
                       My itineraries
                     </MenuItem>
+                    {user.role === 'Registered User' && (
+                      <MenuItem href="/favourites" onNav={() => setMenuOpen(false)}>
+                        My favourites
+                      </MenuItem>
+                    )}
                     <div className="my-1 h-px bg-border-subtle" />
                     <button
                       onClick={logout}

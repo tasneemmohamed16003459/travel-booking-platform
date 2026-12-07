@@ -10,6 +10,8 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CalendarDays, Copy, MapPin, Search, UserRound } from 'lucide-react';
+import { FavouriteButton } from '@/components/favourites/FavouriteButton';
+import { FavouritesProvider } from '@/components/favourites/FavouritesProvider';
 import { PageLinks } from '@/components/hotel-booking/PageLinks';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -140,39 +142,42 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
           <p className="text-sm text-text-muted" aria-live="polite">
             {plural(data.total, 'itinerary', 'itineraries')} found
           </p>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {data.items.map((it) => (
-              <li key={it._id}>
-                <Link href={`/itineraries/public/${it._id}`} className="block h-full">
-                  <Card className="flex h-full flex-col gap-2 transition-shadow hover:shadow-elevated">
-                    <p className="break-words text-lg font-semibold text-text">{it.title}</p>
-                    {it.author && (
-                      <p className="flex items-center gap-1 text-sm text-text-muted">
-                        <UserRound className="h-4 w-4" /> by {it.author.name}
-                      </p>
-                    )}
-                    <p className="text-sm text-text-muted">{it.countries.map(countryName).join(' · ')}</p>
-                    {it.cities.length > 0 && (
-                      <p className="flex items-start gap-1 text-sm text-text">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
-                        {it.cities.map(cityName).join(' · ')}
-                      </p>
-                    )}
-                    <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-text-muted">
-                      <span className="flex items-center gap-1">
-                        <CalendarDays className="h-3.5 w-3.5" /> {plural(it.dayCount, 'day')}
-                      </span>
-                      {it.clonedFrom && (
-                        <span className="flex items-center gap-1">
-                          <Copy className="h-3.5 w-3.5" /> based on {it.clonedFrom.authorName}’s itinerary
-                        </span>
+          <FavouritesProvider>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {data.items.map((it) => (
+                <li key={it._id} className="relative">
+                  <Link href={`/itineraries/public/${it._id}`} className="block h-full">
+                    <Card className="flex h-full flex-col gap-2 transition-shadow hover:shadow-elevated">
+                      <p className="break-words pr-12 text-lg font-semibold text-text">{it.title}</p>
+                      {it.author && (
+                        <p className="flex items-center gap-1 text-sm text-text-muted">
+                          <UserRound className="h-4 w-4" /> by {it.author.name}
+                        </p>
                       )}
-                    </p>
-                  </Card>
-                </Link>
-              </li>
-            ))}
-          </ul>
+                      <p className="text-sm text-text-muted">{it.countries.map(countryName).join(' · ')}</p>
+                      {it.cities.length > 0 && (
+                        <p className="flex items-start gap-1 text-sm text-text">
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary-500" />
+                          {it.cities.map(cityName).join(' · ')}
+                        </p>
+                      )}
+                      <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-text-muted">
+                        <span className="flex items-center gap-1">
+                          <CalendarDays className="h-3.5 w-3.5" /> {plural(it.dayCount, 'day')}
+                        </span>
+                        {it.clonedFrom && (
+                          <span className="flex items-center gap-1">
+                            <Copy className="h-3.5 w-3.5" /> based on {it.clonedFrom.authorName}’s itinerary
+                          </span>
+                        )}
+                      </p>
+                    </Card>
+                  </Link>
+                  <FavouriteButton type="itinerary" id={it._id} name={it.title} className="absolute right-3 top-3" />
+                </li>
+              ))}
+            </ul>
+          </FavouritesProvider>
           <PageLinks page={data.page} totalPages={data.totalPages} href={(p) => hrefFor(query, p)} />
         </>
       );

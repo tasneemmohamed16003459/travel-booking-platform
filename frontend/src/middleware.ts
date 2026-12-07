@@ -11,6 +11,7 @@ const PROTECTED_PREFIXES = [
   '/bookings',
   '/itineraries',
   '/notifications',
+  '/favourites',
   '/admin',
   '/moderator',
 ];

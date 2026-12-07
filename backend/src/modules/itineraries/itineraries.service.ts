@@ -24,7 +24,7 @@ export function daysOf(itinerary: ItineraryDocument): Types.DocumentArray<any> {
 }
 
 // Used in every "public" query: Public and not hidden by an admin (GEN-10)
-const PUBLIC_FILTER = { visibility: ItineraryVisibility.PUBLIC, isHidden: { $ne: true } };
+export const PUBLIC_FILTER = { visibility: ItineraryVisibility.PUBLIC, isHidden: { $ne: true } };
 
 @Injectable()
 export class ItinerariesService {

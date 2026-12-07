@@ -15,6 +15,7 @@ import {
   Briefcase,
   Luggage,
   MessageSquare,
+  Heart,
   User as UserIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -54,6 +55,7 @@ const hotelModItems: Item[] = [
 const travelerItems: Item[] = [
   { href: '/profile', label: 'Profile', icon: UserIcon },
   { href: '/itineraries', label: 'My itineraries', icon: Calendar },
+  { href: '/favourites', label: 'My favourites', icon: Heart },
   { href: '/bookings/flights', label: 'Flight bookings', icon: Plane },
   { href: '/bookings/hotels', label: 'Hotel bookings', icon: Hotel },
 ];
