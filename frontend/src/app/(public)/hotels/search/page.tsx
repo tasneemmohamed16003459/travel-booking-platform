@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BedDouble, Hotel, MapPin, Search, Star } from 'lucide-react';
 
+import { FavouriteButton } from '@/components/favourites/FavouriteButton';
+import { FavouritesProvider } from '@/components/favourites/FavouritesProvider';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -86,7 +88,8 @@ function HotelCard({ hotel, stay }: { hotel: HotelSearchItem; stay: string }) {
   const photo = hotel.photos?.[0];
   return (
     <Card className="flex flex-col gap-4 md:flex-row">
-      <div className="h-40 w-full shrink-0 overflow-hidden rounded bg-surface-muted md:h-auto md:w-56">
+      <div className="relative h-40 w-full shrink-0 overflow-hidden rounded bg-surface-muted md:h-auto md:w-56">
+        <FavouriteButton type="hotel" id={hotel._id} name={hotel.name} className="absolute right-2 top-2" />
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -400,9 +403,11 @@ function HotelSearch({ spKey }: { spKey: string }) {
               {searched.rooms === '1' ? '' : 's'}
             </span>
           </h2>
-          {result.items.map((h) => (
-            <HotelCard key={h._id} hotel={h} stay={stay} />
-          ))}
+          <FavouritesProvider>
+            {result.items.map((h) => (
+              <HotelCard key={h._id} hotel={h} stay={stay} />
+            ))}
+          </FavouritesProvider>
           <Pagination
             page={page}
             totalPages={result.totalPages}
