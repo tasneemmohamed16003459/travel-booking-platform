@@ -37,9 +37,13 @@ const [uploading, setUploading] = useState(false);
 const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-
-  setImages(initialImages);
-
+    let active = true;
+    const syncImages = async () => {
+      await Promise.resolve();
+      if (active) setImages(initialImages);
+    };
+    void syncImages();
+    return () => { active = false; };
 }, [initialImages]);
   
   const isAuthor =

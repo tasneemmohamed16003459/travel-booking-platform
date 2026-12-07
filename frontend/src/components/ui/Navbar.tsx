@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Plane, ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Plane, ChevronDown, Bell, Menu, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { authApi } from '@/lib/api/auth';
+import { notificationsApi } from '@/lib/api/notifications';
 import { Button } from './Button';
 import { useToast } from './Toast';
 
@@ -14,7 +15,48 @@ export function Navbar() {
   const router = useRouter();
   const { show } = useToast();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const mobileNavButtonRef = useRef<HTMLButtonElement>(null);
+  const accountMenuButtonRef = useRef<HTMLButtonElement>(null);
   const user = state.status === 'authenticated' ? state.user : null;
+
+  useEffect(() => {
+    if (!user) return;
+
+    let active = true;
+    const refreshUnreadCount = () => {
+      notificationsApi
+        .unreadCount()
+        .then(({ unreadCount: count }) => {
+          if (active) setUnreadCount(count);
+        })
+        .catch(() => undefined);
+    };
+
+    refreshUnreadCount();
+    const intervalId = window.setInterval(refreshUnreadCount, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!mobileNavOpen && !menuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+
+      setMobileNavOpen(false);
+      setMenuOpen(false);
+      if (mobileNavOpen) mobileNavButtonRef.current?.focus();
+      else if (menuOpen) accountMenuButtonRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen, mobileNavOpen]);
 
   const logout = async () => {
     try {
@@ -44,9 +86,34 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            ref={mobileNavButtonRef}
+            type="button"
+            className="rounded p-2 text-text-muted hover:bg-primary-50 md:hidden"
+            aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-primary-navigation"
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
           {user ? (
+            <>
+            <Link
+              href="/notifications"
+              aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+              className="relative rounded p-2 text-text-muted hover:bg-primary-50 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            >
+              <Bell className="h-5 w-5" aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-danger px-1 text-center text-[10px] font-semibold leading-4 text-white">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
             <div className="relative">
               <button
+                ref={accountMenuButtonRef}
                 onClick={() => setMenuOpen((v) => !v)}
                 className="flex items-center gap-1.5 rounded px-2 py-1.5 text-sm text-text hover:bg-primary-50"
               >
@@ -65,6 +132,9 @@ export function Navbar() {
                     </MenuItem>
                     <MenuItem href="/notifications" onNav={() => setMenuOpen(false)}>
                       Notifications
+                    </MenuItem>
+                    <MenuItem href="/blog/my-posts" onNav={() => setMenuOpen(false)}>
+                      My blog posts
                     </MenuItem>
                     <MenuItem href="/bookings/flights" onNav={() => setMenuOpen(false)}>
                       Flight bookings
@@ -86,6 +156,7 @@ export function Navbar() {
                 </>
               )}
             </div>
+            </>
           ) : (
             <>
               <Link href="/login">
@@ -98,6 +169,28 @@ export function Navbar() {
           )}
         </div>
       </div>
+      {mobileNavOpen && (
+        <nav id="mobile-primary-navigation" className="border-t border-border-subtle bg-surface px-4 py-3 md:hidden" aria-label="Mobile navigation">
+          <div className="container-page grid gap-1">
+            {[
+              ['/flights/search', 'Flights'],
+              ['/hotels/search', 'Hotels'],
+              ['/itineraries/public', 'Itineraries'],
+              ['/blog', 'Blog'],
+              ...(user ? [['/notifications', 'Notifications'], ['/blog/my-posts', 'My blog posts']] : []),
+            ].map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setMobileNavOpen(false)}
+                className="rounded px-3 py-2 text-sm text-text hover:bg-primary-50"
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

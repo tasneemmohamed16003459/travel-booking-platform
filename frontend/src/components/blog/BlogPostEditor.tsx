@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ImagePlus, X, Upload } from 'lucide-react';
 import { blogApi } from '@/lib/api/blog';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +12,7 @@ const MAX_SIZE = 5 * 1024 * 1024;
 
 export function BlogPostEditor() {
   const { show } = useToast();
+  const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState('');
@@ -76,6 +78,14 @@ export function BlogPostEditor() {
       return;
     }
 
+    const postTags = [...new Set(
+      tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+    )];
+    if (postTags.length > 5 || postTags.some((tag) => tag.length > 30)) {
+      show('error', 'Use up to 5 tags, each 30 characters or fewer.');
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -83,10 +93,7 @@ export function BlogPostEditor() {
       const post = await blogApi.createPost({
         title: title.trim(),
         body: body.trim(),
-        tags: tags
-          .split(',')
-          .map((tag) => tag.trim())
-          .filter(Boolean),
+        tags: postTags,
         status,
       });
 
@@ -119,8 +126,9 @@ export function BlogPostEditor() {
 
       setFiles([]);
       setPreviews([]);
-    } catch (error: any) {
-      show('error', error.message || 'Could not create the post.');
+      router.push('/blog/my-posts');
+    } catch (error: unknown) {
+      show('error', error instanceof Error ? error.message : 'Could not create the post.');
     } finally {
       setSaving(false);
     }
@@ -142,12 +150,13 @@ export function BlogPostEditor() {
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
+          <label htmlFor="post-title" className="mb-2 block text-sm font-medium">
           Post title
         </label>
 
         <input
           value={title}
+          id="post-title"
           onChange={(event) => setTitle(event.target.value)}
           placeholder="Enter your post title"
           className="w-full rounded-md border border-border p-3"
@@ -156,12 +165,13 @@ export function BlogPostEditor() {
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
+          <label htmlFor="post-content" className="mb-2 block text-sm font-medium">
           Post content
         </label>
 
         <textarea
           value={body}
+          id="post-content"
           onChange={(event) => setBody(event.target.value)}
           placeholder="Write about your travel experience..."
           rows={7}
@@ -171,12 +181,13 @@ export function BlogPostEditor() {
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-medium">
+          <label htmlFor="post-tags" className="mb-2 block text-sm font-medium">
           Tags
         </label>
 
         <input
           value={tags}
+          id="post-tags"
           onChange={(event) => setTags(event.target.value)}
           placeholder="Travel, Egypt, Adventure"
           className="w-full rounded-md border border-border p-3"
@@ -206,13 +217,14 @@ export function BlogPostEditor() {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <label className="text-sm font-medium">
+          <label htmlFor="post-images" className="text-sm font-medium">
             Post images ({files.length}/{MAX_IMAGES})
           </label>
         </div>
 
         <input
           ref={fileInputRef}
+          id="post-images"
           type="file"
           accept=".jpg,.jpeg,.png,image/jpeg,image/png"
           multiple

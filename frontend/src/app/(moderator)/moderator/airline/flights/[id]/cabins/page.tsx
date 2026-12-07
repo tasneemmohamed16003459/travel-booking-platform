@@ -50,7 +50,11 @@ export default function FlightCabinsPage() {
   }, [id]);
 
   useEffect(() => {
-    load();
+    const startLoading = async () => {
+      await Promise.resolve();
+      void load();
+    };
+    void startLoading();
   }, [load]);
 
   const addCabin = async (e: React.FormEvent) => {

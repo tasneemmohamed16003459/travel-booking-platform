@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Flag } from 'lucide-react';
 
 import { api, ApiError } from '@/lib/api/client';
-import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -18,6 +18,7 @@ export default function ReportButton({
   contentType,
   contentId,
 }: ReportButtonProps) {
+  const router = useRouter();
   const auth = useAuth();
   const { show } = useToast();
 
@@ -27,9 +28,7 @@ export default function ReportButton({
 
   async function handleReport() {
     if (auth.status !== 'authenticated') {
-      window.location.href = `/login?returnUrl=${encodeURIComponent(
-        window.location.pathname,
-      )}`;
+      router.push(`/login?returnUrl=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
 

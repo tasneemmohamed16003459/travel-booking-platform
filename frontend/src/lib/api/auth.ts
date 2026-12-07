@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, ApiError } from './client';
 import type { AuthMeResponse, CurrentUser } from '@/types/auth';
 
 export const authApi = {
@@ -12,8 +12,8 @@ export const authApi = {
         email: res.user.email,
         role: res.user.role,
       };
-    } catch (error: any) {
-      if (error.status === 401) return null;
+    } catch (error: unknown) {
+      if (error instanceof ApiError && error.status === 401) return null;
       throw error;
     }
   },

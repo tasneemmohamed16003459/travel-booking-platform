@@ -78,7 +78,7 @@ function PayForm({
       if (!policies.accepted) await flightBookingsApi.acceptPolicies(booking._id);
 
       const attempt = await flightBookingsApi.pay(booking._id);
-      let paymentId = attempt.payment._id;
+      const paymentId = attempt.payment._id;
 
       if (attempt.payment.status !== 'Succeeded' && attempt.clientSecret) {
         const card = elements.getElement(CardElement);
@@ -147,11 +147,11 @@ function PaymentStep() {
 
   const [booking, setBooking] = useState<FlightBooking | null>(null);
   const [policies, setPolicies] = useState<BookingPoliciesResponse | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(bookingId ? '' : 'No booking was selected.');
   const left = useCountdown(booking?.holdExpiresAt);
 
   useEffect(() => {
-    if (!bookingId) { setError('No booking was selected.'); return; }
+    if (!bookingId) return;
     Promise.all([flightBookingsApi.get(bookingId), flightBookingsApi.policies(bookingId)])
       .then(([b, p]) => { setBooking(b); setPolicies(p); })
       .catch((e) => setError(errorText(e)));

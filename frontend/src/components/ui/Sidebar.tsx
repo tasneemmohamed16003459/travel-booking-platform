@@ -72,8 +72,8 @@ export function Sidebar({ role }: { role: UserRole }) {
     .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <aside className="w-64 shrink-0 border-r border-border-subtle bg-surface">
-      <nav className="flex flex-col gap-1 p-4">
+    <aside className="w-full shrink-0 border-b border-border-subtle bg-surface md:w-64 md:border-b-0 md:border-r">
+      <nav className="flex flex-row gap-1 overflow-x-auto p-2 md:flex-col md:p-4">
         {items.map((item) => {
           const active = item.href === activeHref;
           const Icon = item.icon;
@@ -82,7 +82,7 @@ export function Sidebar({ role }: { role: UserRole }) {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex items-center gap-3 rounded px-3 py-2 text-sm transition-colors',
+                'flex shrink-0 items-center gap-2 rounded px-3 py-2 text-sm transition-colors md:gap-3',
                 active
                   ? 'bg-primary-100 text-primary-800 font-medium'
                   : 'text-text-muted hover:bg-primary-50 hover:text-text',

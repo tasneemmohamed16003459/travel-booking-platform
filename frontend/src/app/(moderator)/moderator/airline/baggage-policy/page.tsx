@@ -45,7 +45,7 @@ export default function BaggagePolicyPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const body: any = {};
+    const body = {} as BaggagePolicy;
     for (const f of FIELDS) {
       const n = Number(values[f.key]);
       if (values[f.key] === '' || !Number.isFinite(n) || n < 0) {
