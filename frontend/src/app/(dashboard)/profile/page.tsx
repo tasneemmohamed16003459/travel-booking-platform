@@ -45,9 +45,7 @@ export default function ProfilePage() {
     if (state.status !== 'authenticated') return;
 
     let cancelled = false;
-    setIsFetchingDetails(true);
-    
-    api.get<any>('/api/users/me')
+    api.get<{ name?: string; phone?: string; preferredCurrency?: string }>('/api/users/me')
       .then((data) => {
         if (cancelled) return;
         setProfile({
@@ -56,7 +54,7 @@ export default function ProfilePage() {
           preferredCurrency: data.preferredCurrency ?? 'USD',
         });
       })
-      .catch((err) => {
+      .catch(() => {
         show('error', 'Could not load profile details.');
       })
       .finally(() => {

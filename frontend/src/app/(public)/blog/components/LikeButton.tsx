@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Heart } from 'lucide-react';
 import { api, ApiError } from '@/lib/api/client';
 import { authApi } from '@/lib/api/auth';
@@ -16,6 +17,7 @@ export default function LikeButton({
   initialLikes,
   likes,
 }: LikeButtonProps) {
+  const router = useRouter();
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(initialLikes);
   const [loading, setLoading] = useState(false);
@@ -40,9 +42,7 @@ export default function LikeButton({
 
   async function handleLike() {
     if (!authenticated) {
-      window.location.href = `/login?returnUrl=${encodeURIComponent(
-        `/blog/${postId}`,
-      )}`;
+      router.push(`/login?returnUrl=${encodeURIComponent(`/blog/${postId}`)}`);
       return;
     }
 
@@ -69,9 +69,7 @@ export default function LikeButton({
       setLikesCount(previousCount);
 
       if (error instanceof ApiError && error.status === 401) {
-        window.location.href = `/login?returnUrl=${encodeURIComponent(
-          `/blog/${postId}`,
-        )}`;
+        router.push(`/login?returnUrl=${encodeURIComponent(`/blog/${postId}`)}`);
       } else {
         alert(
           error instanceof Error

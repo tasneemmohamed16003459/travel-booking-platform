@@ -5,6 +5,7 @@ import { Plane, Hotel, Map, BookOpen, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/hooks/useAuth';
+import { Navbar } from '@/components/ui/Navbar';
 
 export default function HomePage() {
   const state = useAuth();
@@ -49,6 +50,8 @@ export default function HomePage() {
   ];
 
   return (
+    <>
+    <Navbar />
     <main className="min-h-screen">
       <section className="container-page py-20 text-center">
         {greeting && (
@@ -105,5 +108,6 @@ export default function HomePage() {
         })}
       </section>
     </main>
+    </>
   );
 }

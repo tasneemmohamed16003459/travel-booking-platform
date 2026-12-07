@@ -45,7 +45,11 @@ export default function AirlineFlightsPage() {
   }, [page]);
 
   useEffect(() => {
-    load();
+    const startLoading = async () => {
+      await Promise.resolve();
+      void load();
+    };
+    void startLoading();
   }, [load]);
 
   // FLT-06: only called from the dialog's Confirm button

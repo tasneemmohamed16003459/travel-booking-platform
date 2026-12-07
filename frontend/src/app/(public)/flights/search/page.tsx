@@ -133,9 +133,9 @@ function FlightSearch() {
       });
       setResult(res);
       setPage(p);
-    } catch (e: any) {
+    } catch (e: unknown) {
       setResult(null);
-      setError(e?.message ?? 'Search failed. Please try again.');
+      setError(e instanceof Error ? e.message : 'Search failed. Please try again.');
     } finally {
       setLoading(false);
     }

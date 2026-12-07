@@ -17,11 +17,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function ConfirmationStep() {
   const bookingId = useSearchParams().get('booking') ?? '';
   const [booking, setBooking] = useState<FlightBooking | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(bookingId ? '' : 'No booking was selected.');
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
-    if (!bookingId) { setError('No booking was selected.'); return; }
+    if (!bookingId) return;
     let cancelled = false;
     (async () => {
       try {

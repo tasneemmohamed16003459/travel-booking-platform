@@ -43,7 +43,7 @@ export default function CancellationPolicyPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    let tiers: { daysBeforeDeparture: number; refundPercent: number }[] = [];
+    const tiers: { daysBeforeDeparture: number; refundPercent: number }[] = [];
 
     if (!nonRefundable) {
       for (const r of rows) {

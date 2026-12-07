@@ -56,13 +56,17 @@ async function request<T>(path: string, opts: ApiOptions = {}): Promise<T> {
   const data = text ? safeParse(text) : null;
 
   if (!res.ok) {
-    const message =
-      (data as any)?.message ??
-      (Array.isArray((data as any)?.message)
-        ? (data as any).message.join(', ')
-        : `Request failed with status ${res.status}`);
+    const payload = data && typeof data === 'object'
+      ? data as { message?: unknown }
+      : null;
+    const errorMessage = payload?.message;
+    const message = Array.isArray(errorMessage)
+      ? errorMessage.filter((item): item is string => typeof item === 'string').join(', ')
+      : typeof errorMessage === 'string'
+        ? errorMessage
+        : `Request failed with status ${res.status}`;
     throw new ApiError(
-      typeof message === 'string' ? message : 'Request failed',
+      message,
       res.status,
       data,
     );

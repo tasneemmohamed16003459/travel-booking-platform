@@ -62,13 +62,17 @@ export default function CommentsSection({
   }, []);
 
   useEffect(() => {
-    setComments(initialComments);
+    let active = true;
+    const syncComments = async () => {
+      await Promise.resolve();
+      if (active) setComments(initialComments);
+    };
+    void syncComments();
+    return () => { active = false; };
   }, [initialComments]);
 
   function redirectToLogin() {
-    window.location.href = `/login?returnUrl=${encodeURIComponent(
-      `/blog/${postId}`,
-    )}`;
+    router.push(`/login?returnUrl=${encodeURIComponent(`/blog/${postId}`)}`);
   }
 
   async function handleAddComment(

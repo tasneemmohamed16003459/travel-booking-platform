@@ -165,7 +165,7 @@ export default async function BlogSearchPage({
             </h2>
 
             <p className="mt-2 text-sm text-text-muted">
-              {result?.total ?? 0} results for "{keyword}"
+              {result?.total ?? 0} results for &quot;{keyword}&quot;
             </p>
 
           </div>

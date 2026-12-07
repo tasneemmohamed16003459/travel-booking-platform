@@ -13,12 +13,36 @@ import { useToast } from '@/components/ui/Toast';
 import { moderatorAirlineApi } from '@/lib/api/moderator-airline';
 import { errorText } from '@/lib/errors';
 
+interface FlightBookingRow {
+  _id: string;
+  bookingReference?: string;
+  reference?: string;
+  cabinClass?: string;
+  passengers?: unknown[];
+  createdAt?: string;
+  status: string;
+}
+
+interface CabinSummary {
+  _id?: string;
+  cabinClass: string;
+  totalSeats: number;
+  availableSeats: number;
+}
+
+interface FlightBookingsResult {
+  data: FlightBookingRow[];
+  page: number;
+  totalPages: number;
+  cabins: CabinSummary[];
+}
+
 // FLT-29: bookings of one flight + passenger list as CSV
 export default function FlightBookingsPage() {
   const { id } = useParams<{ id: string }>();
   const { show } = useToast();
   const [page, setPage] = useState(1);
-  const [res, setRes] = useState<any>(null);
+  const [res, setRes] = useState<FlightBookingsResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [downloading, setDownloading] = useState(false);
@@ -36,7 +60,11 @@ export default function FlightBookingsPage() {
   }, [id, page]);
 
   useEffect(() => {
-    load();
+    const startLoading = async () => {
+      await Promise.resolve();
+      void load();
+    };
+    void startLoading();
   }, [load]);
 
   const downloadCsv = async () => {
@@ -58,8 +86,8 @@ export default function FlightBookingsPage() {
     }
   };
 
-  const bookings: any[] = res?.data ?? [];
-  const cabins: any[] = res?.cabins ?? [];
+  const bookings = res?.data ?? [];
+  const cabins = res?.cabins ?? [];
 
   return (
     <div>

@@ -4,10 +4,33 @@ import type {
   CancellationPolicy,
   MyAirline,
   MyFlight,
+  MyFlightCabin,
   Page,
 } from '@/types/moderator-airline';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+
+interface FlightBookingsResult {
+  data: {
+    _id: string;
+    bookingReference?: string;
+    reference?: string;
+    cabinClass?: string;
+    passengers?: unknown[];
+    createdAt?: string;
+    status: string;
+  }[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  cabins: {
+    _id?: string;
+    cabinClass: string;
+    totalSeats: number;
+    availableSeats: number;
+  }[];
+}
 
 // Every request of the airline moderator dashboard. The backend checks the
 // Airline Moderator role and the airline ownership on each of these.
@@ -26,7 +49,7 @@ export const moderatorAirlineApi = {
   listFlights: (page = 1, limit = 10) =>
     api.get<Page<MyFlight>>('/api/flights/mine', { query: { page, limit } }),
 
-  getFlight: (id: string) => api.get<any>(`/api/flights/${id}`),
+  getFlight: (id: string) => api.get<MyFlight>(`/api/flights/${id}`),
 
   createFlight: (body: {
     flightNumber: string;
@@ -34,28 +57,28 @@ export const moderatorAirlineApi = {
     destinationIata: string;
     departureTime: string;
     arrivalTime: string;
-  }) => api.post<any>('/api/flights', body),
+  }) => api.post<MyFlight>('/api/flights', body),
 
   updateFlight: (id: string, body: { departureTime?: string; arrivalTime?: string }) =>
-    api.patch<any>(`/api/flights/${id}`, body),
+    api.patch<MyFlight>(`/api/flights/${id}`, body),
 
   // FLT-06: confirmed: true is sent only after the dialog's Confirm button
   cancelFlight: (id: string, reason: string) =>
-    api.post<any>(`/api/flights/${id}/cancel`, { reason, confirmed: true }),
+    api.post<MyFlight>(`/api/flights/${id}/cancel`, { reason, confirmed: true }),
 
   addCabin: (
     flightId: string,
     body: { cabinClass: string; totalSeats: number; adultPrice: number },
-  ) => api.post<any>(`/api/flights/${flightId}/cabins`, body),
+  ) => api.post<MyFlightCabin>(`/api/flights/${flightId}/cabins`, body),
 
   updateCabin: (
     flightId: string,
     cabinId: string,
     body: { totalSeats?: number; adultPrice?: number },
-  ) => api.patch<any>(`/api/flights/${flightId}/cabins/${cabinId}`, body),
+  ) => api.patch<MyFlightCabin>(`/api/flights/${flightId}/cabins/${cabinId}`, body),
 
   listBookings: (flightId: string, page = 1, limit = 10) =>
-    api.get<any>(`/api/flights/${flightId}/bookings`, { query: { page, limit } }),
+    api.get<FlightBookingsResult>(`/api/flights/${flightId}/bookings`, { query: { page, limit } }),
 
   // FLT-29: the CSV is a file download, so it uses fetch directly with the cookie
   downloadPassengersCsv: async (flightId: string): Promise<{ blob: Blob; filename: string }> => {

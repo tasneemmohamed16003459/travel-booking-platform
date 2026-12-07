@@ -7,6 +7,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { api } from '@/lib/api/client';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -15,6 +16,11 @@ import BlogPagination from './components/BlogPagination';
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+
+export const metadata: Metadata = {
+  title: 'Travel Blog | Travel Booking',
+  description: 'Discover travel experiences, destination guides, and stories from the travel community.',
+};
 
 function getImageUrl(url: string) {
   if (url.startsWith('http://') || url.startsWith('https://')) {
@@ -106,10 +112,15 @@ async function BlogListContent({
 
 <div className="mt-6">
   <Link
-    href="/blog/create"
+    href="/blog/new"
     className="inline-flex items-center rounded-lg bg-white px-5 py-3 text-sm font-semibold text-primary-900 transition hover:bg-white/90"
   >
     + Create Post
+  </Link>
+</div>
+<div className="mt-3">
+  <Link href="/blog/my-posts" className="text-sm font-medium text-white underline underline-offset-4">
+    Manage my posts
   </Link>
 </div>
 

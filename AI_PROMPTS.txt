@@ -468,3 +468,10 @@ Tool: Claude Code
 Related Requirement: HTL-01, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10, HTL-22 (Milestone 2 Phase 5 - hotel moderator dashboard)
 Prompt: Pull the latest develop, then build the hotel moderator dashboard under /moderator/hotel: profile, rooms list, new room, edit room, availability, reservations and policies. Cover editing the hotel, room CRUD, availability ranges, block/deactivate/delete with overlap warnings, a per-day availability calendar, check-in/out times, cancellation tiers and the reservations list, using the same design system as Salma's airline dashboard and disjoint routes. Write a report explaining everything and open a PR.
 How the output was used: Claude Code added three hotel-module endpoints (GET /api/hotels/mine, GET /api/hotels/:id/rooms, GET /api/hotels/:id/rooms/:roomId/conflicts) with unit tests, moved the placeholder hotel pages from /hotel to /moderator/hotel, and built the seven pages, a calendar component, a shared room form and a conflict list, reusing the team's components. Checked with backend tsc and tests (34 passing), frontend tsc, ESLint and next build, and a headless-browser walkthrough of every page against the running backend with an in-memory TEST database (34 checks passed). The report is in docs/api/layla-phase5-hotel-moderator.md.
+
+Date: 2026-12-07
+Student: Ahmed Salah
+Tool: ChatGPT
+Related Requirement: GEN-01, BLG-01, BLG-03, BLG-04, BLG-08, GEN-03, GEN-14, GEN-16
+Prompt: Continue Phase 6 of the travel-booking-platform project. Implement frontend notifications and blog author tools, then add the requested cross-cutting UX improvements. Do not modify backend files.
+How used: Used ChatGPT to implement and review frontend changes, run lint and a production build, and manually check representative notification, blog author, form validation, and confirmation flows.

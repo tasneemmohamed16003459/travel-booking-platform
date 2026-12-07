@@ -62,14 +62,6 @@ interface BlogPostPageProps {
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
 
-function getImageUrl(url: string) {
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url;
-  }
-
-  return `${API_BASE}${url.startsWith('/') ? '' : '/'}${url}`;
-}
-
 function formatDate(date: string) {
   return new Date(date).toLocaleDateString('en-US', {
     year: 'numeric',
