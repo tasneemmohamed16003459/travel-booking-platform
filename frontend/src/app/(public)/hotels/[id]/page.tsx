@@ -19,6 +19,7 @@ import {
 import type { HotelDetails } from '@/types/hotels';
 import { StayForm } from '../components/StayForm';
 import { RoomSelector } from '../components/RoomSelector';
+import { HotelReply } from '@/components/hotel-booking/HotelReply';
 import { ReviewsPager } from '../components/ReviewsPager';
 
 interface PageProps {
@@ -255,6 +256,7 @@ export default async function HotelDetailsPage({
                   {r.comment && (
                     <p className="text-sm text-text-muted">{r.comment}</p>
                   )}
+                  {r.reply && <HotelReply reply={r.reply} />}
                 </Card>
               ))}
             </div>

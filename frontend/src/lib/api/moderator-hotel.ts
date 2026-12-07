@@ -13,6 +13,7 @@ import type {
   RoomConflicts,
   UpdateRoomInput,
 } from '@/types/moderator-hotel';
+import type { HotelDetails, ReviewReply } from '@/types/hotels';
 
 // Every request of the hotel moderator dashboard. The backend checks the
 // Hotel Moderator role and that the hotel is assigned to the caller on each one.
@@ -25,6 +26,16 @@ export const moderatorHotelApi = {
   // HTL-09, HTL-10
   savePolicies: (id: string, body: HotelPoliciesInput) =>
     api.put<MyHotel>(`/api/hotels/${id}/policies`, body),
+
+  // HTL-26: the public hotel page's reviews, so admin-hidden ones are left out (GEN-10)
+  listReviews: (hotelId: string, page = 1) =>
+    api.get<HotelDetails>(`/api/hotels/${hotelId}`, { query: { page } }),
+
+  createReply: (reviewId: string, comment: string) =>
+    api.post<{ reply: ReviewReply }>(`/api/reviews/${reviewId}/reply`, { comment }),
+
+  updateReply: (reviewId: string, comment: string) =>
+    api.patch<{ reply: ReviewReply }>(`/api/reviews/${reviewId}/reply`, { comment }),
 
   // HTL-03 (the backend caps a page at 10)
   listRooms: (hotelId: string, page = 1, limit = 10) =>
