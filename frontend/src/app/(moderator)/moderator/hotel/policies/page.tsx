@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -56,7 +57,7 @@ function toTiers(rows: Row[]): { tiers?: HotelCancellationTier[]; error?: string
 // HTL-09 check-in / check-out times, HTL-10 cancellation refund tiers
 export default function HotelPoliciesPage() {
   const { hotel, setHotel, loading, error } = useMyHotel();
-  if (loading) return <p className="text-text-muted">Loading...</p>;
+  if (loading) return <PageSkeleton label="Loading" />;
   if (error || !hotel) return <Card className="text-sm text-danger">{error || 'Hotel not found'}</Card>;
   return <PoliciesForm hotel={hotel} onSaved={setHotel} />;
 }

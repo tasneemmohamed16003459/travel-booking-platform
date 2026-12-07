@@ -94,7 +94,7 @@ async function BlogListContent({
     <div className="space-y-10">
 
       {/* Blog Header */}
-      <section className="rounded-2xl bg-primary-900 px-6 py-12 text-white md:px-12 md:py-16">
+      <section className="on-dark rounded-2xl bg-primary-900 px-6 py-12 text-white md:px-12 md:py-16">
         <div className="mx-auto max-w-3xl text-center">
 
           <Badge className="mb-5 bg-white/15 text-white">
@@ -143,7 +143,7 @@ async function BlogListContent({
               name="keyword"
               defaultValue={keyword}
               placeholder="Search travel stories, destinations..."
-              className="h-12 w-full rounded-md border border-border bg-white pl-12 pr-4 text-sm outline-none focus:border-primary-500"
+              className="h-12 w-full rounded-md border border-border-strong bg-white pl-12 pr-4 text-sm outline-none focus:border-primary-500"
             />
 
           </div>
@@ -210,6 +210,7 @@ async function BlogListContent({
                 <Link
                   href={`/blog/${post._id}`}
                   className="group/image block"
+                  aria-label={post.title}
                 >
 
                   <div className="h-52 overflow-hidden bg-primary-100">

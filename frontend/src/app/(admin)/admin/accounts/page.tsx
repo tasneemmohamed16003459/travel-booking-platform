@@ -107,7 +107,7 @@ export default function AdminAccountsPage() {
 
       {/* Filters */}
       <Card>
-        <form onSubmit={onSearch} className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
+        <form onSubmit={onSearch} className="grid gap-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[2fr_1fr_1fr_auto]">
           <Input
             label="Search"
             name="search"
@@ -172,7 +172,7 @@ export default function AdminAccountsPage() {
       ) : data ? (
         <>
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
+            <table className="table-fit w-full text-left text-sm">
               <thead className="border-b border-border-subtle bg-surface-muted text-text-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Name</th>
@@ -187,7 +187,7 @@ export default function AdminAccountsPage() {
                 {data.items.map((account) => (
                   <tr key={account._id} className="border-b border-border-subtle last:border-0">
                     <td className="px-4 py-3 font-medium text-text">{account.name}</td>
-                    <td className="px-4 py-3 text-text-muted">{account.email}</td>
+                    <td className="wrap-anywhere px-4 py-3 text-text-muted">{account.email}</td>
                     <td className="px-4 py-3 text-text-muted">{account.role}</td>
                     <td className="px-4 py-3">
                       <Badge tone={statusTone[account.status]}>{account.status}</Badge>

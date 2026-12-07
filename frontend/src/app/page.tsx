@@ -5,7 +5,10 @@ import { Plane, Hotel, Map, BookOpen, Users } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/hooks/useAuth';
+import { Footer } from '@/components/ui/Footer';
+import { HeroScene } from '@/components/ui/HeroScene';
 import { Navbar } from '@/components/ui/Navbar';
+import { cn } from '@/lib/utils';
 
 export default function HomePage() {
   const state = useAuth();
@@ -52,61 +55,67 @@ export default function HomePage() {
   return (
     <>
     <Navbar />
-    <main className="min-h-screen">
-      <section className="container-page py-20 text-center">
-        {greeting && (
-          <p className="mb-3 text-sm font-medium text-primary-600">
-            {greeting}
+    <main>
+      <section className="on-dark relative isolate overflow-hidden bg-primary-900">
+        <HeroScene className="absolute inset-x-0 bottom-0 -z-10 h-3/5 w-full lg:h-full" />
+        <div className="container-page flex min-h-[34rem] flex-col justify-start pb-56 pt-16 md:min-h-[38rem] md:pt-24">
+          {greeting && <p className="mb-3 text-base font-medium text-accent-400">{greeting}</p>}
+
+          <h1 className="max-w-2xl text-4xl font-bold leading-[1.05] text-white sm:text-5xl md:text-6xl">
+            Plan, book, and share your next trip
+          </h1>
+
+          <p className="mt-5 max-w-md text-lg text-primary-100">
+            Flights, hotels, itineraries, and a travel community, all in one place.
           </p>
-        )}
 
-        <h1 className="mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-text md:text-5xl">
-          Plan, book, and share your next trip
-        </h1>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/flights/search">
+              <Button size="lg" className="bg-accent-400 text-primary-900 hover:bg-accent-100 active:bg-accent-100">
+                <Plane className="h-5 w-5" aria-hidden /> Find flights
+              </Button>
+            </Link>
 
-        <p className="mx-auto mt-4 max-w-xl text-base text-text-muted">
-          Flights, hotels, itineraries, and a travel community — all in one place.
-        </p>
-
-        <div className="mt-8 flex justify-center gap-3">
-          <Link href="/flights/search">
-            <Button size="lg">Find flights</Button>
-          </Link>
-
-          <Link href="/hotels/search">
-            <Button variant="secondary" size="lg">
-              Find hotels
-            </Button>
-          </Link>
+            <Link href="/hotels/search">
+              <Button size="lg" variant="secondary" className="border-transparent">
+                <Hotel className="h-5 w-5" aria-hidden /> Find hotels
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="container-page grid gap-4 pb-20 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {features.map((feature) => {
+      {/* Flights and Hotels are the main jobs, so they get the wide cards */}
+      <section className="container-page relative -mt-16 grid gap-4 pb-20 md:grid-cols-6">
+        {features.map((feature, index) => {
           const Icon = feature.icon;
 
           return (
             <Link
               key={feature.title}
               href={feature.href}
-              className="block h-full"
+              className={cn('block rounded-md', index < 2 ? 'md:col-span-3' : 'md:col-span-2')}
             >
-              <Card className="h-full cursor-pointer transition duration-200 hover:-translate-y-1 hover:shadow-elevated">
-                <Icon className="mb-3 h-6 w-6 text-primary-500" />
-
-                <h3 className="mb-1 text-base font-semibold text-text">
-                  {feature.title}
-                </h3>
-
-                <p className="text-sm text-text-muted">
-                  {feature.description}
-                </p>
+              <Card
+                className={cn(
+                  'flex h-full items-start gap-4 p-6 shadow-elevated transition-colors hover:border-primary-500',
+                  index >= 2 && 'md:flex-col lg:flex-row',
+                )}
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+                  <Icon className="h-6 w-6" aria-hidden />
+                </span>
+                <div>
+                  <h2 className="mb-1 text-xl font-bold text-text">{feature.title}</h2>
+                  <p className="text-sm text-text-muted">{feature.description}</p>
+                </div>
               </Card>
             </Link>
           );
         })}
       </section>
     </main>
+    <Footer />
     </>
   );
 }

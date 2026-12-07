@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Download } from 'lucide-react';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Pagination } from '@/components/ui/Pagination';
@@ -97,7 +98,7 @@ export default function FlightBookingsPage() {
       >
         <ArrowLeft className="h-4 w-4" /> Back to flights
       </Link>
-      <div className="mb-5 flex items-start justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-text">Bookings</h1>
           <p className="text-text-muted">All bookings on this flight.</p>
@@ -122,14 +123,14 @@ export default function FlightBookingsPage() {
       )}
 
       {loading ? (
-        <p className="text-text-muted">Loading...</p>
+        <PageSkeleton label="Loading" />
       ) : error ? (
         <p className="text-danger">{error}</p>
       ) : bookings.length === 0 ? (
         <EmptyState title="No bookings yet" description="Bookings for this flight will show up here." />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full text-left text-sm">
+          <table className="table-fit w-full text-left text-sm">
             <thead className="border-b border-border-subtle text-text-muted">
               <tr>
                 <th className="px-4 py-3">Booking</th>

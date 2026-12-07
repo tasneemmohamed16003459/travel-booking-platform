@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -60,7 +61,7 @@ export default function EditFlightPage() {
     }
   };
 
-  if (loading) return <p className="text-text-muted">Loading...</p>;
+  if (loading) return <PageSkeleton label="Loading" />;
   if (!flight) return <p className="text-danger">{error || 'Flight not found.'}</p>;
 
   const locked = flight.status !== 'scheduled';

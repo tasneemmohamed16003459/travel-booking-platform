@@ -72,7 +72,7 @@ export default function ReportButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1 rounded-md p-2 text-text-muted transition hover:bg-red-50 hover:text-red-600"
+        className="inline-flex items-center gap-1 rounded-md p-2 text-text-muted transition hover:bg-danger/10 hover:text-danger"
         aria-label="Report content"
       >
         <Flag className="h-4 w-4" />
@@ -98,7 +98,7 @@ export default function ReportButton({
             placeholder="Enter your reason..."
             maxLength={500}
             rows={4}
-            className="w-full resize-none rounded-md border border-border bg-white p-3 text-sm outline-none focus:border-primary-500"
+            className="w-full resize-none rounded-md border border-border-strong bg-white p-3 text-sm outline-none focus:border-primary-500"
           />
 
           <p className="text-right text-xs text-text-muted">

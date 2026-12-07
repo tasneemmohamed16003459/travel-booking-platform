@@ -13,3 +13,14 @@ export function SkeletonCard() {
     </div>
   );
 }
+
+// Placeholder for a whole page or form while its data loads
+export function PageSkeleton({ label = 'Loading' }: { label?: string }) {
+  return (
+    <div role="status" aria-label={label} className="w-full space-y-4">
+      <Skeleton className="h-8 w-1/3" />
+      <SkeletonCard />
+      <SkeletonCard />
+    </div>
+  );
+}

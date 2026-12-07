@@ -121,7 +121,7 @@ export default async function HotelDetailsPage({
         )}
         <div className="space-y-1">
           <p
-            className="text-sm text-warning"
+            className="text-sm text-accent-500"
             aria-label={`${hotel.starClass} star hotel`}
           >
             {stars(hotel.starClass)}
@@ -242,7 +242,7 @@ export default async function HotelDetailsPage({
                   <div className="flex items-center justify-between">
                     <p className="font-medium text-text">{reviewerName(r)}</p>
                     <p
-                      className="text-sm text-warning"
+                      className="text-sm text-accent-500"
                       aria-label={`Rated ${r.rating} out of 5`}
                     >
                       {stars(r.rating)}

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -43,7 +44,7 @@ export default function NewRoomPage() {
     }
   };
 
-  if (loading) return <p className="text-text-muted">Loading...</p>;
+  if (loading) return <PageSkeleton label="Loading" />;
   if (error || !hotel) return <Card className="text-sm text-danger">{error || 'Hotel not found'}</Card>;
 
   return (

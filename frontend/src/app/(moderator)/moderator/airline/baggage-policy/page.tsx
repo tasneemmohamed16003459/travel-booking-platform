@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -65,7 +66,7 @@ export default function BaggagePolicyPage() {
     }
   };
 
-  if (loading) return <p className="text-text-muted">Loading...</p>;
+  if (loading) return <PageSkeleton label="Loading" />;
   if (error) return <p className="text-danger">{error}</p>;
 
   return (

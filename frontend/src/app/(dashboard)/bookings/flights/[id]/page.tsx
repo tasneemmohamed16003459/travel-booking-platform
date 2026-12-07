@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useToast } from '@/components/ui/Toast';
@@ -67,7 +68,7 @@ export default function BookingDetailsPage() {
       </div>
     );
   }
-  if (!booking) return <p className="text-text-muted">Loading booking…</p>;
+  if (!booking) return <PageSkeleton label="Loading booking" />;
 
   const ticketReady = booking.status === 'Confirmed' || booking.status === 'Completed';
   const payment = booking.payments?.[0];

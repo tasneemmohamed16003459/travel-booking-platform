@@ -162,7 +162,7 @@ export function GuestForm({ hotelId, checkIn, checkOut, nights, currency, rooms,
                     <label key={c} className="flex flex-col gap-1 text-xs text-text-muted">
                       Child {c + 1} age
                       <select
-                        className="h-10 rounded border border-border bg-surface px-2 text-sm text-text focus:border-primary-500"
+                        className="h-10 rounded border border-border-strong bg-surface px-2 text-sm text-text focus:border-primary-500"
                         value={age}
                         aria-invalid={age === ''}
                         onChange={(e) =>

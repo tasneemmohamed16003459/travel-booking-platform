@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { CalendarDays, Heart, Hotel, Map, MapPin, UserRound } from 'lucide-react';
 import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { FavouritesProvider } from '@/components/favourites/FavouritesProvider';
+import { HotelPhoto } from '@/components/ui/HotelPhoto';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Pagination } from '@/components/ui/Pagination';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { favouritesApi, type FavouriteItem, type FavouriteType } from '@/lib/api/favourites';
-import { cityLabel, photoUrl, stars } from '@/lib/hotelFormat';
+import { cityLabel, stars } from '@/lib/hotelFormat';
 import { countryName, plural } from '@/lib/itineraryFormat';
 import { useKeyedLoad } from '@/lib/moderator-hotel';
 import type { Paginated } from '@/types/hotels';
@@ -136,21 +137,15 @@ function FavouriteList({ type }: { type: FavouriteType }) {
 const CARD = 'flex h-full gap-4 pr-16 transition-shadow hover:shadow-elevated';
 
 function HotelCard({ hotel }: { hotel: Extract<FavouriteItem, { type: 'hotel' }>['item'] }) {
-  const photo = hotel.photos?.[0];
   return (
     <Link href={`/hotels/${hotel._id}`} className="block h-full">
       <Card className={CARD}>
         <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded bg-surface-muted">
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photoUrl(photo)} alt="" className="h-full w-full object-cover" />
-          ) : (
-            <Hotel className="h-8 w-8 text-primary-400" strokeWidth={1.5} aria-hidden="true" />
-          )}
+          <HotelPhoto name={hotel.name} photo={hotel.photos?.[0]} />
         </div>
         <div className="min-w-0 space-y-1">
           <p className="break-words font-semibold text-text">{hotel.name}</p>
-          <p className="text-sm text-warning" role="img" aria-label={`${hotel.starClass} star hotel`}>
+          <p className="text-sm text-accent-500" role="img" aria-label={`${hotel.starClass} star hotel`}>
             {stars(hotel.starClass)}
           </p>
           <p className="flex items-center gap-1 text-sm text-text-muted">

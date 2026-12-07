@@ -207,7 +207,7 @@ function ProviderTable({ providers, money }: { providers: ProviderAnalytics[]; m
   return (
     <div>
       <Card className="overflow-x-auto p-0">
-        <table className="w-full text-left text-sm">
+        <table className="table-fit w-full text-left text-sm">
           <caption className="px-4 py-3 text-left font-semibold text-text">All providers, highest revenue first</caption>
           <thead className="border-y border-border-subtle bg-surface-muted text-text-muted">
             <tr>

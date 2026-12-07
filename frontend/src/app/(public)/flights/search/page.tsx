@@ -8,7 +8,10 @@ import { Plane, Search } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { SkeletonCard } from '@/components/ui/Skeleton';
+import { RouteLine, Ticket } from '@/components/ui/Ticket';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { flightsApi } from '@/lib/api/flights';
@@ -59,42 +62,38 @@ function FlightCard({ flight }: { flight: FlightItem }) {
   const from = Math.min(...prices);
 
   return (
-    <Card className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div className="space-y-1">
-        <p className="text-sm text-text-muted">
-          {flight.airline?.name ?? 'Airline'} · {flight.flightNumber}
-        </p>
-        <p className="text-lg font-semibold text-text">
-          {localTime(flight.departureLocal)}{' '}
-          {iata(flight.origin, flight.originIata)} →{' '}
-          {localTime(flight.arrivalLocal)}{' '}
-          {iata(flight.destination, flight.destinationIata)}
-        </p>
-        <p className="text-xs text-text-muted">
-          {localDate(flight.departureLocal)} · {durationText(flight)} (local
-          airport times)
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1 text-xs text-text-muted">
-          {cabins.map((c) => (
-            <span key={c.cabinClass}>
-              {cabinLabel(c.cabinClass)} {money(cabinPrice(c))}
-              {c.availableSeats !== undefined &&
-                ` (${c.availableSeats} left)`}
-            </span>
-          ))}
-        </div>
+    <Ticket
+      stub={
+        <>
+          {prices.length > 0 && (
+            <p className="text-2xl font-bold text-text">
+              <span className="text-sm font-normal text-text-muted">from </span>
+              {money(from)}
+            </p>
+          )}
+          <Link href={`/flights/${flight._id}`}>
+            <Button size="sm" className="w-full">View details</Button>
+          </Link>
+        </>
+      }
+    >
+      <RouteLine
+        from={iata(flight.origin, flight.originIata)}
+        to={iata(flight.destination, flight.destinationIata)}
+        departs={[localDate(flight.departureLocal), localTime(flight.departureLocal)]}
+        arrives={[localDate(flight.arrivalLocal), localTime(flight.arrivalLocal)]}
+        label={`${flight.airline?.name ?? 'Airline'} · ${flight.flightNumber}`}
+      />
+      <p className="text-sm text-text-muted">{durationText(flight)} (local airport times)</p>
+      <div className="flex flex-wrap gap-2">
+        {cabins.map((c) => (
+          <Badge key={c.cabinClass}>
+            {cabinLabel(c.cabinClass)} {money(cabinPrice(c))}
+            {c.availableSeats !== undefined && ` (${c.availableSeats} left)`}
+          </Badge>
+        ))}
       </div>
-      <div className="flex items-center gap-4">
-        {prices.length > 0 && (
-          <p className="text-xl font-bold text-primary-700">
-            from {money(from)}
-          </p>
-        )}
-        <Link href={`/flights/${flight._id}`}>
-          <Button size="sm">View details</Button>
-        </Link>
-      </div>
-    </Card>
+    </Ticket>
   );
 }
 
@@ -341,7 +340,7 @@ function FlightSearch() {
 // useSearchParams needs a Suspense boundary
 export default function FlightSearchPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<SkeletonCard />}>
       <FlightSearch />
     </Suspense>
   );

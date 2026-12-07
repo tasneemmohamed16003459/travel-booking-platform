@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -22,7 +23,7 @@ type Errors = Partial<Record<'name' | 'address' | 'cityId' | 'description' | 'ph
 // HTL-01: the moderator edits the profile of the hotel assigned to them
 export default function HotelProfilePage() {
   const { hotel, setHotel, loading, error } = useMyHotel();
-  if (loading) return <p className="text-text-muted">Loading...</p>;
+  if (loading) return <PageSkeleton label="Loading" />;
   if (error || !hotel) return <Card className="text-sm text-danger">{error || 'Hotel not found'}</Card>;
   return <ProfileForm hotel={hotel} onSaved={setHotel} />;
 }
@@ -94,7 +95,7 @@ function ProfileForm({ hotel, onSaved }: { hotel: MyHotel; onSaved: (hotel: MyHo
       <p className="mb-5 text-text-muted">The details travellers see on your hotel page.</p>
       <Card>
         <div className="mb-4 flex items-center gap-3">
-          <span className="text-warning" aria-label={`${hotel.starClass} stars`}>
+          <span className="text-accent-500" aria-label={`${hotel.starClass} stars`}>
             {stars(hotel.starClass)}
           </span>
           <Badge tone={hotel.isActive === false ? 'danger' : 'success'}>

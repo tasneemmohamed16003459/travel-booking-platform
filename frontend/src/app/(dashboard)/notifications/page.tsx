@@ -80,7 +80,7 @@ export default function NotificationsPage() {
       {loading ? (
         <div className="space-y-3" aria-label="Loading notifications">
           {[1, 2, 3].map((item) => (
-            <div key={item} className="h-24 animate-pulse rounded-lg bg-surface-muted" />
+            <div key={item} className="h-24 skeleton rounded-lg" />
           ))}
         </div>
       ) : error ? (

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -65,7 +66,7 @@ function PassengersStep() {
     );
   }
   if (loadError) return <p className="text-danger">{loadError}</p>;
-  if (!flight) return <p className="text-text-muted">Loading…</p>;
+  if (!flight) return <PageSkeleton label="Loading" />;
 
   const policy = flight.airline.baggagePolicy;
   const maxBags = policy?.maxExtraBags ?? 0;
@@ -125,7 +126,7 @@ function PassengersStep() {
               <div className="space-y-2">
                 <label className="text-sm font-medium">Extra checked bags</label>
                 <select
-                  className="h-11 w-full rounded border border-border bg-surface px-3 text-sm"
+                  className="h-11 w-full rounded border border-border-strong bg-surface px-3 text-sm"
                   value={p.extraBags}
                   onChange={(e) => setBags(i, Number(e.target.value))}
                 >
@@ -170,7 +171,7 @@ function PassengersStep() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="text-text-muted">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading" />}>
       <PassengersStep />
     </Suspense>
   );

@@ -78,7 +78,7 @@ export function ReviewReplyForm({ review }: { review: HotelReview }) {
         aria-invalid={!!error || tooLong}
         aria-describedby={`${fieldId}-help`}
         className={cn(
-          'w-full rounded border border-border bg-surface p-3 text-sm text-text focus:border-primary-500',
+          'w-full rounded border border-border-strong bg-surface p-3 text-sm text-text focus:border-primary-500',
           (error || tooLong) && 'border-danger',
         )}
       />

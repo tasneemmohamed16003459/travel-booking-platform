@@ -227,7 +227,7 @@ function Filters({ f, reference: ref, filtered }: { f: ReturnType<typeof parse>[
 
 function Notice({ title, lines }: { title: string; lines: string[] }) {
   return (
-    <div className="rounded border border-danger/30 bg-[#FDECEC] p-4 text-sm text-[#8A2E2E]" role="alert">
+    <div className="rounded border border-danger/30 bg-danger/10 p-4 text-sm text-danger" role="alert">
       <p className="font-medium">{title}</p>
       <ul className="mt-1 list-disc pl-5">
         {lines.map((l) => <li key={l}>{l}</li>)}

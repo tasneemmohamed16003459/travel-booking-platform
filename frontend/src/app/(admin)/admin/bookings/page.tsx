@@ -113,7 +113,7 @@ export default function AdminBookingsPage() {
       <Card>
         <form
           onSubmit={apply}
-          className="grid gap-4 md:grid-cols-[1fr_1fr_1fr_1fr_auto_auto] md:items-end"
+          className="grid gap-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[1fr_1fr_1fr_1fr_auto_auto]"
         >
           <Select
             label="Type"
@@ -187,7 +187,7 @@ export default function AdminBookingsPage() {
       ) : data ? (
         <>
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
+            <table className="table-fit w-full text-left text-sm">
               <thead className="border-b border-border-subtle bg-surface-muted text-text-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Reference</th>
@@ -219,10 +219,10 @@ export default function AdminBookingsPage() {
                     <td className="px-4 py-3">
                       <div className="text-text">{booking.user?.name ?? 'Deleted user'}</div>
                       {booking.user && (
-                        <div className="text-xs text-text-muted">{booking.user.email}</div>
+                        <div className="wrap-anywhere text-xs text-text-muted">{booking.user.email}</div>
                       )}
                     </td>
-                    <td className="min-w-48 px-4 py-3 text-text">{bookingSummary(booking)}</td>
+                    <td className="px-4 py-3 text-text">{bookingSummary(booking)}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-text-muted">
                       {formatDate(booking.startDate)}
                       {booking.endDate && booking.endDate !== booking.startDate

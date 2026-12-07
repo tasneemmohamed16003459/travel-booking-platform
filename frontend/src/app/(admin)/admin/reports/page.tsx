@@ -195,7 +195,7 @@ export default function AdminReportsPage() {
       ) : data ? (
         <>
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
+            <table className="table-fit w-full text-left text-sm">
               <thead className="border-b border-border-subtle bg-surface-muted text-text-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Reported content</th>

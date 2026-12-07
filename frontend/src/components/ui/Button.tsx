@@ -15,9 +15,9 @@ const variants: Record<Variant, string> = {
   primary:
     'bg-primary-500 text-text-inverse hover:bg-primary-600 active:bg-primary-700 shadow-card',
   secondary:
-    'bg-surface text-primary-700 border border-border hover:bg-primary-50',
+    'bg-surface text-primary-700 border border-border-strong hover:bg-primary-50',
   ghost: 'text-primary-700 hover:bg-primary-50',
-  danger: 'bg-danger text-text-inverse hover:opacity-90',
+  danger: 'bg-danger text-text-inverse hover:brightness-90',
 };
 
 const sizes: Record<Size, string> = {
@@ -43,7 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded font-medium transition-colors',
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded font-semibold transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-60',
         variants[variant],
         sizes[size],

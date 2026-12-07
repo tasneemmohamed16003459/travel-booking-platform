@@ -85,7 +85,7 @@ export default async function AuthorPage({
       </Link>
 
       {/* Author Information */}
-      <section className="rounded-2xl bg-primary-900 px-6 py-12 text-white md:px-12">
+      <section className="on-dark rounded-2xl bg-primary-900 px-6 py-12 text-white md:px-12">
 
         <div className="mx-auto max-w-3xl text-center">
 

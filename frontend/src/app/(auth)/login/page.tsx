@@ -114,7 +114,7 @@ function LoginForm() {
 
       <p className="mt-6 text-center text-sm text-text-muted">
         Don&apos;t have an account?{' '}
-        <Link href="/register" className="text-primary-600 hover:underline">
+        <Link href="/register" className="font-medium text-primary-600 underline">
           Sign up
         </Link>
       </p>

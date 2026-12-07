@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { PageSkeleton, Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import {
   AvailabilityCalendar,
@@ -47,7 +47,7 @@ const PAGE_SIZE = 10;
 // useSearchParams needs a Suspense boundary in the App Router
 export default function AvailabilityPage() {
   return (
-    <Suspense fallback={<p className="text-text-muted">Loading...</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading" />}>
       <AvailabilityContent />
     </Suspense>
   );
@@ -339,7 +339,7 @@ function AvailabilityManager({
                   </p>
                 )}
                 {warnings?.blockedInside && (
-                  <p className="text-xs text-[#9A6E1F]">
+                  <p className="text-xs text-accent-700">
                     Some of these nights are blocked. They stay blocked until you unblock them.
                   </p>
                 )}

@@ -92,14 +92,14 @@ function PayForm({ bookingId, hotelId, amount, currency }: HotelPayFormProps) {
       <h2 className="flex items-center gap-2 font-semibold">
         <CreditCard className="h-5 w-5" /> Card details
       </h2>
-      <div className="rounded border border-border bg-surface p-3">
+      <div className="rounded border border-border-strong bg-surface p-3">
         <CardElement
           onChange={(e) => {
             setCardComplete(e.complete);
             if (e.error) setError(e.error.message);
             else if (!busy) setError('');
           }}
-          options={{ hidePostalCode: true, style: { base: { fontSize: '16px', color: '#1E3A5F' } } }}
+          options={{ hidePostalCode: true, style: { base: { fontSize: '16px', color: '#10303B' } } }}
         />
       </div>
       <p className="text-xs text-text-muted">

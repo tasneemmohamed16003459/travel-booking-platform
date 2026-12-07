@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { flightsApi } from '@/lib/api/booking-flights';
@@ -27,7 +28,7 @@ function CabinStep() {
   }, [id]);
 
   if (error) return <p className="text-danger">{error}</p>;
-  if (!flight) return <p className="text-text-muted">Loading flight…</p>;
+  if (!flight) return <PageSkeleton label="Loading flight" />;
 
   const seatsNeeded = adults + children;
   const problem =
@@ -108,7 +109,7 @@ function CabinStep() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="text-text-muted">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading" />}>
       <CabinStep />
     </Suspense>
   );

@@ -61,7 +61,7 @@ export default function HotelReservationsPage() {
       </div>
 
       <Card>
-        <form onSubmit={apply} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]" noValidate>
+        <form onSubmit={apply} className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_auto]" noValidate>
           <Select
             label="Status"
             name="status"
@@ -117,7 +117,7 @@ export default function HotelReservationsPage() {
       ) : data ? (
         <>
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
+            <table className="table-fit w-full text-left text-sm">
               <thead className="border-b border-border-subtle bg-surface-muted text-text-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Reference</th>
@@ -138,7 +138,7 @@ export default function HotelReservationsPage() {
                       <td className="px-4 py-3 font-mono text-xs font-medium text-text">{r.reference}</td>
                       <td className="px-4 py-3">
                         <div className="text-text">{guest.name}</div>
-                        {guest.email && <div className="text-xs text-text-muted">{guest.email}</div>}
+                        {guest.email && <div className="wrap-anywhere text-xs text-text-muted">{guest.email}</div>}
                       </td>
                       <td className="px-4 py-3 text-text-muted">
                         {r.rooms.map((room, i) => (

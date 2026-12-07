@@ -12,7 +12,7 @@ export function ConflictList({
 }) {
   if (reservations.length === 0) return null;
   return (
-    <div className="rounded border border-[#F2D9A6] bg-[#FDF4E3] p-3 text-sm text-[#7A5617]" role="alert">
+    <div className="rounded border border-accent-400 bg-accent-100 p-3 text-sm text-accent-700" role="alert">
       <p className="mb-1 flex items-center gap-2 font-medium">
         <AlertTriangle className="h-4 w-4 shrink-0" /> {title}
       </p>
