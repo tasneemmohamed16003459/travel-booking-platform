@@ -16,6 +16,7 @@ import {
   Luggage,
   MessageSquare,
   Heart,
+  ChartColumn,
   User as UserIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -29,6 +30,7 @@ interface Item {
 
 const adminItems: Item[] = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
+  { href: '/admin/analytics', label: 'Analytics', icon: ChartColumn },
   { href: '/admin/accounts', label: 'Accounts', icon: Users },
   { href: '/admin/providers', label: 'Providers', icon: Building2 },
   { href: '/admin/bookings', label: 'Bookings', icon: Calendar },

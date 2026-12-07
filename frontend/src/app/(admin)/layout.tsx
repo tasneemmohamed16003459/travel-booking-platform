@@ -38,7 +38,7 @@ export default function AdminLayout({
       <Navbar />
       <div className="container-page flex flex-col gap-6 py-8 md:flex-row">
         <Sidebar role={state.user.role} />
-        <main className="flex-1">{children}</main>
+        <main className="min-w-0 flex-1">{children}</main>
       </div>
     </>
   );

@@ -503,3 +503,10 @@ Tool: Claude Code
 Related Requirement: BON-02 (bonus - favourites list)
 Prompt: Add POST/DELETE/GET /api/users/me/favourites for hotels and public itineraries (no duplicates, login required), a heart button on hotel search cards and public itinerary cards (optimistic toggle, redirect guests to login), and a "My favourites" page. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
 How used: Claude Code wrote the favourites backend module, the shared heart button, and the My favourites page with its links in the sidebar and account menu. It also wrote 6 integration tests (npm run test:bonus) and ran a headless-browser check of saving, removing, undo, failed requests, the guest login redirect, and empty and error cases, and of the three pages at 375, 768 and 1440 px, with TEST data in an in-memory database.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: BON-01 (bonus - admin analytics dashboard)
+Prompt: Add an admin-only endpoint with the bookings count and revenue per provider (airlines and hotels) over an optional date range, in the platform currency. Count Confirmed and Completed bookings, subtract refunds and include money kept from cancellations. Build an /admin/analytics dashboard with recharts, summary cards and charts, and say in a caption what is counted. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
+How used: Claude Code wrote GET /api/admin/analytics and the dashboard (period filter, summary cards, two bar charts and a table), and added the recharts package. It also wrote 7 integration tests (npm run test:bonus) and ran a headless-browser check of the totals, date filter, tooltips, paging, and empty and error cases, and of the page at 375, 768 and 1440 px, with TEST data in an in-memory database.
