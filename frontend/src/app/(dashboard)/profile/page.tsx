@@ -40,29 +40,33 @@ export default function ProfilePage() {
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [deactivating, setDeactivating] = useState(false);
 
-  // Fetch full profile details from the backend using /api/users/me
+  // Fetch full profile details
   useEffect(() => {
     if (state.status !== 'authenticated') return;
 
     let cancelled = false;
-    api.get<{ name?: string; phone?: string; preferredCurrency?: string }>('/api/users/me')
+    setIsFetchingDetails(true);
+    
+    // We use the public author endpoint because GET /api/users/me doesn't exist
+    api.get<{ name: string }>(`/api/authors/${state.user.id}`)
       .then((data) => {
         if (cancelled) return;
-        setProfile({
+        setProfile((prev) => ({
+          ...prev,
           name: data.name ?? '',
-          phone: data.phone ?? '',
-          preferredCurrency: data.preferredCurrency ?? 'USD',
-        });
+        }));
       })
-      .catch(() => {
-        show('error', 'Could not load profile details.');
+      .catch((err) => {
+        if (err.status !== 404) {
+          show('error', 'Could not load profile details.');
+        }
       })
       .finally(() => {
         if (!cancelled) setIsFetchingDetails(false);
       });
 
     return () => { cancelled = true; };
-  }, [state.status, show]);
+  }, [state, show]);
 
   if (state.status === 'loading' || isFetchingDetails) {
     return (

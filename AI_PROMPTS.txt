@@ -475,3 +475,10 @@ Tool: ChatGPT
 Related Requirement: GEN-01, BLG-01, BLG-03, BLG-04, BLG-08, GEN-03, GEN-14, GEN-16
 Prompt: Continue Phase 6 of the travel-booking-platform project. Implement frontend notifications and blog author tools, then add the requested cross-cutting UX improvements. Do not modify backend files.
 How used: Used ChatGPT to implement and review frontend changes, run lint and a production build, and manually check representative notification, blog author, form validation, and confirmation flows.
+
+Date: 2026-12-07
+Student: Tasneem
+Tool: Deepseek
+Related Requirement: GEN-16, GEN-17, ACC-09
+Prompt: Help me fix the final Phase 6 issues. My profile page is showing a "Could not load profile details" error toast because the backend doesn't have a GET /api/users/me endpoint. I need to fetch the user's name using the public author endpoint instead. Also, I'm getting a Next.js build error: "Next.js can't recognize the exported `instant` field in route. `instant` is a route segment config and can only be used when the segment is a Server Component module." Finally, help me update the home page cards so "Itineraries" points to the public search and "My Bookings" points to the dashboard. Also, give me the metadataBase fix for the root layout.
+How used: Removed the invalid `export const instant = false;` from the client component in profile/page.tsx to fix the build error. Updated the useEffect in profile/page.tsx to fetch from `/api/authors/${state.user.id}` instead of the non-existent `/api/users/me`. Updated the home page features array to correctly link to `/itineraries/public` and `/bookings/flights` with updated descriptions. Added `metadataBase: new URL('http://localhost:3001')` to `layout.tsx` to resolve the SEO canonical URL limitation noted by Mohamed. Verified `npm run build` passes.
