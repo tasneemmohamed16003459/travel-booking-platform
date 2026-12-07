@@ -14,6 +14,7 @@ import {
   CalendarDays,
   Briefcase,
   Luggage,
+  MessageSquare,
   User as UserIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -46,6 +47,7 @@ const hotelModItems: Item[] = [
   { href: '/moderator/hotel/rooms', label: 'Rooms', icon: Hotel },
   { href: '/moderator/hotel/availability', label: 'Availability', icon: CalendarDays },
   { href: '/moderator/hotel/reservations', label: 'Reservations', icon: Calendar },
+  { href: '/moderator/hotel/reviews', label: 'Reviews', icon: MessageSquare },
   { href: '/moderator/hotel/policies', label: 'Policies', icon: FileText },
 ];
 

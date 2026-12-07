@@ -22,6 +22,7 @@ describe('HotelReviewsService (HTL-23)', () => {
       reviewModel as never,
       bookingModel as never,
       bookingsService as never,
+      {} as never, // HotelService: only used by replies (test/bonus)
     );
     return { service, reviewModel, bookingsService };
   }

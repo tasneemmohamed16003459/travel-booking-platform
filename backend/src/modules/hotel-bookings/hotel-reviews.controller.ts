@@ -3,9 +3,13 @@ import { ParseObjectIdPipe } from '@nestjs/mongoose';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
+import { Roles } from '../../common/decorators/roles.decorator';
 import { ConfirmDeletionDto } from '../../common/dto/confirm-deletion.dto';
 import { MongooseExceptionFilter } from '../../common/filters/mongoose-exception.filter';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { UserRole } from '../users/schemas/user.schema';
 import { CreateReviewDto } from './dto/create-review.dto';
+import { ReviewReplyDto } from './dto/review-reply.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
 import { HotelReviewsService } from './hotel-reviews.service';
 
@@ -50,5 +54,29 @@ export class HotelReviewsController {
     @Req() req: any,
   ) {
     return this.reviewsService.remove(id, req.user.userId);
+  }
+
+  @Post('reviews/:id/reply')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.HOTEL_MODERATOR)
+  @ApiOperation({ summary: "Reply once to a review of the moderator's own hotel (HTL-26)" })
+  createReply(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ReviewReplyDto,
+    @Req() req: any,
+  ) {
+    return this.reviewsService.createReply(id, req.user.userId, dto);
+  }
+
+  @Patch('reviews/:id/reply')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.HOTEL_MODERATOR)
+  @ApiOperation({ summary: "Edit the reply to a review of the moderator's own hotel (HTL-26)" })
+  updateReply(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: ReviewReplyDto,
+    @Req() req: any,
+  ) {
+    return this.reviewsService.updateReply(id, req.user.userId, dto);
   }
 }

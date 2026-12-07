@@ -43,12 +43,20 @@ export interface HotelRoom {
   pricePerNight: number;
 }
 
+// HTL-26: the hotel's public answer to a review
+export interface ReviewReply {
+  comment: string;
+  createdAt: string;
+  editedAt?: string;
+}
+
 export interface HotelReview {
   _id: string;
   rating: number;
   comment?: string;
   createdAt?: string;
   userId?: { _id?: string; name?: string } | string;
+  reply?: ReviewReply;
 }
 
 // GET /api/hotels/:id (HTL-02). availableRooms is only sent when checkIn and checkOut are.

@@ -11,8 +11,10 @@ import {
   HotelBookingDocument,
   HotelBookingStatus,
 } from '../hotel/schemas/hotel-booking.schema';
+import { HotelService } from '../hotel/hotel.service';
 import { Review, ReviewDocument } from '../hotel/schemas/review.schema';
 import { CreateReviewDto } from './dto/create-review.dto';
+import { ReviewReplyDto } from './dto/review-reply.dto';
 import { UpdateReviewDto } from './dto/update-review.dto';
 import { HotelBookingsService } from './hotel-bookings.service';
 
@@ -26,6 +28,7 @@ export class HotelReviewsService {
     @InjectModel(Review.name) private reviewModel: Model<ReviewDocument>,
     @InjectModel(HotelBooking.name) private bookingModel: Model<HotelBookingDocument>,
     private readonly bookingsService: HotelBookingsService,
+    private readonly hotelService: HotelService,
   ) {}
 
   // One review per Completed reservation, however many rooms it had
@@ -83,6 +86,52 @@ export class HotelReviewsService {
     const review = await this.getOwnReview(reviewId, userId);
     await review.deleteOne();
     return { message: 'Review deleted', reviewId };
+  }
+
+  // HTL-26: one reply per review. "No reply yet" is part of the update itself, so two replies
+  // sent at the same moment cannot both be saved.
+  async createReply(reviewId: Types.ObjectId, userId: string, dto: ReviewReplyDto) {
+    await this.assertCanReply(reviewId, userId);
+    const review = await this.saveReply(
+      { _id: reviewId, reply: { $exists: false } },
+      { reply: { comment: dto.comment, createdAt: new Date() } },
+    );
+    if (!review) throw new ConflictException('This review already has a reply. Edit it instead.');
+    return { reviewId, reply: review.reply };
+  }
+
+  // HTL-26: whoever moderates the hotel now can edit its reply
+  async updateReply(reviewId: Types.ObjectId, userId: string, dto: ReviewReplyDto) {
+    await this.assertCanReply(reviewId, userId);
+    const review = await this.saveReply(
+      { _id: reviewId, reply: { $exists: true } },
+      { 'reply.comment': dto.comment, 'reply.editedAt': new Date() },
+    );
+    if (!review) throw new NotFoundException('This review has no reply to edit');
+    return { reviewId, reply: review.reply };
+  }
+
+  private async assertCanReply(reviewId: Types.ObjectId, userId: string) {
+    // GEN-10: a review hidden by an admin is visible only to its author and admins
+    const review = await this.reviewModel
+      .findOne({ _id: reviewId, isHidden: { $ne: true } })
+      .lean()
+      .exec();
+    if (!review) throw new NotFoundException('Review not found');
+    // 403 unless this moderator is assigned to the reviewed hotel
+    await this.hotelService.getManagedHotel(review.hotelId, userId);
+  }
+
+  private saveReply(filter: Record<string, unknown>, changes: Record<string, unknown>) {
+    return this.reviewModel
+      .findOneAndUpdate(
+        filter,
+        { $set: changes },
+        // timestamps off: a reply must not make the guest's review look edited
+        { returnDocument: 'after', runValidators: true, timestamps: false },
+      )
+      .lean()
+      .exec();
   }
 
   private async getOwnReview(reviewId: Types.ObjectId, userId: string) {
