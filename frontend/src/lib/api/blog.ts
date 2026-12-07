@@ -5,6 +5,14 @@ export interface PostImage {
   url: string;
 }
 
+// BLG-13
+export interface AttachedItinerary {
+  _id: string;
+  title: string;
+  countries: string[];
+  startDate: string;
+}
+
 export interface BlogPost {
   _id: string;
   title: string;
@@ -12,6 +20,7 @@ export interface BlogPost {
   tags: string[];
   status: 'Draft' | 'Published';
   images: PostImage[];
+  itinerary?: string | null; // id of the attached itinerary (BLG-13)
   createdAt: string;
   updatedAt?: string;
   likesCount?: number;
@@ -30,7 +39,9 @@ export const blogApi = {
   getMyPosts: (page = 1, limit = 10) =>
     api.get<MyPostsResponse>('/api/posts/mine', { query: { page, limit } }),
 
-  getPost: (id: string) => api.get<BlogPost>(`/api/posts/${id}`),
+  // Unlike my-posts, this endpoint returns the attached itinerary's summary, not its id (BLG-13)
+  getPost: (id: string) =>
+    api.get<Omit<BlogPost, 'itinerary'> & { itinerary: AttachedItinerary | null }>(`/api/posts/${id}`),
 
   createPost: (data: {
     title: string;
@@ -42,6 +53,15 @@ export const blogApi = {
 
   updatePost: (id: string, data: Partial<Pick<BlogPost, 'title' | 'body' | 'tags' | 'status'>>) =>
     api.patch<BlogPost>(`/api/posts/${id}`, data),
+
+  // BLG-13: null removes the attached itinerary
+  setItinerary: (id: string, itineraryId: string | null) =>
+    api.patch<unknown>(`/api/posts/${id}/itinerary`, { itineraryId }),
+
+  getPublicItineraries: (authorId: string) =>
+    api
+      .get<{ publicItineraries: AttachedItinerary[] }>(`/api/authors/${authorId}`)
+      .then((author) => author.publicItineraries),
 
   deletePost: (id: string) =>
     api.delete<{ message: string }>(`/api/posts/${id}`, { confirmed: true }),

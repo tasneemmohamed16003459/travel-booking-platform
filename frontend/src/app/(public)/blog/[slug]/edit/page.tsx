@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { blogApi, type BlogPost } from '@/lib/api/blog';
 import { ApiError } from '@/lib/api/client';
+import { ItineraryPicker } from '@/components/blog/ItineraryPicker';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { ProtectedRoute } from '@/components/ui/ProtectedRoute';
@@ -19,6 +20,7 @@ export default function EditBlogPostPage() {
   const [body, setBody] = useState('');
   const [tags, setTags] = useState('');
   const [status, setStatus] = useState<'Draft' | 'Published'>('Draft');
+  const [itineraryId, setItineraryId] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -42,6 +44,7 @@ export default function EditBlogPostPage() {
       setBody(loadedPost.body);
       setTags(loadedPost.tags.join(', '));
       setStatus(loadedPost.status);
+      setItineraryId(loadedPost.itinerary ?? '');
     }).catch((loadError) => {
       if (!active) return;
       setError(loadError instanceof ApiError ? loadError.message : 'Could not load this post.');
@@ -65,6 +68,16 @@ export default function EditBlogPostPage() {
     setSaving(true);
     try {
       await blogApi.updatePost(slug, { title: cleanTitle, body: cleanBody, tags: cleanTags, status });
+      // BLG-13: only when it changed, so an itinerary that is no longer public does not block saving
+      if (itineraryId !== (post?.itinerary ?? '')) {
+        try {
+          await blogApi.setItinerary(slug, itineraryId || null);
+        } catch (attachError) {
+          const reason = attachError instanceof Error ? attachError.message : 'Please try again.';
+          show('error', `Post saved, but the itinerary was not updated. ${reason}`);
+          return;
+        }
+      }
       show('success', 'Blog post updated.');
       router.push('/blog/my-posts');
     } catch (saveError) {
@@ -86,6 +99,7 @@ export default function EditBlogPostPage() {
         <div><label htmlFor="edit-body" className="mb-2 block text-sm font-medium text-text">Content</label><textarea id="edit-body" value={body} onChange={(event) => setBody(event.target.value)} required rows={12} className="w-full resize-y rounded-md border border-border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" /></div>
         <div><label htmlFor="edit-tags" className="mb-2 block text-sm font-medium text-text">Tags</label><input id="edit-tags" value={tags} onChange={(event) => setTags(event.target.value)} placeholder="Travel, Egypt, Adventure" className="w-full rounded-md border border-border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" /><p className="mt-1 text-xs text-text-muted">Separate tags with commas. Up to 5 tags.</p></div>
         <div><label htmlFor="edit-status" className="mb-2 block text-sm font-medium text-text">Status</label><select id="edit-status" value={status} onChange={(event) => setStatus(event.target.value as 'Draft' | 'Published')} className="w-full rounded-md border border-border p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"><option value="Draft">Draft</option><option value="Published">Published</option></select></div>
+        <ItineraryPicker value={itineraryId} onChange={setItineraryId} />
         <div className="flex flex-wrap justify-end gap-3"><Link href="/blog/my-posts"><Button type="button" variant="secondary">Cancel</Button></Link><Button type="submit" loading={saving}>Save changes</Button></div>
       </form>
     </div></ProtectedRoute>

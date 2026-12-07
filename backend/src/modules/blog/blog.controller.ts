@@ -113,7 +113,7 @@ async updatePost(
 // BLG-13: Attach an itinerary to a post
 @Patch(':id/itinerary')
 @UseGuards(AuthGuard('jwt'))
-@ApiOperation({ summary: 'Attach an itinerary to my blog post' })
+@ApiOperation({ summary: 'Attach one of my public itineraries to my blog post, or null to remove it (BLG-13)' })
 async attachItinerary(
   @Param('id') id: string,
   @Body() dto: AttachItineraryDto,

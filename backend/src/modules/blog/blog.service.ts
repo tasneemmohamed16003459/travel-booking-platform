@@ -304,7 +304,7 @@ async attachItinerary(
 ) {
   if (
     !Types.ObjectId.isValid(postId) ||
-    !Types.ObjectId.isValid(dto.itineraryId)
+    (dto.itineraryId !== null && !Types.ObjectId.isValid(dto.itineraryId))
   ) {
     throw new BadRequestException('Invalid post ID or itinerary ID.');
   }
@@ -319,6 +319,12 @@ async attachItinerary(
     throw new ForbiddenException(
       'You can only attach an itinerary to your own posts.',
     );
+  }
+
+  // null removes the attached itinerary
+  if (dto.itineraryId === null) {
+    post.itinerary = null;
+    return post.save();
   }
 
   const itinerary = await this.itineraryModel.findById(dto.itineraryId);
@@ -381,6 +387,16 @@ async getPostById(
   }
 
   await post.populate('author', 'name');
+
+  // BLG-13: becomes null if the attached itinerary was deleted, made private or hidden
+  await post.populate({
+    path: 'itinerary',
+    select: 'title countries startDate',
+    match: {
+      visibility: ItineraryVisibility.PUBLIC,
+      isHidden: { $ne: true },
+    },
+  });
 
   const comments = await this.commentModel
     .find({ post: post._id })
