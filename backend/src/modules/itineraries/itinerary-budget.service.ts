@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { platformCurrency } from '../payments/payments.constants';
+import { BookingType, platformCurrency } from '../payments/payments.constants';
 import { User } from '../users/schemas/user.schema';
 import { ExchangeRatesService, RateTable } from './exchange-rates.service';
 import { BudgetCategory, INTERCITY_TRANSPORT } from './itinerary.constants';
 import { buildCityGroups, dayDate, toDateOnly } from './itinerary-view.util';
+import { LinkedBookingView } from './itinerary-bookings.service';
 import { ReferenceDataService } from './reference-data.service';
 import { ItineraryDocument } from './schemas/itinerary.schema';
 
@@ -34,7 +35,9 @@ export class ItineraryBudgetService {
     return this.referenceData.assertCurrencySupported(currency || platformCurrency());
   }
 
-  async summarize(itinerary: ItineraryDocument | any, currency: string) {
+  // `bookings` (ITN-27) is passed only for the itinerary's owner, so the public budget
+  // never includes what the owner paid for their bookings
+  async summarize(itinerary: ItineraryDocument | any, currency: string, bookings: LinkedBookingView[] = []) {
     const days: any[] = itinerary.days ?? [];
     const startDate = new Date(itinerary.startDate);
 
@@ -54,6 +57,15 @@ export class ItineraryBudgetService {
     for (const cost of itinerary.transportCosts ?? []) {
       const dayIndex = days.findIndex((day) => String(day._id) === String(cost.dayId));
       lines.push({ dayIndex, category: INTERCITY_TRANSPORT, amount: cost.amount, currency: cost.currency });
+    }
+
+    for (const booking of bookings.filter((item) => item.inBudget)) {
+      lines.push({
+        dayIndex: days.findIndex((day) => String(day._id) === booking.dayId),
+        category: booking.bookingType === BookingType.FLIGHT ? INTERCITY_TRANSPORT : BudgetCategory.ACCOMMODATION,
+        amount: booking.price,
+        currency: booking.currency,
+      });
     }
 
     // Only call FXRatesAPI when something actually needs converting

@@ -11,7 +11,7 @@
  *    updateTag(itinerary-<id>), so the next visit gets fresh data.
  * No cookies are read here, otherwise the page could not be cached. `params` is awaited
  * inside <Suspense> so unknown ids can still be served from the static shell instantly.
- * Only the budget's currency selector is a Client Component.
+ * Only the budget's currency selector and the PDF button are Client Components.
  */
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
@@ -19,6 +19,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Copy, UserRound } from 'lucide-react';
 import { BudgetSummaryPanel } from '@/components/itineraries/BudgetSummaryPanel';
+import { DownloadPdfButton } from '@/components/itineraries/DownloadPdfButton';
 import { ItineraryDaysView } from '@/components/itineraries/ItineraryDaysView';
 import { FindFlights } from '@/components/itineraries/FindFlights';
 import { tripEnds } from '@/lib/itineraryFormat';
@@ -84,9 +85,12 @@ async function PublicItineraryDetail({ params }: PageProps) {
         showVisibility={false}
         actions={
           // The clone page is protected: visitors without a session go to login first
-          <Link href={`/itineraries/public/${itinerary._id}/clone`}>
-            <Button size="sm"><Copy className="h-4 w-4" /> Clone itinerary</Button>
-          </Link>
+          <>
+            <Link href={`/itineraries/public/${itinerary._id}/clone`}>
+              <Button size="sm"><Copy className="h-4 w-4" /> Clone itinerary</Button>
+            </Link>
+            <DownloadPdfButton id={itinerary._id} title={itinerary.title} />
+          </>
         }
       />
       <p className="flex items-center gap-1.5 text-sm text-text-muted">

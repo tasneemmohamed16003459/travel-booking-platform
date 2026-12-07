@@ -27,6 +27,7 @@ export function DayCard({ day, handle, dragging, children }: Props) {
   const [deleting, setDeleting] = useState(false);
 
   const legs = itinerary.transportCosts.filter((t) => t.dayId === day._id).length;
+  const booked = itinerary.bookings?.some((b) => b.dayId === day._id); // ITN-27
   const lost = [
     day.activities.length && plural(day.activities.length, 'activity', 'activities'),
     day.budgetEntries.length && plural(day.budgetEntries.length, 'budget entry', 'budget entries'),
@@ -100,7 +101,9 @@ export function DayCard({ day, handle, dragging, children }: Props) {
         description={
           `Day ${day.dayNumber} in ${cityLabel(day.cityId, day.cityName)} (${formatDate(day.date)}) will be deleted` +
           (lost.length ? `, together with its ${lost.join(', ')}` : '') +
-          '. The days after it move up and are renumbered and re-dated. This cannot be undone.'
+          '.' +
+          (booked ? ' Its attached bookings are removed from the itinerary but not cancelled.' : '') +
+          ' The days after it move up and are renumbered and re-dated. This cannot be undone.'
         }
         confirmLabel="Delete day"
         loading={deleting}

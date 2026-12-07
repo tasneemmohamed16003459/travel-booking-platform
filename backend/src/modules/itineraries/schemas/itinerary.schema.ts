@@ -6,6 +6,7 @@ import {
   ItineraryVisibility,
 } from '../itinerary.constants';
 import { ItineraryDay, ItineraryDaySchema } from './itinerary-day.schema';
+import { LinkedBooking, LinkedBookingSchema } from './linked-booking.schema';
 import { TransportCost, TransportCostSchema } from './transport-cost.schema';
 
 // Attribution kept on a clone (ITN-21). authorName is a snapshot so the credit
@@ -78,6 +79,11 @@ export class Itinerary {
 
   @Prop({ type: [TransportCostSchema], default: [] })
   transportCosts: TransportCost[];
+
+  // ITN-27: the owner's bookings linked to days. Private to the owner: never returned by the
+  // public endpoints and never copied to a clone.
+  @Prop({ type: [LinkedBookingSchema], default: [] })
+  bookings: LinkedBooking[];
 
   // Only set on clones (ITN-21).
   @Prop({ type: ClonedFromSchema, default: null })
