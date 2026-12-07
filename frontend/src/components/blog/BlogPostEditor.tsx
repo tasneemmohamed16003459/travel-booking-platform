@@ -6,6 +6,7 @@ import { ImagePlus, X, Upload } from 'lucide-react';
 import { blogApi } from '@/lib/api/blog';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
+import { ItineraryPicker } from './ItineraryPicker';
 
 const MAX_IMAGES = 5;
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -19,6 +20,7 @@ export function BlogPostEditor() {
   const [body, setBody] = useState('');
   const [tags, setTags] = useState('');
   const [status, setStatus] = useState<'Draft' | 'Published'>('Draft');
+  const [itineraryId, setItineraryId] = useState('');
 
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -108,12 +110,28 @@ export function BlogPostEditor() {
         }
       }
 
+      // BLG-13: the post must exist before an itinerary can be attached to it.
+      let itineraryFailed = false;
+      if (itineraryId) {
+        try {
+          await blogApi.setItinerary(post._id, itineraryId);
+        } catch {
+          itineraryFailed = true;
+        }
+      }
+
+      if (itineraryFailed) {
+        show(
+          'error',
+          'Post created, but the itinerary could not be attached. Edit the post to try again.',
+        );
+      }
       if (failedUploads > 0) {
         show(
           'error',
           `Post created, but ${failedUploads} image(s) failed to upload.`,
         );
-      } else {
+      } else if (!itineraryFailed) {
         show('success', 'Blog post created successfully!');
       }
 
@@ -121,6 +139,7 @@ export function BlogPostEditor() {
       setBody('');
       setTags('');
       setStatus('Draft');
+      setItineraryId('');
 
       previews.forEach((preview) => URL.revokeObjectURL(preview));
 
@@ -214,6 +233,8 @@ export function BlogPostEditor() {
           <option value="Published">Publish post</option>
         </select>
       </div>
+
+      <ItineraryPicker value={itineraryId} onChange={setItineraryId} />
 
       <div>
         <div className="mb-3 flex items-center justify-between">

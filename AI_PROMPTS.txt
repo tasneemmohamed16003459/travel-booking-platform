@@ -482,3 +482,10 @@ Tool: Deepseek
 Related Requirement: GEN-16, GEN-17, ACC-09
 Prompt: Help me fix the final Phase 6 issues. My profile page is showing a "Could not load profile details" error toast because the backend doesn't have a GET /api/users/me endpoint. I need to fetch the user's name using the public author endpoint instead. Also, I'm getting a Next.js build error: "Next.js can't recognize the exported `instant` field in route. `instant` is a route segment config and can only be used when the segment is a Server Component module." Finally, help me update the home page cards so "Itineraries" points to the public search and "My Bookings" points to the dashboard. Also, give me the metadataBase fix for the root layout.
 How used: Removed the invalid `export const instant = false;` from the client component in profile/page.tsx to fix the build error. Updated the useEffect in profile/page.tsx to fetch from `/api/authors/${state.user.id}` instead of the non-existent `/api/users/me`. Updated the home page features array to correctly link to `/itineraries/public` and `/bookings/flights` with updated descriptions. Added `metadataBase: new URL('http://localhost:3001')` to `layout.tsx` to resolve the SEO canonical URL limitation noted by Mohamed. Verified `npm run build` passes.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: BLG-13 (bonus - attach an itinerary to a blog post)
+Prompt: Add a dropdown of my public itineraries to /blog/new and /blog/[id]/edit using PATCH /api/posts/:id/itinerary, and show the attached itinerary as a card linking to it on the public blog post page. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
+How used: Claude Code wrote the itinerary picker, the card and a small backend change (null removes the itinerary; a post only shows an itinerary that is still public and not hidden). It also wrote 5 integration tests (npm run test:bonus) and ran a headless-browser check of the create, edit, remove, empty and error cases and of the post page at 375, 768 and 1440 px, with TEST data in an in-memory database.

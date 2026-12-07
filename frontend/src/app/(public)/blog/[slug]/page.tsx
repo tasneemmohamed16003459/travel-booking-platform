@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import CommentsSection from '../components/CommentsSection';
 import { api, ApiError } from '@/lib/api/client';
+import { AttachedItineraryCard } from '@/components/blog/AttachedItineraryCard';
+import type { AttachedItinerary } from '@/lib/api/blog';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import LikeButton from '../components/LikeButton';
@@ -46,6 +48,7 @@ interface BlogPost {
   author: Author;
   tags: string[];
   images: PostImage[];
+  itinerary?: AttachedItinerary | null;
   likes: string[];
   likesCount: number;
   comments: BlogComment[];
@@ -179,7 +182,8 @@ try {
         </article>
       </Card>
 
-      
+      {/* Attached itinerary (BLG-13) */}
+      {post.itinerary && <AttachedItineraryCard itinerary={post.itinerary} />}
 
       {/* Like and Comment Information */}
       <section className="flex flex-wrap items-center justify-between gap-4 border-y border-border-subtle py-6">
