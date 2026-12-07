@@ -3,6 +3,7 @@ import type {
   AccountStatus,
   AdminAccount,
   AdminAccountDetail,
+  AdminAnalytics,
   AdminBookingsPage,
   AdminContentDetail,
   AdminProvider,
@@ -92,6 +93,10 @@ export const adminApi = {
     from?: string;
     to?: string;
   }) => api.get<AdminBookingsPage>('/api/admin/bookings', { query }),
+
+  // BON-01: bookings and revenue per provider; empty dates mean all time
+  getAnalytics: (query: { from?: string; to?: string }) =>
+    api.get<AdminAnalytics>('/api/admin/analytics', { query }),
 
   // GEN-10: reports (open ones by default) with a preview of the reported content
   listReports: (query: { page?: number; status?: ReportStatus; contentType?: ContentType | '' }) =>

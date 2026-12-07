@@ -160,3 +160,27 @@ export interface AdminContentDetail {
   content: ContentPreview;
   reports: AdminReport[];
 }
+
+// ---------- BON-01: GET /api/admin/analytics ----------
+
+export interface AnalyticsNumbers {
+  bookings: number; // Confirmed + Completed
+  cancelledBookings: number;
+  revenue: number; // price minus refunds, including money kept from cancellations
+  keptFromCancellations: number;
+  refunded: number;
+}
+
+export interface ProviderAnalytics extends AnalyticsNumbers {
+  type: 'airline' | 'hotel';
+  id: string;
+  name: string;
+}
+
+export interface AdminAnalytics {
+  currency: string;
+  from: string | null;
+  to: string | null;
+  totals: AnalyticsNumbers;
+  providers: ProviderAnalytics[]; // highest revenue first
+}
