@@ -9,15 +9,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, CalendarPlus, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { BudgetSummaryPanel } from '@/components/itineraries/BudgetSummaryPanel';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { DeleteItineraryButton } from '@/components/itineraries/DeleteItineraryButton';
+import { DownloadPdfButton } from '@/components/itineraries/DownloadPdfButton';
 import { ItineraryDaysView } from '@/components/itineraries/ItineraryDaysView';
 import { FindFlights } from '@/components/itineraries/FindFlights';
 import { tripEnds } from '@/lib/itineraryFormat';
 import { HotelSearchLink } from '@/components/itineraries/HotelSearchLink';
 import { ItineraryHeader } from '@/components/itineraries/ItineraryHeader';
-import { loadMyItinerary } from '@/lib/itineraryServer';
+import { LinkedBookingItem } from '@/components/itineraries/LinkedBookingItem';
+import { loadLinkedBookings, loadMyItinerary } from '@/lib/itineraryServer';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -29,6 +32,7 @@ export const metadata: Metadata = { title: 'Itinerary', robots: { index: false }
 export default async function ItineraryDetailPage({ params }: PageProps) {
   const { id } = await params;
   const itinerary = await loadMyItinerary(id, `/itineraries/${id}`);
+  const bookings = itinerary.bookings?.length ? await loadLinkedBookings(id) : [];
   const editHref = `/itineraries/${id}/edit`;
 
   return (
@@ -42,6 +46,7 @@ export default async function ItineraryDetailPage({ params }: PageProps) {
         actions={
           <>
             <Link href={editHref}><Button size="sm"><Pencil className="h-4 w-4" /> Edit</Button></Link>
+            <DownloadPdfButton id={itinerary._id} title={itinerary.title} />
             <DeleteItineraryButton id={itinerary._id} title={itinerary.title} />
           </>
         }
@@ -60,6 +65,20 @@ export default async function ItineraryDetailPage({ params }: PageProps) {
           <ItineraryDaysView itinerary={itinerary} groupExtras={(g) => <HotelSearchLink group={g} />} />
           <FindFlights trip={tripEnds(itinerary)} />
         </>
+      )}
+
+      {/* ITN-27: my attached bookings, visible only to me */}
+      {(!bookings || bookings.length > 0) && (
+        <Card className="space-y-1">
+          <h2 className="text-xl font-semibold text-text">Booked flights and hotels</h2>
+          {bookings ? (
+            <ul className="divide-y divide-border-subtle">
+              {bookings.map((b) => <LinkedBookingItem key={b._id} booking={b} days={itinerary.days} />)}
+            </ul>
+          ) : (
+            <p role="alert" className="text-sm text-text-muted">Your bookings could not be loaded. Refresh the page to try again.</p>
+          )}
+        </Card>
       )}
 
       {/* Client Component: display-currency switching needs the browser (ITN-18) */}

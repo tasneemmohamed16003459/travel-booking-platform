@@ -1,4 +1,5 @@
 import { api, ApiError, type ApiOptions } from './client';
+import { fetchPdf } from './download';
 import type {
   ActivityInput,
   ActivityUpdate,
@@ -6,8 +7,10 @@ import type {
   BudgetSummary,
   DayInput,
   Itinerary,
+  ItineraryBookings,
   ItineraryInput,
   ItinerarySummary,
+  LinkBookingInput,
   Paginated,
   PublicItinerary,
   PublicItinerarySummary,
@@ -88,6 +91,13 @@ export const itinerariesApi = {
     api.delete<Itinerary>(`/api/transport-costs/${costId}`, CONFIRMED),
   budgetSummary: (id: string, currency?: string, opts?: Opts) =>
     api.get<BudgetSummary>(`${base}/${id}/budget-summary`, { ...opts, query: { currency } }),
+
+  // ---------- ITN-27 / ITN-28 ----------
+  bookings: (id: string, opts?: Opts) => api.get<ItineraryBookings>(`${base}/${id}/bookings`, opts),
+  linkBooking: (id: string, body: LinkBookingInput) => api.post<Itinerary>(`${base}/${id}/bookings`, body),
+  unlinkBooking: (id: string, linkId: string) =>
+    api.delete<Itinerary>(`${base}/${id}/bookings/${linkId}`, CONFIRMED),
+  pdf: (id: string) => fetchPdf(`${base}/${id}/pdf`),
 
   // ---------- ITN-20 / ITN-21 (public, no login) ----------
   searchPublic: (params: PublicSearchParams) =>

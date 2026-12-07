@@ -40,6 +40,37 @@ export interface TransportCost {
   dayId: string;
 }
 
+// ITN-27: one of my flight or hotel bookings. Price and status are read live from the booking.
+export interface BookingSummary {
+  bookingType: 'flight' | 'hotel';
+  bookingId: string;
+  reference: string;
+  status: string;
+  title: string;
+  details: string[];
+  startDate: string; // departure or check-in, YYYY-MM-DD
+  price: number;
+  currency: string;
+  inBudget: boolean; // false once cancelled
+}
+
+export interface LinkedBooking extends BookingSummary {
+  _id: string; // the link, not the booking
+  dayId: string;
+}
+
+// GET /api/itineraries/:id/bookings
+export interface ItineraryBookings {
+  linked: LinkedBooking[];
+  available: BookingSummary[];
+}
+
+export interface LinkBookingInput {
+  dayId: string;
+  bookingType: 'flight' | 'hotel';
+  bookingId: string;
+}
+
 export interface ItineraryDay {
   _id: string;
   cityId: string;
@@ -80,6 +111,7 @@ export interface Itinerary {
   visibility: Visibility;
   days: ItineraryDay[];
   transportCosts: TransportCost[];
+  bookings?: (LinkBookingInput & { _id: string })[]; // ITN-27: owner only, never in public data
   cityGroups: CityGroup[];
   clonedFrom?: ClonedFrom | null;
   isHidden?: boolean;

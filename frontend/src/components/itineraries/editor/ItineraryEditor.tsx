@@ -6,6 +6,7 @@ import { DeleteItineraryButton } from '../DeleteItineraryButton';
 import { FindFlights } from '../FindFlights';
 import { tripEnds } from '@/lib/itineraryFormat';
 import { HotelSearchLink } from '../HotelSearchLink';
+import { BookingsSection } from './BookingsSection';
 import { DaysSection } from './DaysSection';
 import { DetailsSection } from './DetailsSection';
 import { EditorProvider, useEditor } from './EditorContext';
@@ -26,6 +27,7 @@ function EditorBody() {
       <DetailsSection />
       <DaysSection groupExtras={(g) => <div className="pt-1"><HotelSearchLink group={g} /></div>} />
       <TransportSection />
+      <BookingsSection />
       <FindFlights trip={tripEnds(itinerary)} />
       <BudgetSummaryPanel source="private" itineraryId={itinerary._id} version={itinerary.updatedAt} />
       <div className="flex justify-end border-t border-border-subtle pt-6">

@@ -16,10 +16,12 @@ import { CreateItineraryDto } from './dto/create-itinerary.dto';
 import { CreateTransportCostDto } from './dto/create-transport-cost.dto';
 import { ItineraryFlightsQueryDto } from './dto/itinerary-flights-query.dto';
 import { ItineraryHotelsQueryDto } from './dto/itinerary-hotels-query.dto';
+import { LinkBookingDto } from './dto/link-booking.dto';
 import { ReorderDaysDto } from './dto/reorder-days.dto';
 import { UpdateDayDto } from './dto/update-day.dto';
 import { UpdateItineraryDto } from './dto/update-itinerary.dto';
 import { ItinerariesService } from './itineraries.service';
+import { ItineraryBookingsService } from './itinerary-bookings.service';
 import { ItineraryBudgetService } from './itinerary-budget.service';
 import { ItineraryItemsService } from './itinerary-items.service';
 import { ItineraryTravelService } from './itinerary-travel.service';
@@ -38,6 +40,7 @@ export class ItinerariesController {
     private readonly items: ItineraryItemsService,
     private readonly budget: ItineraryBudgetService,
     private readonly travel: ItineraryTravelService,
+    private readonly bookings: ItineraryBookingsService,
   ) {}
 
   @Post()
@@ -153,6 +156,41 @@ export class ItinerariesController {
     return this.items.addTransportCost(id, dto, req.user.userId);
   }
 
+  // ---------- booked flights and hotels ----------
+
+  @Get(':id/bookings')
+  @ApiOperation({
+    summary: 'Bookings attached to my itinerary, and my Confirmed bookings that can still be attached (ITN-27)',
+  })
+  listBookings(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Req() req: any) {
+    return this.bookings.list(id, req.user.userId);
+  }
+
+  @Post(':id/bookings')
+  @ApiOperation({
+    summary: 'Attach one of my Confirmed flight or hotel bookings to a day (ITN-27)',
+    description:
+      "The booking's current price counts in my budget until it is cancelled. " +
+      'Attached bookings are never shown to other users.',
+  })
+  linkBooking(@Param('id', ParseObjectIdPipe) id: Types.ObjectId, @Body() dto: LinkBookingDto, @Req() req: any) {
+    return this.bookings.link(id, dto, req.user.userId);
+  }
+
+  @Delete(':id/bookings/:linkId')
+  @ApiOperation({
+    summary: 'Remove an attached booking from my itinerary; the booking itself is kept (ITN-27)',
+    description: 'Requires confirmed: true in the body.',
+  })
+  unlinkBooking(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Param('linkId', ParseObjectIdPipe) linkId: Types.ObjectId,
+    @Body() _dto: ConfirmDeletionDto,
+    @Req() req: any,
+  ) {
+    return this.bookings.unlink(id, linkId, req.user.userId);
+  }
+
   // ---------- budget, hotels, flights ----------
 
   @Get(':id/budget-summary')
@@ -166,7 +204,7 @@ export class ItinerariesController {
   ) {
     const itinerary = await this.itineraries.findOwnedOrFail(id, req.user.userId);
     const currency = await this.budget.resolveCurrency(query.currency, req.user.userId);
-    return this.budget.summarize(itinerary, currency);
+    return this.budget.summarize(itinerary, currency, await this.bookings.linked(itinerary));
   }
 
   @Get(':id/hotels')
