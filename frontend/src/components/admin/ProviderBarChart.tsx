@@ -6,7 +6,7 @@ import type { ProviderAnalytics } from '@/types/admin';
 
 // Checked for colour-blind separation and 3:1 contrast on white
 export const PROVIDER_COLORS: Record<ProviderAnalytics['type'], string> = {
-  airline: '#2E73B0',
+  airline: '#007A99',
   hotel: '#C2571A',
 };
 

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useBooking } from '@/components/booking/BookingContext';
@@ -125,7 +126,7 @@ function SummaryStep() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="text-text-muted">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading" />}>
       <SummaryStep />
     </Suspense>
   );

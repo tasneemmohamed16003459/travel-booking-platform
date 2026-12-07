@@ -83,7 +83,7 @@ export function ReviewForm({ bookingId, existing }: { bookingId: string; existin
               onMouseEnter={() => setHover(n)}
               className="rounded p-1 hover:bg-primary-50"
             >
-              <Star className={cn('h-8 w-8', n <= shown ? 'fill-warning text-warning' : 'text-border-strong')} />
+              <Star className={cn('h-8 w-8', n <= shown ? 'fill-accent-500 text-accent-500' : 'text-border-strong')} />
             </button>
           ))}
           <span className="ml-2 text-sm text-text-muted">{LABELS[shown]}</span>
@@ -102,7 +102,7 @@ export function ReviewForm({ bookingId, existing }: { bookingId: string; existin
           placeholder="What did you like? What could be better?"
           aria-invalid={tooLong}
           className={cn(
-            'w-full rounded border border-border bg-surface p-3 text-sm text-text placeholder:text-text-subtle focus:border-primary-500',
+            'w-full rounded border border-border-strong bg-surface p-3 text-sm text-text placeholder:text-text-subtle focus:border-primary-500',
             tooLong && 'border-danger',
           )}
         />

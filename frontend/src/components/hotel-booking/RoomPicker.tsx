@@ -88,7 +88,7 @@ export function RoomPicker(props: RoomPickerProps) {
                     <span
                       className={cn(
                         'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border',
-                        on ? 'border-primary-600 bg-primary-600 text-text-inverse' : 'border-border',
+                        on ? 'border-primary-600 bg-primary-600 text-text-inverse' : 'border-border-strong',
                       )}
                       aria-hidden
                     >

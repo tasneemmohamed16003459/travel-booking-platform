@@ -72,7 +72,7 @@ export default function MyBlogPostsPage() {
 
       {loading ? (
         <div className="space-y-3" aria-label="Loading your posts">
-          {[1, 2, 3].map((item) => <div key={item} className="h-24 animate-pulse rounded-lg bg-surface-muted" />)}
+          {[1, 2, 3].map((item) => <div key={item} className="h-24 skeleton rounded-lg" />)}
         </div>
       ) : error ? (
         <div role="alert" className="rounded-lg border border-danger/30 bg-surface p-6 text-center">

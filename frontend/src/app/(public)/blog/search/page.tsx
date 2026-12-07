@@ -100,7 +100,7 @@ export default async function BlogSearchPage({
       </Link>
 
       {/* Search Header */}
-      <section className="rounded-2xl bg-primary-900 px-6 py-12 text-center text-white md:px-12">
+      <section className="on-dark rounded-2xl bg-primary-900 px-6 py-12 text-center text-white md:px-12">
 
         <div className="mx-auto max-w-3xl">
 
@@ -137,7 +137,7 @@ export default async function BlogSearchPage({
               name="keyword"
               defaultValue={keyword}
               placeholder="Search titles, tags, authors..."
-              className="h-12 w-full rounded-md border border-border bg-white pl-12 pr-4 text-sm outline-none focus:border-primary-500"
+              className="h-12 w-full rounded-md border border-border-strong bg-white pl-12 pr-4 text-sm outline-none focus:border-primary-500"
               required
             />
 

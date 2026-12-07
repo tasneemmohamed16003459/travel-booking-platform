@@ -61,7 +61,7 @@ export default function HotelReviewsPage() {
                         <span className="ml-2 text-xs font-normal text-text-muted">{formatDay(review.createdAt)}</span>
                       )}
                     </p>
-                    <p className="text-sm text-warning" role="img" aria-label={`Rated ${review.rating} out of 5`}>
+                    <p className="text-sm text-accent-500" role="img" aria-label={`Rated ${review.rating} out of 5`}>
                       {stars(review.rating)}
                     </p>
                   </div>

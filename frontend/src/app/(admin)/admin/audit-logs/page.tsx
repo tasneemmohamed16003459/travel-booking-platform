@@ -117,7 +117,7 @@ export default function AdminAuditLogsPage() {
 
       {/* Filters */}
       <Card>
-        <form onSubmit={apply} className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_auto_auto] md:items-end">
+        <form onSubmit={apply} className="grid gap-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[2fr_1fr_1fr_auto_auto]">
           <Select
             label="Action"
             name="action"
@@ -178,7 +178,7 @@ export default function AdminAuditLogsPage() {
       ) : data ? (
         <>
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
+            <table className="table-fit w-full text-left text-sm">
               <thead className="border-b border-border-subtle bg-surface-muted text-text-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">When</th>

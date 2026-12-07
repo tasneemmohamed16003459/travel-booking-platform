@@ -145,7 +145,7 @@ export default function PostOwnerActions({
               onChange={(event) =>
                 setEditedTitle(event.target.value)
               }
-              className="w-full rounded-md border border-border p-3 text-sm outline-none focus:border-primary-500"
+              className="w-full rounded-md border border-border-strong p-3 text-sm outline-none focus:border-primary-500"
             />
           </div>
 
@@ -160,7 +160,7 @@ export default function PostOwnerActions({
                 setEditedBody(event.target.value)
               }
               rows={8}
-              className="w-full resize-y rounded-md border border-border p-3 text-sm outline-none focus:border-primary-500"
+              className="w-full resize-y rounded-md border border-border-strong p-3 text-sm outline-none focus:border-primary-500"
             />
           </div>
 

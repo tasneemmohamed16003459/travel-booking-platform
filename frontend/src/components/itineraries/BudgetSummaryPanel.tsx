@@ -129,7 +129,7 @@ export function BudgetSummaryPanel({
       )}
 
       {state.status === 'error' && (
-        <div className="flex gap-3 rounded border border-danger/30 bg-[#FDECEC] p-3 text-sm text-[#8A2E2E]" role="alert">
+        <div className="flex gap-3 rounded border border-danger/30 bg-danger/10 p-3 text-sm text-danger" role="alert">
           <CloudOff className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="space-y-1">
             {state.kind === 'no-rates' ? (
@@ -172,7 +172,7 @@ function SummaryBody({ summary: s }: { summary: BudgetSummary }) {
       </div>
 
       {rates?.stale && (
-        <div className="flex gap-2 rounded border border-warning/40 bg-[#FDF4E3] p-3 text-sm text-[#7A5715]" role="alert">
+        <div className="flex gap-2 rounded border border-accent-400 bg-accent-100 p-3 text-sm text-accent-700" role="alert">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             <strong>Live exchange rates are unavailable.</strong> These totals use the last saved rates from{' '}

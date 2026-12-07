@@ -1,14 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Plane, ChevronDown, Bell, Menu, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { authApi } from '@/lib/api/auth';
 import { notificationsApi } from '@/lib/api/notifications';
+import { cn } from '@/lib/utils';
 import { Button } from './Button';
 import { useToast } from './Toast';
+
+const LINKS = [
+  ['/flights/search', 'Flights'],
+  ['/hotels/search', 'Hotels'],
+  ['/itineraries/public', 'Itineraries'],
+  ['/blog', 'Blog'],
+];
 
 export function Navbar() {
   const state = useAuth();
@@ -74,15 +82,19 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface/90 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
-          <Plane className="h-5 w-5 text-primary-500" />
-          <span className="text-lg font-semibold text-text">Travel Booking</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-500 text-white">
+            <Plane className="h-5 w-5" aria-hidden />
+          </span>
+          <span className="sr-only whitespace-nowrap font-display text-lg font-bold text-text min-[440px]:not-sr-only">
+            Travel Booking
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
-          <Link href="/flights/search" className="text-sm text-text-muted hover:text-text">Flights</Link>
-          <Link href="/hotels/search" className="text-sm text-text-muted hover:text-text">Hotels</Link>
-          <Link href="/itineraries/public" className="text-sm text-text-muted hover:text-text">Itineraries</Link>
-          <Link href="/blog" className="text-sm text-text-muted hover:text-text">Blog</Link>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          {/* The current path is only known per request, so prerendered pages start without it */}
+          <Suspense fallback={<DesktopLinks />}>
+            <ActiveDesktopLinks />
+          </Suspense>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -117,7 +129,7 @@ export function Navbar() {
                 onClick={() => setMenuOpen((v) => !v)}
                 className="flex items-center gap-1.5 rounded px-2 py-1.5 text-sm text-text hover:bg-primary-50"
               >
-                <span className="font-medium">{user.email.split('@')[0]}</span>
+                <span className="max-w-28 truncate font-medium sm:max-w-48">{user.email.split('@')[0]}</span>
                 <ChevronDown className="h-4 w-4 text-text-muted" />
               </button>
               {menuOpen && (
@@ -178,10 +190,7 @@ export function Navbar() {
         <nav id="mobile-primary-navigation" className="border-t border-border-subtle bg-surface px-4 py-3 md:hidden" aria-label="Mobile navigation">
           <div className="container-page grid gap-1">
             {[
-              ['/flights/search', 'Flights'],
-              ['/hotels/search', 'Hotels'],
-              ['/itineraries/public', 'Itineraries'],
-              ['/blog', 'Blog'],
+              ...LINKS,
               ...(user ? [['/notifications', 'Notifications'], ['/blog/my-posts', 'My blog posts']] : []),
             ].map(([href, label]) => (
               <Link
@@ -198,6 +207,29 @@ export function Navbar() {
       )}
     </header>
   );
+}
+
+function ActiveDesktopLinks() {
+  return <DesktopLinks pathname={usePathname()} />;
+}
+
+function DesktopLinks({ pathname = '' }: { pathname?: string }) {
+  return LINKS.map(([href, label]) => {
+    const active = pathname.startsWith(href.replace('/search', ''));
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={active ? 'page' : undefined}
+        className={cn(
+          'rounded-full px-4 py-2 text-sm font-medium transition-colors',
+          active ? 'bg-primary-100 text-primary-800' : 'text-text-muted hover:bg-primary-50 hover:text-text',
+        )}
+      >
+        {label}
+      </Link>
+    );
+  });
 }
 
 function MenuItem({

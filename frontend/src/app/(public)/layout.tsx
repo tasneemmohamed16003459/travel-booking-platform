@@ -1,3 +1,4 @@
+import { Footer } from '@/components/ui/Footer';
 import { Navbar } from '@/components/ui/Navbar';
 
 export default function PublicLayout({
@@ -9,6 +10,7 @@ export default function PublicLayout({
     <>
       <Navbar />
       <main className="container-page py-10">{children}</main>
+      <Footer />
     </>
   );
 }

@@ -56,7 +56,7 @@ export default async function HotelBookingsPage({ searchParams }: PageProps) {
               'inline-flex h-9 shrink-0 items-center rounded px-3 text-sm font-medium transition-colors',
               t.key === tab
                 ? 'bg-primary-500 text-text-inverse shadow-card'
-                : 'border border-border bg-surface text-primary-700 hover:bg-primary-50',
+                : 'border border-border-strong bg-surface text-primary-700 hover:bg-primary-50',
             )}
           >
             {t.label} ({data[t.key].total})

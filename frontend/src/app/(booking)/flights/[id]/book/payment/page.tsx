@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { loadStripe } from '@stripe/stripe-js';
 import { CardElement, Elements, useElements, useStripe } from '@stripe/react-stripe-js';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { flightBookingsApi } from '@/lib/api/flight-bookings';
@@ -126,8 +127,8 @@ function PayForm({
 
       <Card className="space-y-3">
         <h2 className="font-medium">Card details</h2>
-        <div className="rounded border border-border bg-surface p-3">
-          <CardElement options={{ hidePostalCode: true, style: { base: { fontSize: '16px', color: '#1E3A5F' } } }} />
+        <div className="rounded border border-border-strong bg-surface p-3">
+          <CardElement options={{ hidePostalCode: true, style: { base: { fontSize: '16px', color: '#10303B' } } }} />
         </div>
         <p className="text-xs text-text-muted">Test mode: use card 4242 4242 4242 4242, any future date, any CVC.</p>
       </Card>
@@ -172,7 +173,7 @@ function PaymentStep() {
   }, [expired, router, id]);
 
   if (error) return <p className="text-danger">{error}</p>;
-  if (!booking || !policies) return <p className="text-text-muted">Loading your booking…</p>;
+  if (!booking || !policies) return <PageSkeleton label="Loading your booking" />;
 
   if (expired) {
     return (
@@ -226,7 +227,7 @@ function PaymentStep() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="text-text-muted">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading" />}>
       <PaymentStep />
     </Suspense>
   );

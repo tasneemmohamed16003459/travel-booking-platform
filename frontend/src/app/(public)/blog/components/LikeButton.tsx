@@ -91,8 +91,8 @@ export default function LikeButton({
       aria-pressed={liked}
       className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
         liked
-          ? 'bg-red-50 text-red-600'
-          : 'bg-surface-subtle text-text-muted hover:bg-red-50 hover:text-red-600'
+          ? 'bg-danger/10 text-danger'
+          : 'bg-surface-subtle text-text-muted hover:bg-danger/10 hover:text-danger'
       } disabled:cursor-not-allowed disabled:opacity-50`}
     >
       <Heart

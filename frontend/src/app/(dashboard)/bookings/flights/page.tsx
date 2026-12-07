@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { SkeletonCard } from '@/components/ui/Skeleton';
+import { RouteLine, Ticket } from '@/components/ui/Ticket';
 import { StatusBadge } from '@/components/booking/StatusBadge';
 import { flightBookingsApi } from '@/lib/api/flight-bookings';
 import { formatLocal } from '@/lib/format';
@@ -30,7 +32,12 @@ export default function FlightBookingsPage() {
   }, [page]);
 
   if (error) return <p className="text-danger">{error}</p>;
-  if (!data) return <p className="text-text-muted">Loading your bookings…</p>;
+  if (!data) return (
+    <div className="space-y-4" role="status" aria-label="Loading your bookings">
+      <SkeletonCard />
+      <SkeletonCard />
+    </div>
+  );
 
   const group = data[tab];
 
@@ -57,33 +64,45 @@ export default function FlightBookingsPage() {
         const first = b.segments[0];
         const canResume = b.status === 'Pending Payment' && new Date(b.holdExpiresAt).getTime() > now;
         return (
-          <Card key={b._id} className="space-y-2">
+          <Ticket
+            key={b._id}
+            stub={
+              <>
+                <div>
+                  <p className="text-xs text-text-muted">Total</p>
+                  <p className="text-xl font-bold">{b.currency} {b.totalPrice.toFixed(2)}</p>
+                  <p className="text-xs text-text-muted">{b.passengers.length} passenger(s)</p>
+                </div>
+                <div className="flex flex-wrap gap-2 @2xl:flex-col">
+                  {canResume && (
+                    <Link href={`/flights/${first.flight}/book/payment?booking=${b._id}`}>
+                      <Button size="sm" className="w-full">Continue to payment</Button>
+                    </Link>
+                  )}
+                  <Link href={`/bookings/flights/${b._id}`}>
+                    <Button size="sm" variant="secondary" className="w-full">View details</Button>
+                  </Link>
+                </div>
+              </>
+            }
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold">{b.bookingReference}</p>
+              <p className="text-sm text-text-muted">
+                Reference <span className="font-semibold text-text">{b.bookingReference}</span>
+              </p>
               <StatusBadge status={b.status} />
             </div>
             {b.segments.map((s) => (
-              <p key={s.flight} className="text-sm">
-                {s.origin.iataCode} → {s.destination.iataCode} · {s.airlineName} {s.flightNumber} ·{' '}
-                <span className="text-text-muted">{formatLocal(s.departureTime, s.origin.timezone)}</span>
-              </p>
+              <RouteLine
+                key={s.flight}
+                from={s.origin.iataCode}
+                to={s.destination.iataCode}
+                departs={formatLocal(s.departureTime, s.origin.timezone).split(' ')}
+                arrives={formatLocal(s.arrivalTime, s.destination.timezone).split(' ')}
+                label={`${s.airlineName} ${s.flightNumber}`}
+              />
             ))}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <p className="text-sm text-text-muted">
-                {b.passengers.length} passenger(s) · {b.currency} {b.totalPrice.toFixed(2)}
-              </p>
-              <div className="flex gap-2">
-                {canResume && (
-                  <Link href={`/flights/${first.flight}/book/payment?booking=${b._id}`}>
-                    <Button size="sm">Continue to payment</Button>
-                  </Link>
-                )}
-                <Link href={`/bookings/flights/${b._id}`}>
-                  <Button size="sm" variant="secondary">View details</Button>
-                </Link>
-              </div>
-            </div>
-          </Card>
+          </Ticket>
         );
       })}
 

@@ -2,60 +2,68 @@
 
 /* ---- Design tokens (Tailwind v4) ---- */
 @theme {
-  /* Primary — soft light blue */
-  --color-primary-50: #F3FAFF;
-  --color-primary-100: #EAF4FF;
-  --color-primary-200: #D4E9FF;
-  --color-primary-300: #B5D7FF;
-  --color-primary-400: #8DC2F5;
-  --color-primary-500: #5AA9E6;
-  --color-primary-600: #3E8FD1;
-  --color-primary-700: #2E73B0;
-  --color-primary-800: #245A8C;
-  --color-primary-900: #1E3A5F;
+  /* Primary: lagoon teal. White text passes WCAG AA from 500 up; 400 and lighter are for
+     icons and backgrounds only. */
+  --color-primary-50: #EEF7F8;
+  --color-primary-100: #D8EEF0;
+  --color-primary-200: #B5DDE2;
+  --color-primary-300: #83C3CC;
+  --color-primary-400: #3A94A3;
+  --color-primary-500: #0F7585;
+  --color-primary-600: #0C6373;
+  --color-primary-700: #0B5262;
+  --color-primary-800: #0C4250;
+  --color-primary-900: #0A2F3C;
+
+  /* Accent: sunrise mango. Always with dark text (primary-900), never white. */
+  --color-accent-100: #FFF0D6;
+  --color-accent-400: #FFB84D;
+  --color-accent-500: #C27A00; /* rating stars (3:1 on white), not text */
+  --color-accent-700: #8A4B00;
 
   /* Surfaces */
   --color-surface: #FFFFFF;
-  --color-surface-muted: #F5FAFF;
-  --color-surface-subtle: #EAF4FF;
+  --color-surface-muted: #F5F9F9;
+  --color-surface-subtle: #E3F1F2;
 
   /* Text */
-  --color-text: #1E3A5F;
-  --color-text-muted: #5A6B80;
-  --color-text-subtle: #8FA1B5;
+  --color-text: #10303B;
+  --color-text-muted: #48616C;
+  --color-text-subtle: #526B76;
   --color-text-inverse: #FFFFFF;
 
   /* Borders */
-  --color-border: #D4E9FF;
-  --color-border-subtle: #EAF4FF;
-  --color-border-strong: #B5D7FF;
+  --color-border: #C9DDE0;
+  --color-border-subtle: #DFEBED;
+  --color-border-strong: #78929C;
 
   /* Feedback */
-  --color-success: #4CAF88;
-  --color-warning: #E8A93B;
-  --color-danger: #E56B6B;
-  --color-info: #5AA9E6;
+  --color-success: #17704C;
+  --color-warning: #8F5A00;
+  --color-danger: #BF3036;
+  --color-info: #0F7585;
 
   /* Radius */
   --radius-sm: 6px;
-  --radius-DEFAULT: 10px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius: 10px; /* plain `rounded` */
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
 
   /* Shadows */
-  --shadow-card: 0 1px 3px rgba(30, 58, 95, 0.06), 0 1px 2px rgba(30, 58, 95, 0.04);
-  --shadow-elevated: 0 4px 12px rgba(30, 58, 95, 0.08);
-  --shadow-modal: 0 12px 32px rgba(30, 58, 95, 0.16);
+  --shadow-card: 0 1px 3px rgba(10, 47, 60, 0.06), 0 1px 2px rgba(10, 47, 60, 0.04);
+  --shadow-elevated: 0 4px 12px rgba(10, 47, 60, 0.08);
+  --shadow-modal: 0 12px 32px rgba(10, 47, 60, 0.16);
 
   /* Font */
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
 }
 
 /* ---- Base ---- */
 :root {
-  --background: #F5FAFF;
-  --foreground: #1E3A5F;
+  --background: #F5F9F9;
+  --foreground: #10303B;
 }
 
 html {
@@ -70,9 +78,22 @@ body {
 }
 
 *:focus-visible {
-  outline: 2px solid #5AA9E6;
+  outline: 2px solid var(--color-primary-500);
   outline-offset: 2px;
-  border-radius: 6px;
+}
+
+/* Dark sections (hero, footer) need a light focus ring */
+.on-dark *:focus-visible {
+  outline-color: var(--color-accent-400);
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
 }
 
 input[type='number']::-webkit-outer-spin-button,
@@ -101,8 +122,34 @@ input[type='number']::-webkit-inner-spin-button {
   }
 
   .skeleton {
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    border-radius: 6px;
-    background-color: #EAF4FF;
+    border-radius: 8px;
+    background: linear-gradient(100deg, #E3F1F2 40%, #F5F9F9 50%, #E3F1F2 60%) 100% 0 / 300% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    to {
+      background-position: 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+}
+
+/* Wide data tables: tighter cells and wrapping text until there is room (1280px), so they fit
+   tablets. On phones the table scrolls inside its card. Outside @layer on purpose: it has to
+   win over the px-4 and whitespace-nowrap utilities on the cells. */
+.table-fit {
+  min-width: 40rem;
+}
+@media (max-width: 1279px) {
+  .table-fit :is(th, td) {
+    padding-inline: 0.5rem;
+    white-space: normal;
+  }
+  .table-fit .font-mono {
+    overflow-wrap: anywhere;
   }
 }

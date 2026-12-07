@@ -19,12 +19,12 @@ import type { MyRoom, RoomDay } from '@/types/moderator-hotel';
 export type NightKind = 'open' | 'booked' | 'blocked' | 'closed' | 'inactive';
 
 export const NIGHT_STYLES: Record<NightKind, { label: string; cell: string; dot: string }> = {
-  open: { label: 'Open for booking', cell: 'bg-[#E8F6EF] text-[#2F7F5F] border-[#BFE5D2]', dot: 'bg-[#2F7F5F]' },
+  open: { label: 'Open for booking', cell: 'bg-success/10 text-success border-success/30', dot: 'bg-success' },
   booked: { label: 'Booked', cell: 'bg-primary-100 text-primary-800 border-primary-200', dot: 'bg-primary-600' },
   blocked: {
     label: 'Blocked by you',
-    cell: 'bg-[#FDECEC] text-[#B34747] border-[#F3C5C5] bg-[repeating-linear-gradient(135deg,transparent,transparent_4px,rgba(179,71,71,0.08)_4px,rgba(179,71,71,0.08)_8px)]',
-    dot: 'bg-[#B34747]',
+    cell: 'bg-danger/10 text-danger border-danger/30 bg-[repeating-linear-gradient(135deg,transparent,transparent_4px,rgba(191,48,54,0.06)_4px,rgba(191,48,54,0.06)_8px)]',
+    dot: 'bg-danger',
   },
   closed: { label: 'Not open', cell: 'bg-surface-subtle text-text-subtle border-border-subtle', dot: 'bg-text-subtle' },
   inactive: { label: 'Room inactive', cell: 'bg-surface-subtle text-text-subtle border-border-subtle', dot: 'bg-border' },

@@ -135,7 +135,7 @@ export default function HotelRoomsPage() {
       ) : data ? (
         <>
           <Card className="overflow-x-auto p-0">
-            <table className="w-full text-left text-sm">
+            <table className="table-fit w-full text-left text-sm">
               <thead className="border-b border-border-subtle bg-surface-muted text-text-muted">
                 <tr>
                   <th className="px-4 py-3 font-medium">Room</th>
@@ -224,7 +224,7 @@ export default function HotelRoomsPage() {
         )}
         {conflicts && target?.action === 'delete' && !conflicts.canDelete && (
           <div className="space-y-3">
-            <p className="rounded border border-[#F2D9A6] bg-[#FDF4E3] p-3 text-sm text-[#7A5617]" role="alert">
+            <p className="rounded border border-accent-400 bg-accent-100 p-3 text-sm text-accent-700" role="alert">
               This room has been reserved before, so it cannot be deleted (its booking history must be kept).
               {target.room.isActive ? ' Deactivate it instead to stop new bookings.' : ' It is already inactive.'}
             </p>

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { BedDouble, Hotel, MapPin, Search, Star } from 'lucide-react';
+import { BedDouble, ChevronDown, Hotel, MapPin, Search, SlidersHorizontal, Star } from 'lucide-react';
 
 import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { FavouritesProvider } from '@/components/favourites/FavouritesProvider';
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { HotelPhoto } from '@/components/ui/HotelPhoto';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonCard } from '@/components/ui/Skeleton';
@@ -22,11 +23,11 @@ import {
   cityLabel,
   money,
   nightsBetween,
-  photoUrl,
   ratingText,
   stars,
   todayIso,
 } from '@/lib/hotelFormat';
+import { cn } from '@/lib/utils';
 import type {
   HotelSearchItem,
   HotelSearchParams,
@@ -85,31 +86,22 @@ function validate(f: Form): string {
 }
 
 function HotelCard({ hotel, stay }: { hotel: HotelSearchItem; stay: string }) {
-  const photo = hotel.photos?.[0];
   return (
-    <Card className="flex flex-col gap-4 md:flex-row">
-      <div className="relative h-40 w-full shrink-0 overflow-hidden rounded bg-surface-muted md:h-auto md:w-56">
-        <FavouriteButton type="hotel" id={hotel._id} name={hotel.name} className="absolute right-2 top-2" />
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photoUrl(photo)}
-            alt={hotel.name}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <Hotel className="h-10 w-10 text-primary-400" strokeWidth={1.5} />
-          </div>
-        )}
+    <Card className="flex flex-col overflow-hidden p-0 transition-shadow hover:shadow-elevated md:flex-row">
+      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-primary-100 md:h-auto md:min-h-44 md:w-64">
+        <FavouriteButton type="hotel" id={hotel._id} name={hotel.name} className="absolute right-2 top-2 z-10" />
+        {/* Absolute, so a tall photo is cropped instead of stretching the card */}
+        <div className="absolute inset-0">
+          <HotelPhoto name={hotel.name} photo={hotel.photos?.[0]} alt={hotel.name} />
+        </div>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-3 md:flex-row md:items-center">
-        <div className="space-y-1">
-          <p className="text-sm text-warning" aria-label={`${hotel.starClass} star hotel`}>
+      <div className="flex flex-1 flex-col md:flex-row">
+        <div className="flex-1 space-y-1.5 p-5">
+          <p className="text-base leading-none text-accent-500" aria-label={`${hotel.starClass} star hotel`}>
             {stars(hotel.starClass)}
           </p>
-          <p className="text-lg font-semibold text-text">{hotel.name}</p>
+          <p className="font-display text-xl font-bold text-text">{hotel.name}</p>
           <p className="flex items-center gap-1 text-sm text-text-muted">
             <MapPin className="h-3.5 w-3.5" />
             {cityLabel(hotel.cityId, hotel.countryCode)}
@@ -126,9 +118,10 @@ function HotelCard({ hotel, stay }: { hotel: HotelSearchItem; stay: string }) {
             </div>
           )}
         </div>
-        <div className="flex flex-col items-start gap-2 md:items-end">
-          <p className="text-xl font-bold text-primary-700">
-            from {money(hotel.lowestPricePerNight)}
+        <div className="flex flex-col items-start justify-center gap-2 border-t border-border-subtle p-5 md:w-52 md:items-end md:border-l md:border-t-0">
+          <p className="text-2xl font-bold text-text">
+            <span className="text-sm font-normal text-text-muted">from </span>
+            {money(hotel.lowestPricePerNight)}
             <span className="text-sm font-normal text-text-muted"> / night</span>
           </p>
           <p className="flex items-center gap-1 text-xs text-text-muted">
@@ -162,6 +155,8 @@ function HotelSearch({ spKey }: { spKey: string }) {
   const shouldFetch = !!searched.cityId && !urlError;
 
   const [form, setForm] = useState<Form>(searched);
+  // Phones only: the form folds away once there is a search, so results come first
+  const [filtersOpen, setFiltersOpen] = useState(!shouldFetch);
   const [formError, setFormError] = useState('');
   const [fetched, setFetched] = useState<FetchState>({ status: 'loading' });
 
@@ -249,8 +244,23 @@ function HotelSearch({ spKey }: { spKey: string }) {
       <h1 className="text-3xl font-bold text-text">Search hotels</h1>
 
       <Card>
+        {shouldFetch && (
+          <Button
+            type="button"
+            variant="secondary"
+            className={cn('w-full md:hidden', filtersOpen && 'mb-4')}
+            aria-expanded={filtersOpen}
+            aria-controls="hotel-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden />
+            Filters
+            <ChevronDown className={cn('h-4 w-4 transition-transform', filtersOpen && 'rotate-180')} aria-hidden />
+          </Button>
+        )}
         <form
-          className="grid grid-cols-1 gap-4 md:grid-cols-4"
+          id="hotel-filters"
+          className={cn('grid-cols-1 gap-4 md:grid md:grid-cols-4', filtersOpen ? 'grid' : 'hidden')}
           onSubmit={onSubmit}
           noValidate
         >
@@ -397,7 +407,7 @@ function HotelSearch({ spKey }: { spKey: string }) {
           <h2 className="text-xl font-semibold text-text">
             {result.total} hotel{result.total === 1 ? '' : 's'} in{' '}
             {cityLabel(searched.cityId)}
-            <span className="ml-2 text-sm font-normal text-text-muted">
+            <span className="block font-sans text-sm font-normal tracking-normal text-text-muted sm:ml-2 sm:inline">
               {nights} night{nights === 1 ? '' : 's'} · {searched.guests} guest
               {searched.guests === '1' ? '' : 's'} · {searched.rooms} room
               {searched.rooms === '1' ? '' : 's'}

@@ -114,7 +114,7 @@ export default async function HotelBookingDetailsPage({ params }: PageProps) {
               <h2 className="flex items-center gap-2 font-semibold"><Star className="h-4 w-4" /> Your review</h2>
               {booking.review ? (
                 <>
-                  <p className="text-warning" aria-label={`You rated ${booking.review.rating} out of 5`}>
+                  <p className="text-accent-500" aria-label={`You rated ${booking.review.rating} out of 5`}>
                     {'★'.repeat(booking.review.rating)}{'☆'.repeat(5 - booking.review.rating)}
                   </p>
                   {booking.review.comment && <p className="text-text-muted">{booking.review.comment}</p>}

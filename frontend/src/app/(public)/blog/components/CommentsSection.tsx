@@ -231,7 +231,7 @@ export default function CommentsSection({
               placeholder="Share your thoughts..."
               maxLength={500}
               rows={4}
-              className="w-full resize-none rounded-md border border-border bg-white p-3 text-sm text-text outline-none focus:border-primary-500"
+              className="w-full resize-none rounded-md border border-border-strong bg-white p-3 text-sm text-text outline-none focus:border-primary-500"
             />
 
             <div className="flex items-center justify-between">
@@ -321,7 +321,7 @@ export default function CommentsSection({
                         <button
                           type="button"
                           onClick={() => setDeleteId(comment._id)}
-                          className="rounded-md p-2 text-text-muted hover:bg-red-50 hover:text-red-600"
+                          className="rounded-md p-2 text-text-muted hover:bg-danger/10 hover:text-danger"
                           aria-label="Delete comment"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -340,7 +340,7 @@ export default function CommentsSection({
                       }
                       maxLength={500}
                       rows={3}
-                      className="w-full resize-none rounded-md border border-border p-3 text-sm outline-none focus:border-primary-500"
+                      className="w-full resize-none rounded-md border border-border-strong p-3 text-sm outline-none focus:border-primary-500"
                     />
 
                     <div className="flex justify-end gap-2">

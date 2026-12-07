@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { saveBlob } from '@/lib/api/download';
@@ -53,7 +54,7 @@ function ConfirmationStep() {
   };
 
   if (error && !booking) return <p className="text-danger">{error}</p>;
-  if (!booking) return <p className="text-text-muted">Loading your booking…</p>;
+  if (!booking) return <PageSkeleton label="Loading your booking" />;
 
   if (booking.status === 'Pending Payment') {
     return <p className="text-text-muted">We are still waiting for your payment to be confirmed. Please check <Link className="underline" href="/bookings/flights">My flight bookings</Link> in a minute.</p>;
@@ -115,7 +116,7 @@ function ConfirmationStep() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<p className="text-text-muted">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading" />}>
       <ConfirmationStep />
     </Suspense>
   );

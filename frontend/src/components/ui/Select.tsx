@@ -23,7 +23,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           className={cn(
-            'h-11 rounded border border-border bg-surface px-3 text-sm text-text',
+            'h-11 rounded border border-border-strong bg-surface px-3 text-sm text-text hover:border-primary-500',
             'focus:border-primary-500',
             error && 'border-danger focus:border-danger',
             className,

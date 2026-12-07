@@ -8,7 +8,7 @@ const styles: Record<string, string> = {
 
 export function StatusBadge({ status }: { status: string }) {
   return (
-    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${styles[status] ?? 'bg-surface-subtle text-text-muted'}`}>
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${styles[status] ?? 'bg-surface-subtle text-text-muted'}`}>
       {status}
     </span>
   );

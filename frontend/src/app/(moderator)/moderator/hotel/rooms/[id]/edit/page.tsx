@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { PageSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useToast } from '@/components/ui/Toast';
@@ -48,7 +49,7 @@ export default function EditRoomPage() {
   };
 
   const failed = hotelError || error;
-  if (hotelLoading || (loading && !failed)) return <p className="text-text-muted">Loading...</p>;
+  if (hotelLoading || (loading && !failed)) return <PageSkeleton label="Loading" />;
   if (failed) return <Card className="text-sm text-danger">{failed}</Card>;
 
   return (

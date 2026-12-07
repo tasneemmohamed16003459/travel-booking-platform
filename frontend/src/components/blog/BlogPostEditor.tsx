@@ -178,7 +178,7 @@ export function BlogPostEditor() {
           id="post-title"
           onChange={(event) => setTitle(event.target.value)}
           placeholder="Enter your post title"
-          className="w-full rounded-md border border-border p-3"
+          className="w-full rounded-md border border-border-strong p-3"
           required
         />
       </div>
@@ -194,7 +194,7 @@ export function BlogPostEditor() {
           onChange={(event) => setBody(event.target.value)}
           placeholder="Write about your travel experience..."
           rows={7}
-          className="w-full resize-y rounded-md border border-border p-3"
+          className="w-full resize-y rounded-md border border-border-strong p-3"
           required
         />
       </div>
@@ -209,7 +209,7 @@ export function BlogPostEditor() {
           id="post-tags"
           onChange={(event) => setTags(event.target.value)}
           placeholder="Travel, Egypt, Adventure"
-          className="w-full rounded-md border border-border p-3"
+          className="w-full rounded-md border border-border-strong p-3"
         />
 
         <p className="mt-1 text-xs text-text-muted">
@@ -223,11 +223,12 @@ export function BlogPostEditor() {
         </label>
 
         <select
+          aria-label="Post status"
           value={status}
           onChange={(event) =>
             setStatus(event.target.value as 'Draft' | 'Published')
           }
-          className="w-full rounded-md border border-border p-3"
+          className="w-full rounded-md border border-border-strong p-3"
         >
           <option value="Draft">Save as draft</option>
           <option value="Published">Publish post</option>

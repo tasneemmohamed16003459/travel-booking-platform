@@ -206,7 +206,7 @@ export default function AdminModerationPage() {
 
             {typeof content.rating === 'number' && (
               <p className="flex items-center gap-1 text-sm text-text">
-                <Star className="h-4 w-4 fill-warning text-warning" />
+                <Star className="h-4 w-4 fill-accent-500 text-accent-500" />
                 {content.rating} / 5
               </p>
             )}
