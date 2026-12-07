@@ -32,13 +32,13 @@ export default function HomePage() {
       title: 'Itineraries',
       description: 'Day-by-day plans with live budget conversion.',
       icon: Map,
-      href: '/itineraries',
+      href: '/itineraries/public', 
     },
     {
-      title: 'Community',
-      description: 'Discover public itineraries shared by travelers.',
+      title: 'My Bookings',
+      description: 'Manage your upcoming flights, hotel stays, and itineraries.',
       icon: Users,
-      href: '/itineraries/public',
+      href: '/bookings/flights',
     },
     {
       title: 'Blog',
@@ -65,8 +65,7 @@ export default function HomePage() {
         </h1>
 
         <p className="mx-auto mt-4 max-w-xl text-base text-text-muted">
-          Flights, hotels, itineraries, and a travel community — all in one
-          soft-blue place.
+          Flights, hotels, itineraries, and a travel community — all in one place.
         </p>
 
         <div className="mt-8 flex justify-center gap-3">
