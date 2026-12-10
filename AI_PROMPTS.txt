@@ -339,12 +339,10 @@ Date: 2026-11-27
 Student: Malak Mohamed
 Tool: Claude
 Related Requirement: ACC-13, ACC-14, ACC-15, ACC-16, ACC-07a, GEN-03, GEN-07 (Milestone 2 – Admin Dashboard)
-
 Prompt:
 Asked for a step-by-step guide to build the admin dashboard pages in Next.js using the
 team's design system (src/components/ui) and API client: accounts list, account details,
 providers and audit logs, plus explanations of each part of the code.
-
 How used:
 Added two read-only admin endpoints the pages needed (GET /api/admin/accounts/:id and
 GET /api/admin/providers). Built lib/api/admin.ts and types/admin.ts following the team's
@@ -373,46 +371,34 @@ Build the flight search page (one-way and round-trip, filters, sorting, paginati
 How the output was used:
 Used the generated pages, types and helpers after reviewing them, and verified them in the browser against the local backend with a test airline, flight and cabins.
 
-
 Date: 2026-11-28
-Student: YOUR NAME
+Student: Salma
 Tool: Claude
 Related Requirement: FLT-19, FLT-21, FLT-22
-Prompt:
-Guide me step by step to build the Next.js flight booking flow (cabin, passengers, summary, hold) on top of my existing NestJS endpoints.
+Prompt: Guide me step by step to build the Next.js flight booking flow (cabin, passengers, summary, hold) on top of my existing NestJS endpoints.
 How the output was used:
 Used the suggested page structure and wrote the pages; fixed the summary page after finding the backend quote returns UTC times, and now format them in the airport time zone.
 
-
 Date: 2026-11-28
-Student: YOUR NAME
+Student: Salma
 Tool: Claude
 Related Requirement: PAY-01, PAY-02, FLT-23
-Prompt:
-How do I integrate Stripe Elements with my payments endpoints and show a 10-minute hold countdown?
-How the output was used:
-Used the clientSecret flow (POST /payments, confirmCardPayment, poll GET /payments/:id) and a countdown hook; replaced an expired publishable key and tested success and declined cards.
-
+Prompt: How do I integrate Stripe Elements with my payments endpoints and show a 10-minute hold countdown?
+How the output was used: Used the clientSecret flow (POST /payments, confirmCardPayment, poll GET /payments/:id) and a countdown hook; replaced an expired publishable key and tested success and declined cards.
 
 Date: 2026-11-29
-Student: YOUR NAME
+Student: Salma
 Tool: Claude
 Related Requirement: FLT-25, FLT-26
-Prompt:
-Build the bookings list with upcoming/past/cancelled tabs and a cancel flow with a refund preview.
-How the output was used:
-Used the list and details pages; tested cancel and refund with Stripe test payments.
-
-
+Prompt: Build the bookings list with upcoming/past/cancelled tabs and a cancel flow with a refund preview.
+How the output was used: Used the list and details pages; tested cancel and refund with Stripe test payments.
 
 Date: 2026-11-29
-Student: YOUR NAME
+Student: Salma
 Tool: Claude
 Related Requirement: Git workflow
-Prompt:
-Help me resolve add/add merge conflicts in flights.ts and types/flights.ts after merging develop.
-How the output was used:
-Kept the search files from develop and moved my booking types and API helper into booking-flights files.
+Prompt: Help me resolve add/add merge conflicts in flights.ts and types/flights.ts after merging develop.
+How the output was used: Kept the search files from develop and moved my booking types and API helper into booking-flights files.
 
 Date: 2026-12-01
 Student: Farah
@@ -427,17 +413,14 @@ Date: 2026-12-01
 Student: Farah
 Tool: Claude Code
 Related Requirement: HTL-20, HTL-21, PAY-03, GEN-03, GEN-04, GEN-05
-Prompt:
-Build My hotel bookings with Upcoming/Past/Cancelled/Expired tabs, pagination and empty states, and a booking details page with payment and refund status and a cancel button that previews the refund from the policy tiers in a confirmation modal.
-How the output was used:
-Used the server-rendered list and details pages and the cancel modal. Checked tabs, empty states, details and the friendly not-found page for other users' bookings with TEST data.
+Prompt: Build My hotel bookings with Upcoming/Past/Cancelled/Expired tabs, pagination and empty states, and a booking details page with payment and refund status and a cancel button that previews the refund from the policy tiers in a confirmation modal.
+How the output was used: Used the server-rendered list and details pages and the cancel modal. Checked tabs, empty states, details and the friendly not-found page for other users' bookings with TEST data.
 
 Date: 2026-12-01
 Student: Farah
 Tool: Claude Code
 Related Requirement: HTL-23
-Prompt:
-Build a page to write, edit and delete a review (1-5 stars, optional comment up to 1000 characters) for a Completed hotel booking, with the Write review button only on Completed bookings. Add the user's review to GET /api/hotel-bookings/:id so it can be edited.
+Prompt: Build a page to write, edit and delete a review (1-5 stars, optional comment up to 1000 characters) for a Completed hotel booking, with the Write review button only on Completed bookings. Add the user's review to GET /api/hotel-bookings/:id so it can be edited.
 How the output was used:
 Used the review page, form and the backend field. Checked that non-Completed bookings cannot be reviewed, on the page and in the API.
 
@@ -553,6 +536,26 @@ Related Requirement: GEN (fix - failing test stubs and backend lint error)
 Prompt: Fix the 4 backend test suites that fail on every run (users service, auth service, auth controller, reports controller) and the lint error in src/seed.ts.
 How used: Claude Code found that the 4 generated "should be defined" tests created each class without its dependencies, so Nest could not build it. It gave each test mocked dependencies without changing what it checks. In seed.ts the bootstrap() promise was not handled, so it added a catch that prints the error and exits with code 1. Afterwards all 21 backend suites passed (117 tests), npm run lint reported 0 errors, and the seed still ran on a temporary in-memory database.
 
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-17, GEN-07, GEN-10 (admin overview page)
+Prompt: The admin overview page only says "Admin overview - coming". Build it with quick stats (total users from /api/admin/accounts, total bookings and their revenue from /api/admin/bookings, open reports from /api/admin/reports), quick links to accounts, bookings, reports and audit logs, and the 5 most recent audit-log actions. Use the shared Card, Button and Skeleton components and a loading.tsx skeleton.
+How used: Claude Code built the page with four stat cards, four shortcut cards and a recent-activity table. Because /api/admin/bookings returns at most 10 bookings per page, adding up totalPrice there would only count the newest 10, so it took revenue from the existing analytics endpoint, which totals every booking on the server (price minus refunds). Each number loads on its own, so one failed request shows "Could not load" on that card only. It put the page and its loading.tsx in an (overview) route group, so the skeleton does not show on the other admin pages, and shared the audit-action badge colours with the audit log page. It checked the page at 1280 and 375 px, a shortcut, the skeleton and a failed request, with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-13, GEN-03 (fix - typing in the Create moderator pop-up)
+Prompt: On the Create moderator pop-up, typing a letter in Name or Email makes the field lose focus, so you have to click it again for every letter. It is probably because the modal component is defined inside the accounts page. Fix it.
+How used: Claude Code found the modal was already its own component, so that was not the cause. The cause was the shared Modal: its focus effect listed onCancel as a dependency, and the pop-up passes a new function on every render, so each keystroke re-ran the effect, which moved focus back to the first button. It now keeps the latest onCancel in a ref and runs the effect only when the pop-up opens or closes, which also fixes the other pop-ups with text fields. It checked in the browser that a whole name and email can be typed after one click, and that Escape still closes the pop-up and returns focus to the button, with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: GEN-16 (fix - account menu links per role)
+Prompt: As an admin, the profile dropdown shows My blog posts, Flight bookings, Hotel bookings and My itineraries, and Flight bookings gives a 403 because admins have no bookings. Show admins only Profile, Notifications and a link to the admin dashboard. Also the /admin page shows "We couldn't load this itinerary page"; replace it with a proper admin overview.
+How used: Claude Code made the navbar build its account links from the user's role: admins get Profile, Notifications and Admin dashboard; hotel and airline moderators get their dashboard and My blog posts; travellers keep their bookings, itineraries and favourites. The phone menu uses the same list. The backend still blocks these routes for other roles, so this only hides links that could not work. The /admin overview page had already been built on this branch, and in the browser /admin showed it with no itinerary error. It checked the menu for an admin, a hotel moderator and a traveller with TEST accounts in an in-memory database.
 
 Date: 2026-12-10
 Student: Tasneem 
