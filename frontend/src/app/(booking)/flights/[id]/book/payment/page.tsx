@@ -13,9 +13,8 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { errorText } from '@/lib/errors';
 import type { BookingPoliciesResponse, FlightBooking } from '@/types/flight-bookings';
 
-const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
-const stripePromise =
-  /^pk_test_/.test(stripeKey) && !stripeKey.includes('REPLACE') ? loadStripe(stripeKey) : null;
+const stripeKey = 'pk_test_51Ukd4nGRphuFr3IWTXD0Ke7ZHMFGdfzqPnYHzTtWhGaKQJAIzefK1qfm3dnmRMjnWS12qksOFU6ZvSzPrhI7lLk500tayQ8Quh'; 
+const stripePromise = loadStripe(stripeKey);
 
 const mmss = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -218,7 +217,7 @@ function PaymentStep() {
         </Elements>
       ) : (
         <p className="text-danger">
-          Stripe is not configured: set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY (pk_test_...) in frontend/.env.local and restart the frontend.
+          Stripe is not configured.
         </p>
       )}
     </div>
