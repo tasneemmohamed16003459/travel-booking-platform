@@ -32,6 +32,10 @@ export const authApi = {
   changePassword: (payload: { currentPassword: string; newPassword: string }) =>
     api.patch<{ message: string }>('/api/auth/change-password', payload),
   
+  // ACC-09: the saved profile values, to fill the profile form
+  getProfile: () =>
+    api.get<{ name?: string; phone?: string; preferredCurrency?: string }>('/api/users/me'),
+
   updateProfile: (payload: {
     name?: string;
     phone?: string;

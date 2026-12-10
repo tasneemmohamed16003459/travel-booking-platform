@@ -38,6 +38,13 @@ export class UsersService {
     return this.userModel.findOne({ email }).exec();
   }
 
+  // ACC-09: the logged-in user's own profile, so the profile page can show the saved values
+  async getProfile(userId: string) {
+    const user = await this.userModel.findById(userId).select(PRIVATE_FIELDS).lean().exec();
+    if (!user) throw new NotFoundException('User not found');
+    return user;
+  }
+
   // ACC-09: edit name, phone and preferred currency; saved only if every field is valid
   async updateProfile(userId: string, dto: UpdateProfileDto) {
     if (dto.preferredCurrency) {
@@ -48,8 +55,12 @@ export class UsersService {
       }
     }
 
+    // ACC-09: phone null means the user cleared it, so it is removed rather than left unchanged
+    const update = dto.phone === null
+      ? { $set: providedFields(dto), $unset: { phone: 1 as const } }
+      : { $set: providedFields(dto) };
     const user = await this.userModel
-      .findByIdAndUpdate(userId, { $set: providedFields(dto) }, { new: true, runValidators: true })
+      .findByIdAndUpdate(userId, update, { new: true, runValidators: true })
       .select(PRIVATE_FIELDS)
       .lean()
       .exec();

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Patch, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Patch, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import {
   ApiBadRequestResponse,
@@ -20,6 +20,13 @@ import { UsersService } from './users.service';
 @Controller('api/users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  // The id comes from the login cookie, not the URL, so users only ever see their own profile
+  @Get('me')
+  @ApiOperation({ summary: 'My profile: name, email, phone and preferred currency (ACC-09)' })
+  getMe(@Req() req: any) {
+    return this.usersService.getProfile(req.user.userId);
+  }
 
   // The user can only ever edit their own profile: the id comes from the login cookie, not the URL
   @Patch('me')

@@ -13,11 +13,17 @@ export class UpdateProfileDto {
   @MaxLength(100)
   name?: string;
 
-  @ApiPropertyOptional({ example: '+201012345678', description: 'Digits only, optional leading +, 7 to 15 digits' })
+  @ApiPropertyOptional({
+    example: '+201012345678',
+    nullable: true,
+    description: 'Digits only, optional leading +, 7 to 15 digits. Empty or null removes the phone number',
+  })
+  // ACC-09: the profile form always sends phone, and sends '' when there is none. An empty
+  // phone becomes null, which @IsOptional skips, and the service then removes the stored phone.
+  @Transform(({ value }) => (typeof value === 'string' ? value.replace(/[\s-]/g, '') || null : value))
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? value.replace(/[\s-]/g, '') : value))
   @Matches(/^\+?[0-9]{7,15}$/, { message: 'phone must be 7 to 15 digits, optionally starting with +' })
-  phone?: string;
+  phone?: string | null;
 
   @ApiPropertyOptional({ example: 'EGP', description: 'A currency code used by one of the seeded countries' })
   @IsOptional()
