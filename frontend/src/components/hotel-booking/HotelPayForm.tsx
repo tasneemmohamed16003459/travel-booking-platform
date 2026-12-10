@@ -12,10 +12,8 @@ import { hotelBookingsApi } from '@/lib/api/hotel-bookings';
 import { errorText } from '@/lib/errors';
 import { price } from '@/lib/hotelBookingFormat';
 
-// Same Stripe setup as the flight payment page: only a test publishable key is used
-const stripeKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
-const stripePromise =
-  /^pk_test_/.test(stripeKey) && !stripeKey.includes('REPLACE') ? loadStripe(stripeKey) : null;
+const stripeKey = 'pk_test_51Ukd4nGRphuFr3IWTXD0Ke7ZHMFGdfzqPnYHzTtWhGaKQJAIzefK1qfm3dnmRMjnWS12qksOFU6ZvSzPrhI7lLk500tayQ8Quh'; 
+const stripePromise = loadStripe(stripeKey);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
