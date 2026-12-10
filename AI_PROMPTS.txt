@@ -531,3 +531,10 @@ Tool: Claude Code
 Related Requirement: ACC-09 (fix - edit profile without a phone number)
 Prompt: On /profile, a new user with no phone number can't save at all: the backend rejects the empty phone with "phone must be 7 to 15 digits", so changing the preferred currency fails until a phone is entered. Fix it, and fix the lint error on the profile page.
 How used: Claude Code found that the form always sends phone: '' and the DTO rejected it, and that the page never loaded the saved phone and currency (there was no GET /api/users/me), so a save could also reset them. It made an empty phone remove the stored phone (invalid numbers are still rejected), added GET /api/users/me and filled the form from it, removed a redundant setState in the page's effect, wrote 10 unit tests, and checked both cases in the browser with two test users.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: GEN-17, GEN-03, FLT-26 (QA - phone tables, confirmations and toasts in every module)
+Prompt: Cover the checks that were not tested yet: admin and moderator tables must turn into cards on phones with no sideways scrolling, every Delete or Cancel in every module must ask for confirmation, and every module must show a red toast when an action fails and a green one when it works. Fix what fails, and test on a temporary local database, never the shared one.
+How used: Claude Code found that the data tables only scrolled sideways on phones, so it made every table-fit table show one card per row under 768 px, with each value under its column name (a small component copies the header names, and the page code is unchanged). It replaced the browser's built-in confirm on blog image removal with the app's confirmation pop-up, and hid an API hint ("Confirm with { confirmed: true }") that was shown to users in the flight cancel confirmation. It checked all admin and moderator pages at 375 and 1280 px, and the confirmation pop-up and the red and green toasts in hotel and flight bookings, airline and hotel moderator pages, admin accounts and providers, the blog and the profile, with TEST data in an in-memory database.
