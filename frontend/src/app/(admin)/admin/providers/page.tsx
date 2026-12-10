@@ -85,6 +85,10 @@ export default function AdminProvidersPage() {
       setRefresh((n) => n + 1);
     } catch (err) {
       show('error', err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
+      // ACC-16: the row may be out of date (e.g. another admin already changed it), so close
+      // the pop-up and reload the list to show the provider's real status
+      setTarget(null);
+      setRefresh((n) => n + 1);
     } finally {
       setBusy(false);
     }
