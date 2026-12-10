@@ -545,3 +545,10 @@ Tool: Claude Code
 Related Requirement: ACC-13, ACC-15, ACC-16 (fix - airline moderator link, stale admin status after a failed action)
 Prompt: Fix the two bugs found in testing: a moderator the admin creates for an airline is not linked to the airline, so they cannot add flights; and after a failed reactivate on the providers page the row keeps showing the old status until the page is reloaded.
 How used: Claude Code found that creating a moderator set Hotel.moderatorId for hotels but never Airline.moderatorId, which the flights module uses to find a moderator's airline. It now links airlines the same way (and rejects an airline that already has one), and wrote 4 unit tests. On the providers page and the account page, a failed deactivate, reactivate or suspend now closes the pop-up and reloads, so the real status shows; a failed password reset keeps its pop-up open. It checked both fixes on a temporary in-memory database: the new airline moderator could add flights straight away, and after the red toast the status updated without a reload.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: GEN (fix - failing test stubs and backend lint error)
+Prompt: Fix the 4 backend test suites that fail on every run (users service, auth service, auth controller, reports controller) and the lint error in src/seed.ts.
+How used: Claude Code found that the 4 generated "should be defined" tests created each class without its dependencies, so Nest could not build it. It gave each test mocked dependencies without changing what it checks. In seed.ts the bootstrap() promise was not handled, so it added a catch that prints the error and exits with code 1. Afterwards all 21 backend suites passed (117 tests), npm run lint reported 0 errors, and the seed still ran on a temporary in-memory database.
