@@ -117,7 +117,8 @@ export default function BookingDetailsPage() {
           <p className="text-sm">
             You will be refunded <strong>{preview.currency} {preview.refundAmount.toFixed(2)}</strong> ({preview.refundPercentage}% of what you paid).
           </p>
-          <p className="text-xs text-text-muted">{preview.message}</p>
+          {/* FLT-26: preview.message is written for API callers ("Confirm with { confirmed: true }"), so it is not shown here */}
+          <p className="text-xs text-text-muted">This cancels the entire booking, including any return flight. It cannot be undone.</p>
           <div className="flex gap-2">
             <Button variant="danger" loading={busy} onClick={confirmCancel}>Yes, cancel booking</Button>
             <Button variant="secondary" disabled={busy} onClick={() => setPreview(null)}>Keep booking</Button>
