@@ -552,3 +552,10 @@ Tool: Claude Code
 Related Requirement: GEN (fix - failing test stubs and backend lint error)
 Prompt: Fix the 4 backend test suites that fail on every run (users service, auth service, auth controller, reports controller) and the lint error in src/seed.ts.
 How used: Claude Code found that the 4 generated "should be defined" tests created each class without its dependencies, so Nest could not build it. It gave each test mocked dependencies without changing what it checks. In seed.ts the bootstrap() promise was not handled, so it added a catch that prints the error and exits with code 1. Afterwards all 21 backend suites passed (117 tests), npm run lint reported 0 errors, and the seed still ran on a temporary in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-17, GEN-07, GEN-10 (admin overview page)
+Prompt: The admin overview page only says "Admin overview - coming". Build it with quick stats (total users from /api/admin/accounts, total bookings and their revenue from /api/admin/bookings, open reports from /api/admin/reports), quick links to accounts, bookings, reports and audit logs, and the 5 most recent audit-log actions. Use the shared Card, Button and Skeleton components and a loading.tsx skeleton.
+How used: Claude Code built the page with four stat cards, four shortcut cards and a recent-activity table. Because /api/admin/bookings returns at most 10 bookings per page, adding up totalPrice there would only count the newest 10, so it took revenue from the existing analytics endpoint, which totals every booking on the server (price minus refunds). Each number loads on its own, so one failed request shows "Could not load" on that card only. It put the page and its loading.tsx in an (overview) route group, so the skeleton does not show on the other admin pages, and shared the audit-action badge colours with the audit log page. It checked the page at 1280 and 375 px, a shortcut, the skeleton and a failed request, with TEST data in an in-memory database.
