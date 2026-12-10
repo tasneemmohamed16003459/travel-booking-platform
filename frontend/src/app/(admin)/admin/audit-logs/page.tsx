@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Filter } from 'lucide-react';
+import { auditActionTone } from '@/components/admin/auditActionTone';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -28,18 +29,6 @@ const ACTIONS: AuditAction[] = [
   'Unhide Content',
   'Delete Content',
 ];
-
-// Red for actions that take something away, green for ones that give it back
-function actionTone(action: AuditAction): 'danger' | 'success' | 'primary' | 'neutral' {
-  if (['Suspend Account', 'Deactivate Provider', 'Hide Content', 'Delete Content'].includes(action)) {
-    return 'danger';
-  }
-  if (['Reactivate Account', 'Reactivate Provider', 'Unhide Content'].includes(action)) {
-    return 'success';
-  }
-  if (action === 'Create Moderator') return 'primary';
-  return 'neutral';
-}
 
 // Account targets link to their account page; other targets just show their type and id
 const ACCOUNT_TARGETS = ['User', 'Registered User', 'Hotel Moderator', 'Airline Moderator'];
@@ -198,7 +187,7 @@ export default function AdminAuditLogsPage() {
                       {entry.admin?.name ?? 'Unknown admin'}
                     </td>
                     <td className="px-4 py-3">
-                                            <Badge tone={actionTone(entry.action)} className="whitespace-nowrap">
+                                            <Badge tone={auditActionTone(entry.action)} className="whitespace-nowrap">
                         {entry.action}
                       </Badge>
                     </td>
