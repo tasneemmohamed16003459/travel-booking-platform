@@ -24,7 +24,7 @@ export function daysOf(itinerary: ItineraryDocument): Types.DocumentArray<any> {
 }
 
 // Used in every "public" query: Public and not hidden by an admin (GEN-10)
-const PUBLIC_FILTER = { visibility: ItineraryVisibility.PUBLIC, isHidden: { $ne: true } };
+export const PUBLIC_FILTER = { visibility: ItineraryVisibility.PUBLIC, isHidden: { $ne: true } };
 
 @Injectable()
 export class ItinerariesService {
@@ -43,6 +43,14 @@ export class ItinerariesService {
     const itinerary = await this.itineraryModel.findOne({ _id: id, owner: this.toObjectId(userId) });
     if (!itinerary) throw new NotFoundException('Itinerary not found');
     return itinerary;
+  }
+
+  // ITN-28: the owner can always read it; everyone else only while it is public
+  async findReadableOrFail(id: Types.ObjectId, userId?: string) {
+    const own = userId && (await this.itineraryModel.findOne({ _id: id, owner: this.toObjectId(userId) }));
+    return own
+      ? { itinerary: own, isOwner: true }
+      : { itinerary: await this.getPublicOrFail(id), isOwner: false };
   }
 
   // For /api/activities/:id, /api/budgets/:id, /api/transport-costs/:id: find the owner's
@@ -171,6 +179,8 @@ export class ItinerariesService {
     itinerary.transportCosts = itinerary.transportCosts.filter(
       (cost) => !cost.dayId.equals(day._id),
     );
+    // ITN-27: same for links to bookings (the bookings themselves are not touched)
+    itinerary.bookings = itinerary.bookings.filter((link) => !link.dayId.equals(day._id));
     await itinerary.save();
     await this.images.remove(imageUrls);
     return this.view(itinerary);

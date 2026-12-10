@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+
+/* ---- Design tokens (Tailwind v4) ---- */
+@theme {
+  /* Primary: lagoon teal. White text passes WCAG AA from 500 up; 400 and lighter are for
+     icons and backgrounds only. */
+  --color-primary-50: #EEF7F8;
+  --color-primary-100: #D8EEF0;
+  --color-primary-200: #B5DDE2;
+  --color-primary-300: #83C3CC;
+  --color-primary-400: #3A94A3;
+  --color-primary-500: #0F7585;
+  --color-primary-600: #0C6373;
+  --color-primary-700: #0B5262;
+  --color-primary-800: #0C4250;
+  --color-primary-900: #0A2F3C;
+
+  /* Accent: sunrise mango. Always with dark text (primary-900), never white. */
+  --color-accent-100: #FFF0D6;
+  --color-accent-400: #FFB84D;
+  --color-accent-500: #C27A00; /* rating stars (3:1 on white), not text */
+  --color-accent-700: #8A4B00;
+
+  /* Surfaces */
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F5F9F9;
+  --color-surface-subtle: #E3F1F2;
+
+  /* Text */
+  --color-text: #10303B;
+  --color-text-muted: #48616C;
+  --color-text-subtle: #526B76;
+  --color-text-inverse: #FFFFFF;
+
+  /* Borders */
+  --color-border: #C9DDE0;
+  --color-border-subtle: #DFEBED;
+  --color-border-strong: #78929C;
+
+  /* Feedback */
+  --color-success: #17704C;
+  --color-warning: #8F5A00;
+  --color-danger: #BF3036;
+  --color-info: #0F7585;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius: 10px; /* plain `rounded` */
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(10, 47, 60, 0.06), 0 1px 2px rgba(10, 47, 60, 0.04);
+  --shadow-elevated: 0 4px 12px rgba(10, 47, 60, 0.08);
+  --shadow-modal: 0 12px 32px rgba(10, 47, 60, 0.16);
+
+  /* Font */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
+}
+
+/* ---- Base ---- */
+:root {
+  --background: #F5F9F9;
+  --foreground: #10303B;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+/* Dark sections (hero, footer) need a light focus ring */
+.on-dark *:focus-visible {
+  outline-color: var(--color-accent-400);
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+}
+
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---- Utility classes ---- */
+@layer components {
+  .container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .skeleton {
+    border-radius: 8px;
+    background: linear-gradient(100deg, #E3F1F2 40%, #F5F9F9 50%, #E3F1F2 60%) 100% 0 / 300% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    to {
+      background-position: 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+}
+
+/* Wide data tables: tighter cells and wrapping text until there is room (1280px), so they fit
+   tablets. On phones each row becomes a card (below). Outside @layer on purpose: it has to
+   win over the px-4 and whitespace-nowrap utilities on the cells. */
+.table-fit {
+  min-width: 40rem;
+}
+@media (max-width: 1279px) {
+  .table-fit :is(th, td) {
+    padding-inline: 0.5rem;
+    white-space: normal;
+  }
+  .table-fit .font-mono {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* GEN-17: on phones a data table turns into one card per row, each value under its column name.
+   The column names come from the header, copied into data-label by <TableCardLabels />. The
+   header row stays in the page for screen readers, only hidden from view. */
+@media (max-width: 767px) {
+  .table-fit {
+    min-width: 0;
+  }
+  .table-fit thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .table-fit,
+  .table-fit tbody,
+  .table-fit tr,
+  .table-fit td {
+    display: block;
+    width: 100%;
+  }
+  .table-fit tbody tr {
+    margin-block: 0.75rem;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius);
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+  }
+  .table-fit tbody tr:first-child {
+    margin-top: 0;
+  }
+  .table-fit td,
+  .table-fit th {
+    padding: 0.375rem 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .table-fit td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+}

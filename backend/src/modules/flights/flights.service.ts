@@ -84,6 +84,56 @@ export class FlightsService {
     };
   }
 
+  // Dashboard list: the flights of the logged-in moderator's own airline,
+  // latest departure first, with route codes, airport-local times and cabins.
+  async listMine(userId: string, page = 1, limit = 10) {
+    const airline = await this.airlineModel
+      .findOne({ moderatorId: new Types.ObjectId(userId) })
+      .select('_id')
+      .lean();
+    if (!airline) throw new ForbiddenException('You are not assigned to an airline');
+
+    const filter = { airline: airline._id };
+    const [flights, total] = await Promise.all([
+      this.flightModel
+        .find(filter)
+        .sort({ departureTime: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.flightModel.countDocuments(filter),
+    ]);
+
+    const airportIds = [
+      ...new Set(flights.flatMap((f) => [f.origin.toString(), f.destination.toString()])),
+    ];
+    const [airports, cabins] = await Promise.all([
+      this.airportModel.find({ _id: { $in: airportIds } }).lean(),
+      this.cabinModel
+        .find({ flight: { $in: flights.map((f) => f._id) } })
+        .select('flight cabinClass totalSeats availableSeats adultPrice')
+        .lean(),
+    ]);
+    const airportById = new Map(airports.map((a) => [a._id.toString(), a]));
+
+    const data = flights.map((flight) => {
+      const origin = airportById.get(flight.origin.toString());
+      const destination = airportById.get(flight.destination.toString());
+      return {
+        ...flight,
+        originIata: origin?.iata_code,
+        destinationIata: destination?.iata_code,
+        originTimezone: origin?.timezone,
+        destinationTimezone: destination?.timezone,
+        departureLocal: origin ? toLocalTime(flight.departureTime, origin.timezone) : undefined,
+        arrivalLocal: destination ? toLocalTime(flight.arrivalTime, destination.timezone) : undefined,
+        cabins: cabins.filter((c) => c.flight.equals(flight._id)),
+      };
+    });
+
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+  }
+
   // FLT-03: the airline always comes from the logged-in moderator, never from the request body
   async create(dto: CreateFlightDto, userId: string) {
     const airline = await this.airlineModel

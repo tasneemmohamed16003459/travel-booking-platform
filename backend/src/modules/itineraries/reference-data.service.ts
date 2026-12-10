@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { Airport } from '../reference/schemas/airport.schema';
 import { City } from '../reference/schemas/city.schema';
 import { Country } from '../reference/schemas/country.schema';
 
@@ -11,7 +12,20 @@ export class ReferenceDataService {
   constructor(
     @InjectModel(Country.name) private readonly countryModel: Model<Country>,
     @InjectModel(City.name) private readonly cityModel: Model<City>,
+    @InjectModel(Airport.name) private readonly airportModel: Model<Airport>,
   ) {}
+
+  // ITN frontend: the seeded lists the itinerary forms need (country, city, currency and
+  // airport pickers), so the frontend never hardcodes a copy that can drift from the seed.
+  async lists() {
+    const [countries, cities, airports, currencies] = await Promise.all([
+      this.countryModel.find().select('-_id code name currency').sort({ name: 1 }).lean(),
+      this.cityModel.find().select('-_id city_id name country_code').sort({ name: 1 }).lean(),
+      this.airportModel.find().select('-_id iata_code name city_id country_code').sort({ iata_code: 1 }).lean(),
+      this.supportedCurrencies(),
+    ]);
+    return { countries, cities, airports, currencies };
+  }
 
   async assertCountriesExist(codes: string[]): Promise<void> {
     const upper = codes.map((code) => code.toUpperCase());

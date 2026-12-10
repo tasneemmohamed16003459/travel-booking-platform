@@ -314,8 +314,253 @@ Prompt: Help me implement hidden posts functionality, ensuring hidden posts are 
 How used: Used ChatGPT to assist with implementing and testing the hidden posts functionality, including filtering hidden posts from public results.
 
 Date: 2026-11-20
-Student: Tasneem (Team Lead)
+Student: Tasneem
 Tool: Deepseek
 Related Requirement: ACC-17
 Prompt: Help me figure out why flight bookings are missing from the Admin Dashboard (GET /api/admin/bookings). The hotel bookings show up, and the test flight booking is confirmed in the DB, but it doesn't appear in the admin list. I provided the admin.module.ts, booking-directory.module.ts, and flight-booking.source.ts files. How do I fix it?
 How used: Analyzed the BookingDirectoryModule and found that it only registered HotelBookingSource. Added FlightBookingSchema and FlightBookingSource to the MongooseModule.forFeature and providers arrays in booking-directory.module.ts. This allows the AdminModule to fetch both flight and hotel bookings without causing circular dependencies. Verified by hitting GET /api/admin/bookings as Admin and confirming the FB-... reference appears.
+
+Date: 2026-11-24
+Student: Tasneem
+Tool: Deepseek
+Related Requirement: GEN-14, GEN-15, GEN-16, GEN-17, ACC-11, ACC-19
+Prompt: Help me plan and implement Phase 0 (Foundation & Design System) of Milestone 2 — the Next.js frontend for our Travel Planning & Booking Platform. I need: (1) a design system based on a soft light blue theme that's creative, intuitive, and accessible; (2) the Next.js App Router setup with role-based layout shells (public, auth, dashboard, admin, moderator); (3) a cookie-based API client that never stores tokens in localStorage (ACC-19); (4) a useAuth hook calling /api/auth/me; (5) reusable components (Button, Input, Select, Card, Badge, Modal, Skeleton, EmptyState, Pagination, Toast, Navbar, Sidebar) following GEN-14 to GEN-17; (6) middleware for unauthenticated route protection, with role checks in layouts (ACC-11); (7) a landing page that exercises the design system and a set of placeholder route stubs so the navbar/sidebar don't 404 during Phase 0. Give me the full terminal commands, all code files, and an AI prompt log entry.
+How used: Scaffolded frontend/ with create-next-app (App Router, TypeScript, Tailwind). Configured the soft light blue design tokens (primary #5AA9E6, background #F5FAFF, text #1E3A5F) in the Tailwind theme. Built all core UI components in frontend/src/components/ui/ and verified accessibility (focus rings, aria attributes). Implemented lib/api/client.ts with credentials:'include' for cookie auth and centralized ApiError normalization (GEN-16). Implemented hooks/useAuth.ts that calls /api/auth/me. Created route groups (public), (auth), (dashboard), (moderator), (admin) with role-aware layouts using Sidebar. Added middleware.ts that redirects unauthenticated users away from protected routes; role checks live in layouts because the access_token cookie is httpOnly (ACC-19) and cannot be decoded at the edge. Created placeholder pages for every route so navigation works end-to-end during Phase 0. Verified the smoke-test matrix (landing page renders, /admin redirects to /login when unauthenticated, logged-in admin sees admin sidebar).
+
+Date: 2026-11-24
+Student: Tasneem
+Tool: Deepseek
+Related Requirement: ACC-01, ACC-04, ACC-06, ACC-08, ACC-09, ACC-10, ACC-11, ACC-12, ACC-19
+Prompt:Continue Phase 1 (my slice) of the Next.js Milestone 2 frontend: build the Auth and Profile pages end-to-end on top of the Phase 0 design system. I need: (1) register page with ACC-01 validation (name, unique email, 8+ chars / 1 letter / 1 digit, mandatory consent checkbox), inline errors and 409 handling; (2) login page with generic 401 error (ACC-04), "account suspended" message on 403 (ACC-16), role-based redirect on success, and ACC-10 return-to-action using ?next=; (3) profile page with ACC-09 (name/phone/preferred currency), ACC-08 (change password with current password), and ACC-12 deactivate account with a confirmation modal that surfaces the 409 upcoming-bookings block; (4) session expiry handling for ACC-06 (30-min idle) with a friendly redirect + toast; (5) a standalone ProtectedRoute component to fill the Phase 0 gap; (6) a dropdown navbar with Log out. Also provide a smoke-test checklist and the AI prompt log entry.
+How used: Added ProtectedRoute component (role-aware guard using useAuth). Extended authApi with updateProfile, deactivateAccount, and changePassword. Added lib/validation.ts with shared password/email/name validators matching ACC-01 rules. Built register page with inline errors, consent check, and 409 duplicate-email handling. Built login page with Suspense-wrapped form, role-based redirect via homeForRole, generic 401 message (ACC-04), suspended-account 403 message (ACC-16), and ?next= return-to-action (ACC-10). Built profile page with three cards (account info, edit profile, change password) plus a danger-zone deactivation card gated by a Modal (GEN-03). Wired logout into the Navbar dropdown. Added useSessionExpiry hook to detect cookie expiry and redirect to /login?expired=1 with a toast. Verified the full smoke-test matrix against the live backend (register, duplicate email, wrong password, login-as-admin routing, profile update, password change, deactivation block, logout, unauthenticated redirect with return-to-action).
+
+
+Date: 2026-11-27
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-13, ACC-14, ACC-15, ACC-16, ACC-07a, GEN-03, GEN-07 (Milestone 2 – Admin Dashboard)
+Prompt:
+Asked for a step-by-step guide to build the admin dashboard pages in Next.js using the
+team's design system (src/components/ui) and API client: accounts list, account details,
+providers and audit logs, plus explanations of each part of the code.
+How used:
+Added two read-only admin endpoints the pages needed (GET /api/admin/accounts/:id and
+GET /api/admin/providers). Built lib/api/admin.ts and types/admin.ts following the team's
+auth.ts pattern. Built /admin/accounts (search, role/status filters, pagination), the
+Create Moderator modal (validation with the team's validators, provider picker,
+one-time temporary password), /admin/accounts/[id] (suspend/reactivate and password
+reset behind confirmation modals that send confirmed: true), /admin/providers
+(hotel/airline tabs, deactivate/reactivate) and /admin/audit-logs (action and date
+filters). Fixed the shared Sidebar so only the most specific link is highlighted and
+added the Providers link. Tested every page in the browser as admin.
+
+Date: 2026-11-27  
+Student: Ahmed Salah  
+Tool: ChatGPT  
+Related Requirement: BLG-01, BLG-03, BLG-04, BLG-05, BLG-06, BLG-07, BLG-08, BLG-09, BLG-10  
+Prompt: Asked ChatGPT for assistance implementing, reviewing, and troubleshooting Public Blog frontend and backend functionality, including post management, comments, likes, tags, search, sorting, and image management.  
+How used: Used ChatGPT to understand requirements, review implementation approaches, troubleshoot issues, and guide frontend/backend development and testing. The implementation and testing were performed and verified within the project.
+
+
+Date: 2026-11-28
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17 (frontend)
+Prompt:
+Build the flight search page (one-way and round-trip, filters, sorting, pagination) and the flight details page with cabins, baggage and cancellation policy, using the team's UI components and API client.
+How the output was used:
+Used the generated pages, types and helpers after reviewing them, and verified them in the browser against the local backend with a test airline, flight and cabins.
+
+Date: 2026-11-28
+Student: Salma
+Tool: Claude
+Related Requirement: FLT-19, FLT-21, FLT-22
+Prompt: Guide me step by step to build the Next.js flight booking flow (cabin, passengers, summary, hold) on top of my existing NestJS endpoints.
+How the output was used:
+Used the suggested page structure and wrote the pages; fixed the summary page after finding the backend quote returns UTC times, and now format them in the airport time zone.
+
+Date: 2026-11-28
+Student: Salma
+Tool: Claude
+Related Requirement: PAY-01, PAY-02, FLT-23
+Prompt: How do I integrate Stripe Elements with my payments endpoints and show a 10-minute hold countdown?
+How the output was used: Used the clientSecret flow (POST /payments, confirmCardPayment, poll GET /payments/:id) and a countdown hook; replaced an expired publishable key and tested success and declined cards.
+
+Date: 2026-11-29
+Student: Salma
+Tool: Claude
+Related Requirement: FLT-25, FLT-26
+Prompt: Build the bookings list with upcoming/past/cancelled tabs and a cancel flow with a refund preview.
+How the output was used: Used the list and details pages; tested cancel and refund with Stripe test payments.
+
+Date: 2026-11-29
+Student: Salma
+Tool: Claude
+Related Requirement: Git workflow
+Prompt: Help me resolve add/add merge conflicts in flights.ts and types/flights.ts after merging develop.
+How the output was used: Kept the search files from develop and moved my booking types and API helper into booking-flights files.
+
+Date: 2026-12-01
+Student: Farah
+Tool: Claude Code
+Related Requirement: HTL-15, HTL-16, HTL-17, HTL-18, PAY-01, PAY-02, PAY-04, ACC-10
+Prompt:
+Build the hotel booking flow in Next.js: room selection prefilled from the hotel page, guest assignment per room, a summary that holds the rooms with a 10-minute countdown and a required policy checkbox, Stripe Elements payment following the flight flow, and a confirmation page that polls until Confirmed. Add a way to release an unpaid hold when going back to change guests.
+How the output was used:
+Used the pages, components and the small release endpoint (POST /api/hotel-bookings/:id/release). Checked holds, refresh safety, release and re-hold, policy gating and expiry against the running backend with TEST data; checked that card data only goes to Stripe.
+
+Date: 2026-12-01
+Student: Farah
+Tool: Claude Code
+Related Requirement: HTL-20, HTL-21, PAY-03, GEN-03, GEN-04, GEN-05
+Prompt: Build My hotel bookings with Upcoming/Past/Cancelled/Expired tabs, pagination and empty states, and a booking details page with payment and refund status and a cancel button that previews the refund from the policy tiers in a confirmation modal.
+How the output was used: Used the server-rendered list and details pages and the cancel modal. Checked tabs, empty states, details and the friendly not-found page for other users' bookings with TEST data.
+
+Date: 2026-12-01
+Student: Farah
+Tool: Claude Code
+Related Requirement: HTL-23
+Prompt: Build a page to write, edit and delete a review (1-5 stars, optional comment up to 1000 characters) for a Completed hotel booking, with the Write review button only on Completed bookings. Add the user's review to GET /api/hotel-bookings/:id so it can be edited.
+How the output was used:
+Used the review page, form and the backend field. Checked that non-Completed bookings cannot be reviewed, on the page and in the API.
+
+Date: 2026-12-01
+Student: Malak Mohamed
+Tool: Claude
+Related Requirement: ACC-17, GEN-10, GEN-03, GEN-07 (Milestone 2 Phase 3 - admin bookings, reports and moderation)
+Prompt: Asked Claude to guide me step by step through building the admin Bookings page (/admin/bookings), the Reports page (/admin/reports) with dismiss/hide/delete and a confirmation modal, and a Direct Action moderation page (/admin/moderation/[type]/[id]). Also asked it to add a read-only backend endpoint GET /api/admin/content/:type/:id so admins can view hidden content with its reports, and to explain each part of the code.
+How used: Claude explained the plan and wrote the code in small steps (backend endpoint, frontend types, adminApi functions, a shared helper file, and the three pages), reusing the team's existing components (Modal, Toast, StatusBadge, Pagination). I pasted each part myself, asked for explanations of anything I didn't understand (e.g. .lean()/.exec(), types, imports), tested every endpoint in Swagger and every page in the browser (filters, pagination, dismiss, hide, unhide, 404 handling, the audit log), and fixed issues such as a missing import, unsaved files and a folder created in the wrong place.
+
+Date: 2026-12-04
+Student: Mohamed Amro
+Tool: Claude Code
+Related Requirement: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-14, ITN-16, ITN-18, ITN-20, ITN-21, ITN-25, ITN-26 (Milestone 2 itineraries frontend)
+Prompt: Build the Next.js frontend for my Itineraries module on a feature branch: /itineraries, /itineraries/new, /itineraries/[id], /itineraries/[id]/edit, /itineraries/public, /itineraries/public/[id] and the protected clone page. Cover create/edit/delete with confirmation, days and city groups, drag-and-drop day reorder with dnd-kit (optimistic update, rollback on error), activities with image uploads, budget entries, transport costs, the converted budget summary with stale-rate and error states, the visibility toggle, public search and clone with attribution, and Find hotels / Find flights links. Use dynamic SSR for private pages, ISR ('use cache' + cacheLife + cacheTag) for the public detail page, dynamic SSR for public search, explain each rendering choice at the top of the page, add SEO metadata, write integration tests for the budget edge cases and the clone flow, and run npm run build. Small commits, explain why, and ask before anything shared.
+How the output was used: Used the pages and components step by step, checking each step in the browser against the running backend with a local test account (create, edit, delete, days, reorder including a simulated failure, activities, images, budget in several currencies, visibility, public search filters, the public page cache being expired after an edit, clone, hotel and flight links). Approved two small shared changes: public exceptions in middleware.ts and a minimal change to the flight search page so it reads URL parameters. Also used a small backend fix (clearing an activity's time and cost with null), a public reference-data endpoint, and npm run test:itineraries (14 integration tests: 400 invalid currency, FXRatesAPI down -> cached rates with stale: true, no rates -> 503, clone independence and attribution). npm run build passes, with and without the backend running.
+
+Date: 2026-12-04
+Student: Salma Rostom
+Tool: Claude
+Related Requirement: FLT-01, FLT-03, FLT-04, FLT-05, FLT-06, FLT-08, FLT-09, FLT-29 (Milestone 2 Phase 5 - airline moderator dashboard)
+Prompt: Asked Claude to guide me step by step through building the airline moderator dashboard in Next.js under /moderator/airline: airline profile, flights list with pagination, create flight with airport-local time inputs, edit flight, cabins add/edit, per-flight bookings with a passenger CSV download, baggage policy, cancellation policy tiers, and a cancel-flight confirmation modal with the refund warning. Also asked for two small backend endpoints (GET /api/airlines/mine and GET /api/flights/mine) so a moderator only sees their own airline and flights, and for an explanation of each part of the code.
+How the output was used: Claude wrote the code in small steps (backend endpoints, frontend types, an API helper file, the pages) reusing the team's existing components (Button, Input, Select, Card, Pagination, Modal, Toast, Badge, EmptyState). I created and pasted each file myself, ran tsc after each batch, and tested every page in the browser against the running backend with a TEST moderator account (profile save, baggage and cancellation policy save and validation, add and edit a cabin, edit flight, bookings page and CSV download, the cancel dialog without confirming). Fixed issues such as server ports, old login cookies, empty files that were never saved, and files created in the wrong folder.
+
+Date: 2026-12-06
+Student: Layla Hany
+Tool: Claude Code
+Related Requirement: HTL-01, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10, HTL-22 (Milestone 2 Phase 5 - hotel moderator dashboard)
+Prompt: Pull the latest develop, then build the hotel moderator dashboard under /moderator/hotel: profile, rooms list, new room, edit room, availability, reservations and policies. Cover editing the hotel, room CRUD, availability ranges, block/deactivate/delete with overlap warnings, a per-day availability calendar, check-in/out times, cancellation tiers and the reservations list, using the same design system as Salma's airline dashboard and disjoint routes. Write a report explaining everything and open a PR.
+How the output was used: Claude Code added three hotel-module endpoints (GET /api/hotels/mine, GET /api/hotels/:id/rooms, GET /api/hotels/:id/rooms/:roomId/conflicts) with unit tests, moved the placeholder hotel pages from /hotel to /moderator/hotel, and built the seven pages, a calendar component, a shared room form and a conflict list, reusing the team's components. Checked with backend tsc and tests (34 passing), frontend tsc, ESLint and next build, and a headless-browser walkthrough of every page against the running backend with an in-memory TEST database (34 checks passed). The report is in docs/api/layla-phase5-hotel-moderator.md.
+
+Date: 2026-12-07
+Student: Ahmed Salah
+Tool: ChatGPT
+Related Requirement: GEN-01, BLG-01, BLG-03, BLG-04, BLG-08, GEN-03, GEN-14, GEN-16
+Prompt: Continue Phase 6 of the travel-booking-platform project. Implement frontend notifications and blog author tools, then add the requested cross-cutting UX improvements. Do not modify backend files.
+How used: Used ChatGPT to implement and review frontend changes, run lint and a production build, and manually check representative notification, blog author, form validation, and confirmation flows.
+
+Date: 2026-12-07
+Student: Tasneem
+Tool: Deepseek
+Related Requirement: GEN-16, GEN-17, ACC-09
+Prompt: Help me fix the final Phase 6 issues. My profile page is showing a "Could not load profile details" error toast because the backend doesn't have a GET /api/users/me endpoint. I need to fetch the user's name using the public author endpoint instead. Also, I'm getting a Next.js build error: "Next.js can't recognize the exported `instant` field in route. `instant` is a route segment config and can only be used when the segment is a Server Component module." Finally, help me update the home page cards so "Itineraries" points to the public search and "My Bookings" points to the dashboard. Also, give me the metadataBase fix for the root layout.
+How used: Removed the invalid `export const instant = false;` from the client component in profile/page.tsx to fix the build error. Updated the useEffect in profile/page.tsx to fetch from `/api/authors/${state.user.id}` instead of the non-existent `/api/users/me`. Updated the home page features array to correctly link to `/itineraries/public` and `/bookings/flights` with updated descriptions. Added `metadataBase: new URL('http://localhost:3001')` to `layout.tsx` to resolve the SEO canonical URL limitation noted by Mohamed. Verified `npm run build` passes.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: BLG-13 (bonus - attach an itinerary to a blog post)
+Prompt: Add a dropdown of my public itineraries to /blog/new and /blog/[id]/edit using PATCH /api/posts/:id/itinerary, and show the attached itinerary as a card linking to it on the public blog post page. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
+How used: Claude Code wrote the itinerary picker, the card and a small backend change (null removes the itinerary; a post only shows an itinerary that is still public and not hidden). It also wrote 5 integration tests (npm run test:bonus) and ran a headless-browser check of the create, edit, remove, empty and error cases and of the post page at 375, 768 and 1440 px, with TEST data in an in-memory database.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: HTL-26 (bonus - hotel moderator replies to reviews)
+Prompt: Add POST /api/reviews/:id/reply so only the moderator of that hotel can reply, with one reply per review that they can edit. Add a "Reviews" tab in /moderator/hotel listing the reviews with a reply form, and show the replies under the reviews on the public hotel page. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
+How used: Claude Code wrote the reply endpoints (POST to create, PATCH to edit), the Reviews page with its reply form, and the reply shown on the public hotel page. It also wrote 7 integration tests (npm run test:bonus) and ran a headless-browser check of posting, editing, validation, paging, empty and error cases, and of both pages at 375, 768 and 1440 px, with TEST data in an in-memory database.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: BON-02 (bonus - favourites list)
+Prompt: Add POST/DELETE/GET /api/users/me/favourites for hotels and public itineraries (no duplicates, login required), a heart button on hotel search cards and public itinerary cards (optimistic toggle, redirect guests to login), and a "My favourites" page. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
+How used: Claude Code wrote the favourites backend module, the shared heart button, and the My favourites page with its links in the sidebar and account menu. It also wrote 6 integration tests (npm run test:bonus) and ran a headless-browser check of saving, removing, undo, failed requests, the guest login redirect, and empty and error cases, and of the three pages at 375, 768 and 1440 px, with TEST data in an in-memory database.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: BON-01 (bonus - admin analytics dashboard)
+Prompt: Add an admin-only endpoint with the bookings count and revenue per provider (airlines and hotels) over an optional date range, in the platform currency. Count Confirmed and Completed bookings, subtract refunds and include money kept from cancellations. Build an /admin/analytics dashboard with recharts, summary cards and charts, and say in a caption what is counted. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
+How used: Claude Code wrote GET /api/admin/analytics and the dashboard (period filter, summary cards, two bar charts and a table), and added the recharts package. It also wrote 7 integration tests (npm run test:bonus) and ran a headless-browser check of the totals, date filter, tooltips, paging, and empty and error cases, and of the page at 375, 768 and 1440 px, with TEST data in an in-memory database.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: ITN-27, ITN-28 (bonus - itinerary bookings and PDF)
+Prompt: Add POST /api/itineraries/:id/bookings so the owner can link their own Confirmed flight and hotel bookings to itinerary days and have the prices feed the budget, and GET /api/itineraries/:id/pdf for the owner, or anyone if the itinerary is public. Bookings and their costs are visible only to the owner. Add an "Attach booking" picker to the itinerary editor and a "Download PDF" button. Keep teammates' features working, include loading, empty and error states, and test only on a temporary in-memory database.
+How used: Claude Code wrote the endpoints to list, attach and remove bookings, the budget change, the PDF, the bookings section in the editor and on the itinerary page, and the PDF button. It also wrote 9 integration tests (npm run test:bonus) and ran a headless-browser check of attaching, removing, the budget total, empty and error cases and both PDFs (owner and guest, including Arabic text), and of the three itinerary pages at 375, 768 and 1440 px, with TEST data in an in-memory database.
+
+Date: 2026-12-07
+Student: Farah
+Tool: Claude Code
+Related Requirement: GEN-16, GEN-17 (UI refresh - responsive, consistent design)
+Prompt: The UI is too plain. Propose a cohesive, modern travel-brand look (colours, typography, cards, buttons, navbar, footer, home page hero, search and booking cards, skeleton loaders, icons) and show before/after screenshots of 3 key pages, then apply it across the app mainly through the shared theme and components. Keep WCAG AA contrast, visible keyboard focus and layouts at 375, 768 and 1440 px, and do not change any API calls or page logic. Show real hotel photos with an illustration as fallback, collapse the hotel filters on phones, make booking times readable on phones and fix the admin tables at 768 px.
+How used: Claude Code proposed the design, and after I approved the screenshots it changed the theme, the shared components and the layout of some pages. It checked the colours with a contrast calculation and axe, and ran a headless-browser check of 48 pages at 375, 768, 1024 and 1440 px with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-09 (fix - edit profile without a phone number)
+Prompt: On /profile, a new user with no phone number can't save at all: the backend rejects the empty phone with "phone must be 7 to 15 digits", so changing the preferred currency fails until a phone is entered. Fix it, and fix the lint error on the profile page.
+How used: Claude Code found that the form always sends phone: '' and the DTO rejected it, and that the page never loaded the saved phone and currency (there was no GET /api/users/me), so a save could also reset them. It made an empty phone remove the stored phone (invalid numbers are still rejected), added GET /api/users/me and filled the form from it, removed a redundant setState in the page's effect, wrote 10 unit tests, and checked both cases in the browser with two test users.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: GEN-17, GEN-03, FLT-26 (QA - phone tables, confirmations and toasts in every module)
+Prompt: Cover the checks that were not tested yet: admin and moderator tables must turn into cards on phones with no sideways scrolling, every Delete or Cancel in every module must ask for confirmation, and every module must show a red toast when an action fails and a green one when it works. Fix what fails, and test on a temporary local database, never the shared one.
+How used: Claude Code found that the data tables only scrolled sideways on phones, so it made every table-fit table show one card per row under 768 px, with each value under its column name (a small component copies the header names, and the page code is unchanged). It replaced the browser's built-in confirm on blog image removal with the app's confirmation pop-up, and hid an API hint ("Confirm with { confirmed: true }") that was shown to users in the flight cancel confirmation. It checked all admin and moderator pages at 375 and 1280 px, and the confirmation pop-up and the red and green toasts in hotel and flight bookings, airline and hotel moderator pages, admin accounts and providers, the blog and the profile, with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-13, ACC-15, ACC-16 (fix - airline moderator link, stale admin status after a failed action)
+Prompt: Fix the two bugs found in testing: a moderator the admin creates for an airline is not linked to the airline, so they cannot add flights; and after a failed reactivate on the providers page the row keeps showing the old status until the page is reloaded.
+How used: Claude Code found that creating a moderator set Hotel.moderatorId for hotels but never Airline.moderatorId, which the flights module uses to find a moderator's airline. It now links airlines the same way (and rejects an airline that already has one), and wrote 4 unit tests. On the providers page and the account page, a failed deactivate, reactivate or suspend now closes the pop-up and reloads, so the real status shows; a failed password reset keeps its pop-up open. It checked both fixes on a temporary in-memory database: the new airline moderator could add flights straight away, and after the red toast the status updated without a reload.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: GEN (fix - failing test stubs and backend lint error)
+Prompt: Fix the 4 backend test suites that fail on every run (users service, auth service, auth controller, reports controller) and the lint error in src/seed.ts.
+How used: Claude Code found that the 4 generated "should be defined" tests created each class without its dependencies, so Nest could not build it. It gave each test mocked dependencies without changing what it checks. In seed.ts the bootstrap() promise was not handled, so it added a catch that prints the error and exits with code 1. Afterwards all 21 backend suites passed (117 tests), npm run lint reported 0 errors, and the seed still ran on a temporary in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-14, ACC-17, GEN-07, GEN-10 (admin overview page)
+Prompt: The admin overview page only says "Admin overview - coming". Build it with quick stats (total users from /api/admin/accounts, total bookings and their revenue from /api/admin/bookings, open reports from /api/admin/reports), quick links to accounts, bookings, reports and audit logs, and the 5 most recent audit-log actions. Use the shared Card, Button and Skeleton components and a loading.tsx skeleton.
+How used: Claude Code built the page with four stat cards, four shortcut cards and a recent-activity table. Because /api/admin/bookings returns at most 10 bookings per page, adding up totalPrice there would only count the newest 10, so it took revenue from the existing analytics endpoint, which totals every booking on the server (price minus refunds). Each number loads on its own, so one failed request shows "Could not load" on that card only. It put the page and its loading.tsx in an (overview) route group, so the skeleton does not show on the other admin pages, and shared the audit-action badge colours with the audit log page. It checked the page at 1280 and 375 px, a shortcut, the skeleton and a failed request, with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-13, GEN-03 (fix - typing in the Create moderator pop-up)
+Prompt: On the Create moderator pop-up, typing a letter in Name or Email makes the field lose focus, so you have to click it again for every letter. It is probably because the modal component is defined inside the accounts page. Fix it.
+How used: Claude Code found the modal was already its own component, so that was not the cause. The cause was the shared Modal: its focus effect listed onCancel as a dependency, and the pop-up passes a new function on every render, so each keystroke re-ran the effect, which moved focus back to the first button. It now keeps the latest onCancel in a ref and runs the effect only when the pop-up opens or closes, which also fixes the other pop-ups with text fields. It checked in the browser that a whole name and email can be typed after one click, and that Escape still closes the pop-up and returns focus to the button, with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: GEN-16 (fix - account menu links per role)
+Prompt: As an admin, the profile dropdown shows My blog posts, Flight bookings, Hotel bookings and My itineraries, and Flight bookings gives a 403 because admins have no bookings. Show admins only Profile, Notifications and a link to the admin dashboard. Also the /admin page shows "We couldn't load this itinerary page"; replace it with a proper admin overview.
+How used: Claude Code made the navbar build its account links from the user's role: admins get Profile, Notifications and Admin dashboard; hotel and airline moderators get their dashboard and My blog posts; travellers keep their bookings, itineraries and favourites. The phone menu uses the same list. The backend still blocks these routes for other roles, so this only hides links that could not work. The /admin overview page had already been built on this branch, and in the browser /admin showed it with no itinerary error. It checked the menu for an admin, a hotel moderator and a traveller with TEST accounts in an in-memory database.
+
+Date: 2026-12-10
+Student: Tasneem 
+Tool: Deepseek
+Related Requirement: PAY-01, GEN-16, Documentation
+Prompt: We are trying to run the final end-to-end payment test locally, but the frontend is showing a red error: "Stripe is not configured: set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY...". I verified that `.env.local` has the `pk_test_` key, cleared the `.next` cache, and restarted the dev server, but the error persists in both the flight and hotel payment pages. Help me fix this. Also, give me a final updated `README.md` that combines Milestone 1 and Milestone 2, removing the deployment notes since we are not deploying.
+How used: Diagnosed that Next.js was failing to inject the `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` at build/runtime in this specific local setup. The regex check for the key was evaluating to false. For the final local submission, I hardcoded the `pk_test_...` key directly into the `stripeKey` constant in both `frontend/src/app/(public)/flights/[id]/book/payment/page.tsx` and `frontend/src/components/hotel-booking/HotelPayForm.tsx`, bypassing the environment variable lookup. We then successfully tested the full flight booking flow end-to-end with a real Stripe test payment (card 4242 4242 4242 4242) and the booking correctly changed to Confirmed. I also replaced the root `README.md` with the final combined version provided, removing the deployment limitations.
+

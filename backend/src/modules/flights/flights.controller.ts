@@ -40,6 +40,15 @@ export class FlightsController {
   @ApiOperation({ summary: 'Search one-way or round-trip flights with passenger types, cabin, prices and sorting (FLT-11, FLT-12, FLT-15)' })
   search(@Query() query: SearchFlightsDto) { return this.searchService.search(query); }
 
+  // Must stay above @Get(':id'), otherwise "mine" is read as an id.
+  @Get('mine')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiOperation({ summary: "List the moderator's own flights, newest departure first, paginated (FLT-05, FLT-06)" })
+  listMine(@Query() query: BookingListQueryDto, @Req() req: any) {
+    return this.flightsService.listMine(req.user.userId, query.page, query.limit);
+  }
+
   @Post()
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(UserRole.AIRLINE_MODERATOR)
@@ -106,21 +115,21 @@ export class FlightsController {
   }
 
   @Post(':id/cancel')
-@UseGuards(AuthGuard('jwt'), RolesGuard)
-@Roles(UserRole.AIRLINE_MODERATOR)
-@ApiParam({ name: 'id', type: String })
-@ApiOperation({
-  summary: 'Cancel an own, scheduled flight (FLT-06)',
-  description:
-    'Requires confirmed: true in the body to prevent accidental cancellation. The frontend will trigger this via a confirmation dialog.',
-})
-cancel(
-  @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
-  @Body() dto: CancelFlightDto,
-  @Req() req: any,
-) {
-  return this.flightsService.cancel(id, dto, req.user.userId);
-}
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(UserRole.AIRLINE_MODERATOR)
+  @ApiParam({ name: 'id', type: String })
+  @ApiOperation({
+    summary: 'Cancel an own, scheduled flight (FLT-06)',
+    description:
+      'Requires confirmed: true in the body to prevent accidental cancellation. The frontend will trigger this via a confirmation dialog.',
+  })
+  cancel(
+    @Param('id', ParseObjectIdPipe) id: Types.ObjectId,
+    @Body() dto: CancelFlightDto,
+    @Req() req: any,
+  ) {
+    return this.flightsService.cancel(id, dto, req.user.userId);
+  }
 
   @Post(':id/cabins')
   @UseGuards(AuthGuard('jwt'), RolesGuard)

@@ -93,4 +93,8 @@ async function bootstrap() {
   process.exit(0);
 }
 
-bootstrap();
+// A failed seed prints the error and exits with code 1, instead of an unhandled rejection
+bootstrap().catch((error: unknown) => {
+  console.error('Seed failed:', error);
+  process.exit(1);
+});
