@@ -33,6 +33,13 @@ export function Modal({
   children,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  // The latest onCancel, so the focus effect below runs only when the modal opens or closes.
+  // Callers often pass a new function on every render; with onCancel in its dependencies the
+  // effect re-ran on every keystroke and moved focus out of the field being typed in.
+  const onCancelRef = useRef(onCancel);
+  useEffect(() => {
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +53,7 @@ export function Modal({
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onCancel();
+        onCancelRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -68,7 +75,7 @@ export function Modal({
       window.removeEventListener('keydown', onKey);
       previousFocus?.focus();
     };
-  }, [open, onCancel]);
+  }, [open]);
 
   if (!open) return null;
 
