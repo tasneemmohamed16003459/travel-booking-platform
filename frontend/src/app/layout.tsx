@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Inter } from 'next/font/google';
 import { ToastProvider } from '@/components/ui/Toast';
+import { TableCardLabels } from '@/components/ui/TableCardLabels';
 import './globals.css';
 
 const inter = Inter({
@@ -30,6 +31,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${bricolage.variable}`}>
       <body className="flex min-h-screen flex-col bg-[var(--background)] text-text antialiased">
         <ToastProvider>{children}</ToastProvider>
+        <TableCardLabels />
       </body>
     </html>
   );

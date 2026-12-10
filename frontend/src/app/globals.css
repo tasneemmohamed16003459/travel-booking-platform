@@ -139,7 +139,7 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 /* Wide data tables: tighter cells and wrapping text until there is room (1280px), so they fit
-   tablets. On phones the table scrolls inside its card. Outside @layer on purpose: it has to
+   tablets. On phones each row becomes a card (below). Outside @layer on purpose: it has to
    win over the px-4 and whitespace-nowrap utilities on the cells. */
 .table-fit {
   min-width: 40rem;
@@ -151,5 +151,53 @@ input[type='number']::-webkit-inner-spin-button {
   }
   .table-fit .font-mono {
     overflow-wrap: anywhere;
+  }
+}
+
+/* GEN-17: on phones a data table turns into one card per row, each value under its column name.
+   The column names come from the header, copied into data-label by <TableCardLabels />. The
+   header row stays in the page for screen readers, only hidden from view. */
+@media (max-width: 767px) {
+  .table-fit {
+    min-width: 0;
+  }
+  .table-fit thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .table-fit,
+  .table-fit tbody,
+  .table-fit tr,
+  .table-fit td {
+    display: block;
+    width: 100%;
+  }
+  .table-fit tbody tr {
+    margin-block: 0.75rem;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius);
+    padding: 0.5rem 0.75rem;
+    background: var(--color-surface);
+  }
+  .table-fit tbody tr:first-child {
+    margin-top: 0;
+  }
+  .table-fit td,
+  .table-fit th {
+    padding: 0.375rem 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .table-fit td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
   }
 }
