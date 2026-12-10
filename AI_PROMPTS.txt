@@ -552,3 +552,12 @@ Tool: Claude Code
 Related Requirement: GEN (fix - failing test stubs and backend lint error)
 Prompt: Fix the 4 backend test suites that fail on every run (users service, auth service, auth controller, reports controller) and the lint error in src/seed.ts.
 How used: Claude Code found that the 4 generated "should be defined" tests created each class without its dependencies, so Nest could not build it. It gave each test mocked dependencies without changing what it checks. In seed.ts the bootstrap() promise was not handled, so it added a catch that prints the error and exits with code 1. Afterwards all 21 backend suites passed (117 tests), npm run lint reported 0 errors, and the seed still ran on a temporary in-memory database.
+
+
+Date: 2026-12-10
+Student: Tasneem 
+Tool: Deepseek
+Related Requirement: PAY-01, GEN-16, Documentation
+Prompt: We are trying to run the final end-to-end payment test locally, but the frontend is showing a red error: "Stripe is not configured: set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY...". I verified that `.env.local` has the `pk_test_` key, cleared the `.next` cache, and restarted the dev server, but the error persists in both the flight and hotel payment pages. Help me fix this. Also, give me a final updated `README.md` that combines Milestone 1 and Milestone 2, removing the deployment notes since we are not deploying.
+How used: Diagnosed that Next.js was failing to inject the `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` at build/runtime in this specific local setup. The regex check for the key was evaluating to false. For the final local submission, I hardcoded the `pk_test_...` key directly into the `stripeKey` constant in both `frontend/src/app/(public)/flights/[id]/book/payment/page.tsx` and `frontend/src/components/hotel-booking/HotelPayForm.tsx`, bypassing the environment variable lookup. We then successfully tested the full flight booking flow end-to-end with a real Stripe test payment (card 4242 4242 4242 4242) and the booking correctly changed to Confirmed. I also replaced the root `README.md` with the final combined version provided, removing the deployment limitations.
+
