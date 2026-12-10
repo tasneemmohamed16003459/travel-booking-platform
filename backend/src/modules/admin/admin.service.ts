@@ -102,10 +102,10 @@ export class AdminService {
       if (!hotel) throw new NotFoundException('Hotel not found');
       if (hotel.moderatorId) throw new ConflictException('This hotel already has a moderator');
     } else {
-      if (!(await this.airlineModel.exists({ _id: providerId }))) {
-        throw new NotFoundException('Airline not found');
-      }
-      const taken = await this.userModel.exists({ providerType: ProviderType.AIRLINE, providerId });
+      const airline = await this.airlineModel.findById(providerId).select('moderatorId').lean();
+      if (!airline) throw new NotFoundException('Airline not found');
+      const taken = airline.moderatorId
+        || (await this.userModel.exists({ providerType: ProviderType.AIRLINE, providerId }));
       if (taken) throw new ConflictException('This airline already has a moderator');
     }
 
@@ -119,17 +119,17 @@ export class AdminService {
       mustChangePassword: true,
     });
 
-    // The hotel module checks ownership through Hotel.moderatorId, so link it there too.
-    // The condition makes this safe if two admins assign the same hotel at the same time.
-    if (isHotel) {
-      const linked = await this.hotelModel.updateOne(
-        { _id: providerId, $or: [{ moderatorId: { $exists: false } }, { moderatorId: null }] },
-        { $set: { moderatorId: moderator._id } },
-      );
-      if (linked.modifiedCount === 0) {
-        await this.userModel.deleteOne({ _id: moderator._id });
-        throw new ConflictException('This hotel already has a moderator');
-      }
+    // The hotel and airline modules check ownership through Hotel.moderatorId and
+    // Airline.moderatorId (ACC-13: without this an airline moderator could not add flights),
+    // so link it there too. The condition makes this safe if two admins assign the same
+    // provider at the same time.
+    const unassigned = { _id: providerId, $or: [{ moderatorId: { $exists: false } }, { moderatorId: null }] };
+    const linked = isHotel
+      ? await this.hotelModel.updateOne(unassigned, { $set: { moderatorId: moderator._id } })
+      : await this.airlineModel.updateOne(unassigned, { $set: { moderatorId: moderator._id } });
+    if (linked.modifiedCount === 0) {
+      await this.userModel.deleteOne({ _id: moderator._id });
+      throw new ConflictException(`This ${isHotel ? 'hotel' : 'airline'} already has a moderator`);
     }
 
     // GEN-07

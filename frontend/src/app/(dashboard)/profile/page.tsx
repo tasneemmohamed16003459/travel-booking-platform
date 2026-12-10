@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { authApi } from '@/lib/api/auth';
-import { api, ApiError } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -45,15 +45,17 @@ export default function ProfilePage() {
     if (state.status !== 'authenticated') return;
 
     let cancelled = false;
-    setIsFetchingDetails(true);
-    
-    // We use the public author endpoint because GET /api/users/me doesn't exist
-    api.get<{ name: string }>(`/api/authors/${state.user.id}`)
+    // isFetchingDetails starts as true, so the skeleton shows until this first load finishes
+
+    // ACC-09: load the saved phone and currency too, so saving the form never resets them
+    authApi.getProfile()
       .then((data) => {
         if (cancelled) return;
         setProfile((prev) => ({
           ...prev,
           name: data.name ?? '',
+          phone: data.phone ?? '',
+          preferredCurrency: data.preferredCurrency ?? prev.preferredCurrency,
         }));
       })
       .catch((err) => {

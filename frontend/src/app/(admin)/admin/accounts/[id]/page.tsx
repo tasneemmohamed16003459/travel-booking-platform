@@ -81,8 +81,10 @@ export default function AdminAccountDetailPage() {
   };
   const closeDialog = () => setDialog(null);
 
-  // Runs an action, shows a toast, closes the pop-up and reloads the account
-  const run = async (action: () => Promise<{ message: string }>) => {
+  // Runs an action, shows a toast, closes the pop-up and reloads the account.
+  // reloadOnError: the shown status may be out of date (e.g. another admin already changed
+  // it), so a failure also closes the pop-up and reloads, to show the real status (ACC-15, ACC-16)
+  const run = async (action: () => Promise<{ message: string }>, reloadOnError = false) => {
     setBusy(true);
     try {
       const res = await action();
@@ -92,6 +94,10 @@ export default function AdminAccountDetailPage() {
       return true;
     } catch (err) {
       show('error', err instanceof ApiError ? err.message : 'Something went wrong. Try again.');
+      if (reloadOnError) {
+        setDialog(null);
+        setRefresh((n) => n + 1);
+      }
       return false;
     } finally {
       setBusy(false);
@@ -99,8 +105,8 @@ export default function AdminAccountDetailPage() {
   };
 
   // ACC-15, ACC-16: only called from the Confirm button of the pop-up (GEN-03)
-  const suspend = () => run(() => adminApi.suspendAccount(id, reason.trim()));
-  const reactivate = () => run(() => adminApi.reactivateAccount(id, reason.trim()));
+  const suspend = () => run(() => adminApi.suspendAccount(id, reason.trim()), true);
+  const reactivate = () => run(() => adminApi.reactivateAccount(id, reason.trim()), true);
 
   // ACC-07a
   const resetPassword = async () => {

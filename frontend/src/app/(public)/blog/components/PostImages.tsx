@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { blogApi } from '@/lib/api/blog';
 import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 
@@ -33,6 +34,8 @@ export default function PostImages({
 
   const [images, setImages] = useState(initialImages);
 const [deletingId, setDeletingId] = useState<string | null>(null);
+// GEN-03: the image waiting for the remove confirmation, shown in the shared modal
+const [confirming, setConfirming] = useState<PostImage | null>(null);
 const [uploading, setUploading] = useState(false);
 const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -58,18 +61,17 @@ const fileInputRef = useRef<HTMLInputElement>(null);
     return `${apiBase}${url.startsWith('/') ? '' : '/'}${url}`;
   }
 
-  async function handleRemove(image: PostImage) {
+  function askRemove(image: PostImage) {
     if (!image._id) {
       show('error', 'Image ID is missing.');
       return;
     }
+    setConfirming(image);
+  }
 
-    const confirmed = window.confirm(
-      'Are you sure you want to remove this image?',
-    );
-
-    if (!confirmed) return;
-
+  async function handleRemove(image: PostImage) {
+    if (!image._id) return;
+    setConfirming(null);
     setDeletingId(image._id);
 
     try {
@@ -152,7 +154,7 @@ const fileInputRef = useRef<HTMLInputElement>(null);
           size="sm"
           loading={deletingId === image._id}
           disabled={deletingId !== null}
-          onClick={() => handleRemove(image)}
+          onClick={() => askRemove(image)}
         >
           <Trash2 size={15} />
           Remove
@@ -226,6 +228,17 @@ const fileInputRef = useRef<HTMLInputElement>(null);
           ))}
         </div>
       )}
+
+      <Modal
+        open={confirming !== null}
+        danger
+        title="Remove this image?"
+        description="The image is removed from the post. This cannot be undone."
+        confirmLabel="Remove image"
+        cancelLabel="Keep image"
+        onConfirm={() => confirming && handleRemove(confirming)}
+        onCancel={() => setConfirming(null)}
+      />
     </div>
   );
 }
