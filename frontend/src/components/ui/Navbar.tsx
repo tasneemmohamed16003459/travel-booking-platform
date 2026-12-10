@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { authApi } from '@/lib/api/auth';
 import { notificationsApi } from '@/lib/api/notifications';
 import { cn } from '@/lib/utils';
+import type { UserRole } from '@/types/auth';
 import { Button } from './Button';
 import { useToast } from './Toast';
 
@@ -17,6 +18,28 @@ const LINKS = [
   ['/itineraries/public', 'Itineraries'],
   ['/blog', 'Blog'],
 ];
+
+// GEN-16: account links per role. Bookings, itineraries and favourites belong to travellers
+// only (the backend answers 403 to anyone else), so admins and moderators get their
+// dashboard instead. Profile and Notifications are in the dropdown for everyone.
+function roleLinks(role: UserRole): [string, string][] {
+  switch (role) {
+    case 'Admin':
+      return [['/admin', 'Admin dashboard']];
+    case 'Hotel Moderator':
+      return [['/moderator/hotel', 'Hotel dashboard'], ['/blog/my-posts', 'My blog posts']];
+    case 'Airline Moderator':
+      return [['/moderator/airline', 'Airline dashboard'], ['/blog/my-posts', 'My blog posts']];
+    default:
+      return [
+        ['/blog/my-posts', 'My blog posts'],
+        ['/bookings/flights', 'Flight bookings'],
+        ['/bookings/hotels', 'Hotel bookings'],
+        ['/itineraries', 'My itineraries'],
+        ['/favourites', 'My favourites'],
+      ];
+  }
+}
 
 export function Navbar() {
   const state = useAuth();
@@ -145,23 +168,11 @@ export function Navbar() {
                     <MenuItem href="/notifications" onNav={() => setMenuOpen(false)}>
                       Notifications
                     </MenuItem>
-                    <MenuItem href="/blog/my-posts" onNav={() => setMenuOpen(false)}>
-                      My blog posts
-                    </MenuItem>
-                    <MenuItem href="/bookings/flights" onNav={() => setMenuOpen(false)}>
-                      Flight bookings
-                    </MenuItem>
-                    <MenuItem href="/bookings/hotels" onNav={() => setMenuOpen(false)}>
-                      Hotel bookings
-                    </MenuItem>
-                    <MenuItem href="/itineraries" onNav={() => setMenuOpen(false)}>
-                      My itineraries
-                    </MenuItem>
-                    {user.role === 'Registered User' && (
-                      <MenuItem href="/favourites" onNav={() => setMenuOpen(false)}>
-                        My favourites
+                    {roleLinks(user.role).map(([href, label]) => (
+                      <MenuItem key={href} href={href} onNav={() => setMenuOpen(false)}>
+                        {label}
                       </MenuItem>
-                    )}
+                    ))}
                     <div className="my-1 h-px bg-border-subtle" />
                     <button
                       onClick={logout}
@@ -191,7 +202,7 @@ export function Navbar() {
           <div className="container-page grid gap-1">
             {[
               ...LINKS,
-              ...(user ? [['/notifications', 'Notifications'], ['/blog/my-posts', 'My blog posts']] : []),
+              ...(user ? [['/notifications', 'Notifications'], ...roleLinks(user.role)] : []),
             ].map(([href, label]) => (
               <Link
                 key={href}
