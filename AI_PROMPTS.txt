@@ -524,3 +524,10 @@ Tool: Claude Code
 Related Requirement: GEN-16, GEN-17 (UI refresh - responsive, consistent design)
 Prompt: The UI is too plain. Propose a cohesive, modern travel-brand look (colours, typography, cards, buttons, navbar, footer, home page hero, search and booking cards, skeleton loaders, icons) and show before/after screenshots of 3 key pages, then apply it across the app mainly through the shared theme and components. Keep WCAG AA contrast, visible keyboard focus and layouts at 375, 768 and 1440 px, and do not change any API calls or page logic. Show real hotel photos with an illustration as fallback, collapse the hotel filters on phones, make booking times readable on phones and fix the admin tables at 768 px.
 How used: Claude Code proposed the design, and after I approved the screenshots it changed the theme, the shared components and the layout of some pages. It checked the colours with a contrast calculation and axe, and ran a headless-browser check of 48 pages at 375, 768, 1024 and 1440 px with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: ACC-09 (fix - edit profile without a phone number)
+Prompt: On /profile, a new user with no phone number can't save at all: the backend rejects the empty phone with "phone must be 7 to 15 digits", so changing the preferred currency fails until a phone is entered. Fix it, and fix the lint error on the profile page.
+How used: Claude Code found that the form always sends phone: '' and the DTO rejected it, and that the page never loaded the saved phone and currency (there was no GET /api/users/me), so a save could also reset them. It made an empty phone remove the stored phone (invalid numbers are still rejected), added GET /api/users/me and filled the form from it, removed a redundant setState in the page's effect, wrote 10 unit tests, and checked both cases in the browser with two test users.
