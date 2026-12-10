@@ -566,3 +566,10 @@ Tool: Claude Code
 Related Requirement: ACC-13, GEN-03 (fix - typing in the Create moderator pop-up)
 Prompt: On the Create moderator pop-up, typing a letter in Name or Email makes the field lose focus, so you have to click it again for every letter. It is probably because the modal component is defined inside the accounts page. Fix it.
 How used: Claude Code found the modal was already its own component, so that was not the cause. The cause was the shared Modal: its focus effect listed onCancel as a dependency, and the pop-up passes a new function on every render, so each keystroke re-ran the effect, which moved focus back to the first button. It now keeps the latest onCancel in a ref and runs the effect only when the pop-up opens or closes, which also fixes the other pop-ups with text fields. It checked in the browser that a whole name and email can be typed after one click, and that Escape still closes the pop-up and returns focus to the button, with TEST data in an in-memory database.
+
+Date: 2026-12-10
+Student: Mohamed
+Tool: Claude Code
+Related Requirement: GEN-16 (fix - account menu links per role)
+Prompt: As an admin, the profile dropdown shows My blog posts, Flight bookings, Hotel bookings and My itineraries, and Flight bookings gives a 403 because admins have no bookings. Show admins only Profile, Notifications and a link to the admin dashboard. Also the /admin page shows "We couldn't load this itinerary page"; replace it with a proper admin overview.
+How used: Claude Code made the navbar build its account links from the user's role: admins get Profile, Notifications and Admin dashboard; hotel and airline moderators get their dashboard and My blog posts; travellers keep their bookings, itineraries and favourites. The phone menu uses the same list. The backend still blocks these routes for other roles, so this only hides links that could not work. The /admin overview page had already been built on this branch, and in the browser /admin showed it with no itinerary error. It checked the menu for an admin, a hotel moderator and a traveller with TEST accounts in an in-memory database.
