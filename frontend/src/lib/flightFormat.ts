@@ -26,7 +26,7 @@ export const cabinPrice = (c: FlightCabin) =>
   c.totalPrice ?? c.price ?? c.adultPrice;
 
 export const money = (n?: number) =>
-  n === undefined ? '—' : `$${n.toLocaleString('en-US')}`;
+  n === undefined ? '—' : `EGP ${n.toLocaleString('en-US')}`;
 
 export const cabinLabel = (c: string) =>
   c.replace('_', ' ').replace(/^\w/, (x) => x.toUpperCase());
