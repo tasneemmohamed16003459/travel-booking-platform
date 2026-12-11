@@ -1,6 +1,6 @@
 # Travel Planning & Booking Platform
 
-A full-stack Travel Planning & Booking Platform that integrates flight booking, hotel booking, itinerary planning, budgeting, payments, and travel-content sharing. 
+A full-stack Travel Planning & Booking Platform that integrates flight booking, hotel booking, itinerary planning, budgeting, payments, and travel-content sharing.
 
 Built for **Software Project I, Winter 2026 — German International University, Faculty of Informatics and Computer Science**.
 
@@ -21,9 +21,10 @@ Built for **Software Project I, Winter 2026 — German International University,
 8. [Mandatory Requirements Coverage](#mandatory-requirements-coverage)
 9. [Project Structure](#project-structure)
 10. [Testing](#testing)
-11. [Git & GitHub Workflow](#git--github-workflow)
-12. [AI Usage](#ai-usage)
-13. [Team & Contributions](#team--contributions)
+11. [Evaluation Test Accounts](#evaluation-test-accounts)
+12. [Git & GitHub Workflow](#git--github-workflow)
+13. [AI Usage](#ai-usage)
+14. [Team & Contributions](#team--contributions)
 
 ---
 
@@ -67,6 +68,7 @@ cp .env.example .env
 npm run seed
 npm run start:dev
 ```
+
 - Backend runs on `http://localhost:3000`
 - Swagger UI is at `http://localhost:3000/api`
 
@@ -79,6 +81,7 @@ cp .env.example .env.local
 # Edit .env.local (see Environment Variables below)
 npm run dev
 ```
+
 - Frontend runs on `http://localhost:3001`
 
 ---
@@ -98,13 +101,13 @@ JWT_SECRET=<long-random-secret>
 STRIPE_SECRET_KEY=<sk_test_...>
 STRIPE_WEBHOOK_SECRET=<whsec_...>   # from `stripe listen`
 
-# Platform currency (PAY-04)
-PLATFORM_CURRENCY=USD
+# Platform currency (PAY-04, CFG)
+PLATFORM_CURRENCY=EGP
 
 # Exchange rates (ITN-18)
 FX_RATES_API_KEY=<optional>
 FX_API_URL=<fx-rates-endpoint>
-FX_BASE_CURRENCY=USD
+FX_BASE_CURRENCY=EGP
 
 # Server
 PORT=3000
@@ -127,10 +130,19 @@ NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 `npm run seed` (in the backend) loads the official reference datasets and the seeded admin account (GEN-12, ACC-18). Admin self-registration is not permitted.
 
 Seeded data:
+
 - **8 countries** with currency codes (EGP, AED, GBP, USD, EUR, JPY, SAR)
 - **8 cities** and **8 airports** with IATA codes and IANA time zones
 - **8 attractions**
-- **Admin account** (credentials from seed config; change after first login)
+- **Admin account** (`admin@eval.com`)
+
+**Evaluation seed** — for the final evaluation, run:
+
+```bash
+cd backend
+npm run seed:eval        # creates accounts, airlines, hotels, flights, baseline bookings
+npm run reset:timers     # re-applies the 15-min lock on u4@eval.com, etc.
+```
 
 ---
 
@@ -139,16 +151,19 @@ Seeded data:
 Payments use Stripe test mode (PAY-01). Card details never reach the backend; Stripe Elements handle them client-side. The backend verifies payment success via webhook before confirming a booking.
 
 ### Forward webhooks locally
+
 ```bash
 # In a third terminal
 stripe login
 stripe listen --forward-to localhost:3000/api/payments/webhook --all-snapshot
 ```
+
 Copy the printed `whsec_...` value into `backend/.env` as `STRIPE_WEBHOOK_SECRET`, then **restart the backend**.
 
 ### Test cards
-- Success: `4242 4242 4242 4242`, any future expiry, any CVC
-- Decline: `4000 0000 0000 0002`
+
+- **Success:** `4242 4242 4242 4242`, any future expiry, any CVC
+- **Decline:** `4000 0000 0000 0002`
 
 ---
 
@@ -178,6 +193,7 @@ All endpoints are under `/api` and organized by tag in Swagger UI. Endpoints are
 ## Mandatory Requirements Coverage
 
 All mandatory requirements from the official requirements sheet are implemented, plus selected bonus features:
+
 - **Accounts & Admin:** ACC-01 to ACC-19, GEN-03, GEN-07
 - **Flights:** FLT-01 to FLT-30
 - **Hotels:** HTL-01 to HTL-24
@@ -223,6 +239,38 @@ travel-booking-platform/
 
 ---
 
+## Evaluation Test Accounts
+
+For the final evaluation, the following test accounts have been seeded. **The password for all accounts is `Password123!`**. The platform currency is set to **EGP**.
+
+| Role | Name | Email | Status |
+| :--- | :--- | :--- | :--- |
+| **Admin** | Eval Admin | `admin@eval.com` | Active |
+| **Traveler** | Main Traveler (U1) | `u1@eval.com` | Active |
+| **Traveler** | Second Traveler (U2) | `u2@eval.com` | Active |
+| **Traveler** | Suspended (U3) | `u3@eval.com` | Suspended |
+| **Traveler** | Locked (U4) | `u4@eval.com` | Locked |
+| **Traveler** | Disposable (U5) | `u5@eval.com` | Deactivated |
+| **Traveler** | Suspension Target (U6) | `u6@eval.com` | Active |
+| **Traveler** | Reset Target (U7) | `u7@eval.com` | Active |
+| **Airline Mod** | Mod Airline 1 (M1) | `m1@eval.com` | Active |
+| **Airline Mod** | Mod Airline 2 (M2) | `m2@eval.com` | Active |
+| **Hotel Mod** | Mod Hotel 1 (M3) | `m3@eval.com` | Active |
+| **Hotel Mod** | Mod Hotel 2 (M4) | `m4@eval.com` | Active |
+| **Airline Mod** | Mod Airline 4 (M5) | `m5@eval.com` | Active |
+
+### Evaluation Timing (re-applied before slot)
+
+The following short-lived states are **re-created via `npm run reset:timers` 15 minutes before the evaluation** because they expire too quickly to persist:
+
+| State | Entity | TTL |
+|---|---|---|
+| Login lock | `u4@eval.com` | 15 min |
+| Inactive session | `u2@eval.com` cookie | 30 min |
+| Pending hold | `HOLD-F5` on flight F5 | 10 min |
+
+---
+
 ## Git & GitHub Workflow
 
 - **Long-lived branches:** `main` (stable releases) and `develop` (integration).
@@ -243,7 +291,7 @@ Generative AI tools were used responsibly and transparently, per the course AI U
 
 | Member | Scope |
 |---|---|
-| **Tasneem (Team Lead)** | Auth (ACC-01, 04, 06, 08, 11, 19), seeds (GEN-12, ACC-18), reports (GEN-09), cross-cutting validation (GEN-13), Swagger setup, Deployment integration |
+| **Tasneem (Team Lead)** | Auth (ACC-01, 04, 06, 08, 11, 19), seeds (GEN-12, ACC-18), reports (GEN-09), cross-cutting validation (GEN-13), Swagger setup |
 | **Malak** | Admin (ACC-05, 07a, 09, 10, 12–17), audit logs (GEN-07), report resolution (GEN-10) |
 | **Salma** | Flights management (FLT-01–06, 08, 09, 30), validation (GEN-02), CSV export (FLT-29) |
 | **Valen** | Flight booking (FLT-11, 12, 15, 17, 19, 21–23, 25, 26), lifecycle (GEN-11) |
